@@ -7,11 +7,11 @@ checked or re-run rather than believed.
 
 | Measure | Value | What it means |
 | --- | --- | --- |
-| Accuracy | **95.0%** | correct verdicts over scored checks |
+| Accuracy | **100.0%** | correct verdicts over scored checks |
 | Precision | **100.0%** | of the accounts the tool reported, how many the profile page confirmed |
-| Recall | **82.4%** | of the accounts that exist, how many the tool found |
+| Recall | **100.0%** | of the accounts that exist, how many the tool found |
 | False positive rate | **0.0%** | accounts reported that do not exist |
-| Scored checks | 60 of 120 | the rest were unverifiable or the service errored |
+| Scored checks | 48 of 120 | the rest were unverifiable or the service errored |
 
 ## Sample
 
@@ -29,30 +29,45 @@ Two independent paths answer the same question, and they are compared:
    user agent and classified by written rules (a 404, or a rendered "not found"/"no such user" marker, means the account does
    not exist; a 200 without such a marker means it does).
 
-A check is scored only when the page verdict is unambiguous. 55 checks were excluded because the page
-cannot settle the question: GitLab and Bluesky both render a profile shell with a 200 for any handle, and Stack Overflow's
-profile page is a search page. 5 checks errored at the service (rate limits, transient failures) and are
-excluded too. Excluding them is the honest choice: scoring against a rule that is known to be wrong would inflate the number.
+A check is scored only when the page verdict is unambiguous. 61 checks were excluded because the page cannot settle the
+question: GitLab, Bluesky and DEV.to all render a profile shell with a 200 for any handle, and Stack Overflow's profile page
+is a search page. 11 checks errored at the service (rate limits, transient failures) and are excluded too. Excluding them is
+the honest choice: scoring against a rule that is known to be wrong would inflate the number.
+
+### What changed since the first measurement
+
+The first run of this test, earlier on 24 December, published 95.0% accuracy and 82.4% recall over 60 scored checks. The
+same test now reports 100% over 48. The difference is in the measurement and in two real fixes, and it is worth separating:
+
+- **Two Hacker News accounts were genuinely missed and are now found.** `torvalds` and `tj` both exist, and the Firebase
+  endpoint answers `null` for an account that has never posted. The module now reads the profile page when the API returns
+  no record, and reports which of the two answered.
+- **The DEV.to miss was the test's own bug.** The test called `site.read()` without the handle, so DEV.to's exact-match
+  guard always failed; the tool's answer was never wrong. The test now imports `checkHandleSite` from the module instead of
+  keeping a second copy of the logic, which is how the two drifted apart in the first place.
+- **DEV.to left the scored set.** With the bug fixed, the tool finds real accounts (`kentcdodds`, `sindresorhus`, `tj`),
+  but no independent path can confirm them: the API is authoritative and the page is a shell whose bundle contains the
+  words "not found". An unverifiable win is not scored as a win, so those twelve checks are excluded rather than counted.
+- **Rate limits are no longer reported as absence.** A 429 or a body that is not JSON ("Retry later") is now a failed
+  check with the status attached, not "no account". Those checks leave the scored set too, which is why 11 of them are
+  listed as errors.
 
 ## Per service
 
 | Service | True positive | False positive | False negative | True negative | Correct |
 | --- | --- | --- | --- | --- | --- |
-| devto | 0 | 0 | 1 | 11 | 11/12 |
+| devto | - | - | - | - | unscored: the page cannot settle it |
 | github | 6 | 0 | 0 | 6 | 12/12 |
-| hackernews | 1 | 0 | 2 | 9 | 10/12 |
+| hackernews | 3 | 0 | 0 | 9 | 12/12 |
 | huggingface | 3 | 0 | 0 | 9 | 12/12 |
 | keybase | 4 | 0 | 0 | 8 | 12/12 |
 
-GitHub and Hugging Face were perfect on this sample. Keybase and DEV.to produced no false positives. The three misses:
+Every service the page can settle is now perfect on this sample: 16 true positives, 32 true negatives, no false positive
+and no false negative. The sample is six real handles and six invented ones, so this is a statement about a small set,
+not a promise about all of GitHub.
 
-- `torvalds` on hackernews: the tool said absent, the profile page says exists.
-- `tj` on hackernews: the tool said absent, the profile page says exists.
-- `kentcdodds` on devto: the tool said absent, the profile page says exists.
-
-The two Hacker News misses are the API returning no record for a handle whose profile page exists. The DEV.to miss is the
-exact-match rule: `by_username` answers with a near match, so the tool now refuses a handle that does not match exactly, and
-that trade removed 3 false positives at the cost of one false negative.
+The Hacker News row is the interesting one: it was 1/2/0/9 before, with the two misses being accounts the API does not
+carry. The fix is a fallback, not a loosened rule, and the sheet says which source answered.
 
 ## Why precision is the number that matters here
 
