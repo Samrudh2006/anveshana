@@ -1,0 +1,166 @@
+// Handle checks, limited to the services whose public APIs actually answer
+// "does this account exist" without a key or a sign-in.
+import { fetchJSON, source } from './http.js';
+
+const enc = encodeURIComponent;
+
+const SITES = [
+  {
+    id: 'github',
+    label: 'GitHub',
+    url: (u) => `https://api.github.com/users/${enc(u)}`,
+    profile: (u) => `https://github.com/${u}`,
+    read: (j) => j && j.login ? [
+      ['Name', j.name], ['Repos', j.public_repos], ['Followers', j.followers], ['Joined', j.created_at && j.created_at.slice(0, 10)], ['Company', j.company], ['Location', j.location], ['Blog', j.blog]
+    ] : null,
+    missing: (r) => r.status === 404
+  },
+  {
+    id: 'gitlab',
+    label: 'GitLab',
+    url: (u) => `https://gitlab.com/api/v4/users?username=${enc(u)}`,
+    profile: (u) => `https://gitlab.com/${u}`,
+    read: (j) => Array.isArray(j) && j.length ? (() => {
+      const u = j.find((x) => (x.username || '').toLowerCase() === String(j.__handle || '').toLowerCase()) || j[0];
+      return [['Name', u.name], ['State', u.state], ['Joined', u.created_at && u.created_at.slice(0, 10)], ['Projects', u.projects_limit]];
+    })() : null,
+    missing: () => false
+  },
+  {
+    id: 'keybase',
+    label: 'Keybase',
+    url: (u) => `https://keybase.io/_/api/1.0/user/lookup.json?username=${enc(u)}`,
+    profile: (u) => `https://keybase.io/${u}`,
+    read: (j) => j && j.them ? [['Name', j.them.profile && j.them.profile.full_name], ['Proofs', (j.them.proofs_summary && (j.them.proofs_summary.all || []).length) || 0]] : null,
+    missing: () => false
+  },
+  {
+    id: 'devto',
+    label: 'DEV.to',
+    url: (u) => `https://dev.to/api/users/by_username?url=${enc(u)}`,
+    profile: (u) => `https://dev.to/${u}`,
+    read: (j) => j && j.username ? [['Name', j.name], ['Joined', j.joined_at], ['Summary', j.summary]] : null,
+    missing: (r) => r.status === 404
+  },
+  {
+    id: 'huggingface',
+    label: 'Hugging Face',
+    url: (u) => `https://huggingface.co/api/users/${enc(u)}/overview`,
+    profile: (u) => `https://huggingface.co/${u}`,
+    read: (j) => j && (j.fullname || j.user || j._id) ? [['Name', j.fullname || j.user], ['Models', j.numModels], ['Datasets', j.numDatasets], ['Pro', j.isPro ? 'yes' : 'no']] : null,
+    missing: (r) => r.status === 404
+  },
+  {
+    id: 'bluesky',
+    label: 'Bluesky',
+    url: (u) => `https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=${enc(`${u}.bsky.social`)}`,
+    profile: (u) => `https://bsky.app/profile/${u}.bsky.social`,
+    read: (j) => j && j.did ? [['DID', j.did]] : null,
+    missing: (r) => r.status === 400 || r.status === 404
+  },
+  {
+    id: 'codeforces',
+    label: 'Codeforces',
+    url: (u) => `https://codeforces.com/api/user.info?handles=${enc(u)}`,
+    profile: (u) => `https://codeforces.com/profile/${u}`,
+    read: (j) => j && j.status === 'OK' && j.result && j.result.length ? [['Rating', j.result[0].rating], ['Rank', j.result[0].rank], ['Country', j.result[0].country], ['Organisation', j.result[0].organization]] : null,
+    missing: () => false
+  },
+  {
+    id: 'stackoverflow',
+    label: 'Stack Overflow',
+    url: (u) => `https://api.stackexchange.com/2.3/users?inname=${enc(u)}&site=stackoverflow&pagesize=5`,
+    profile: (u) => `https://stackoverflow.com/users?tab=Reputation&filter=all&search=${enc(u)}`,
+    read: (j) => {
+      const items = (j && j.items) || [];
+      return items.length ? items.map((i) => ['Reputation', i.reputation]).slice(0, 1) : null;
+    },
+    missing: () => false
+  },
+  {
+    id: 'hackernews',
+    label: 'Hacker News',
+    url: (u) => `https://hacker-news.firebaseio.com/v0/user/${enc(u)}.json`,
+    profile: (u) => `https://news.ycombinator.com/user?id=${enc(u)}`,
+    read: (j) => j && j.id ? [['Karma', j.karma], ['Joined', j.created ? new Date(j.created * 1000).toISOString().slice(0, 10) : null], ['About', (j.about || '').replace(/<[^>]+>/g, '').slice(0, 120)]] : null,
+    missing: () => false
+  },
+  {
+    id: 'npm',
+    label: 'npm',
+    url: (u) => `https://registry.npmjs.org/-/v1/search?text=maintainer:${enc(u)}&size=1`,
+    profile: (u) => `https://www.npmjs.com/~${u}`,
+    read: (j) => j && typeof j.total === 'number' ? (j.total > 0 ? [['Packages maintained', j.total]] : null) : null,
+    missing: () => false
+  }
+];
+
+export async function runUsername(handle, ctx = {}) {
+  const emit = ctx.emit || (() => {});
+  const sections = [];
+  const clean = String(handle).replace(/^@/, '');
+  const results = await Promise.all(SITES.map(async (site) => {
+    const url = site.url(clean);
+    const res = await fetchJSON(url, { timeout: 10000, headers: site.id === 'github' ? { accept: 'application/vnd.github+json' } : {} });
+    let found = false;
+    let fields = null;
+    if (res.ok && res.json !== undefined) {
+      if (site.id === 'gitlab' && Array.isArray(res.json)) {
+        res.json.__handle = clean;
+        const exact = res.json.find((x) => (x.username || '').toLowerCase() === clean.toLowerCase());
+        if (exact) { found = true; fields = [['Name', exact.name], ['State', exact.state], ['Joined', exact.created_at && exact.created_at.slice(0, 10)]]; }
+      } else {
+        fields = site.read(res.json);
+        found = !!fields;
+      }
+    }
+    return { site, res, found, fields };
+  }));
+
+  const rows = results.map(({ site, res, found, fields }) => {
+    const err = res.error || (res.status >= 500 ? `HTTP ${res.status}` : null);
+    return {
+      label: site.label,
+      value: found ? 'account found' : (err ? `check failed (${err})` : 'no account'),
+      note: fields ? fields.filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => `${k}: ${v}`).join(' | ') : (res.status ? `HTTP ${res.status}` : ''),
+      link: found ? site.profile(clean) : null,
+      verdict: found ? 'ok' : (err ? 'error' : 'note')
+    };
+  });
+
+  const foundCount = results.filter((r) => r.found).length;
+  sections.push({
+    id: 'username-accounts',
+    title: 'Accounts found',
+    verdict: foundCount ? 'ok' : 'note',
+    summary: `${foundCount} of ${SITES.length} services answered that @${clean} exists. Only services with a public, keyless API are checked here.`,
+    rows,
+    data: {
+      handle: clean,
+      found: results.filter((r) => r.found).map((r) => ({ site: r.site.label, url: r.site.profile(clean), fields: r.fields })),
+      checked: SITES.map((s) => s.label)
+    },
+    sources: results.map((r) => source(r.res, r.site.label)).filter(Boolean)
+  });
+
+  const links = [
+    ['X', `https://x.com/${clean}`], ['Instagram', `https://instagram.com/${clean}`], ['Reddit', `https://reddit.com/user/${clean}`],
+    ['Telegram', `https://t.me/${clean}`], ['Medium', `https://medium.com/@${clean}`], ['YouTube', `https://youtube.com/@${clean}`],
+    ['Pinterest', `https://pinterest.com/${clean}`], ['TikTok', `https://tiktok.com/@${clean}`], ['Twitch', `https://twitch.tv/${clean}`],
+    ['Kaggle', `https://kaggle.com/${clean}`], ['PyPI', `https://pypi.org/user/${clean}/`], ['Docker Hub', `https://hub.docker.com/u/${clean}`],
+    ['LeetCode', `https://leetcode.com/${clean}`], ['HackerRank', `https://hackerrank.com/profile/${clean}`], ['Behance', `https://behance.net/${clean}`]
+  ];
+  sections.push({
+    id: 'username-links',
+    title: 'Manual checks',
+    verdict: 'note',
+    summary: 'These services do not answer a keyless cross-origin request, so the tool links to them and does not claim a result either way.',
+    rows: links.map(([label, url]) => ({ label, value: url, mono: true, link: url })),
+    data: { links: links.map(([label, url]) => ({ label, url })) },
+    sources: []
+  });
+
+  return sections;
+}
+
+export const USERNAME_SITE_COUNT = SITES.length;

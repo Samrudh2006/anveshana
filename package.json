@@ -1,0 +1,11 @@
+{
+  "name": "anveshana",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OSINT investigation workspace",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/live.mjs",
+    "serve": "node tests/serve.mjs"
+  }
+}

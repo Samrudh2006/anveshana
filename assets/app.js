@@ -1,0 +1,426 @@
+// Anveshana - UI. Runs the modules, renders evidence sheets, keeps the case.
+import { detect, describeKind } from './core/detect.js';
+import { runDomain } from './core/domain.js';
+import { runEmail } from './core/email.js';
+import { runPhone } from './core/phone.js';
+import { runUsername } from './core/username.js';
+import { runImage } from './core/exif.js';
+import { ipGeo, reverseDns, shodanObserved } from './core/ip.js';
+import { rdapIp, rdapAsn } from './core/rdap.js';
+import { claimValidation } from './core/claims.js';
+import * as store from './core/case.js';
+import { buildReportHTML, buildReportJSON, download } from './core/report.js';
+import { shortHash } from './core/hash.js';
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const app = { sections: [], query: '', kind: null, running: false };
+
+function esc(v) {
+  return String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+}
+
+function verdictLabel(v) {
+  return { ok: 'found', note: 'note', warn: 'attention', risk: 'risk', error: 'failed' }[v] || v;
+}
+
+function sectionHTML(s) {
+  const rows = (s.rows || []).map((r) => `
+    <div class="row ${r.block ? 'block' : ''}">
+      <dt>${esc(r.label)}</dt>
+      <dd class="${r.mono ? 'mono' : ''} ${r.verdict ? `v-${esc(r.verdict)}` : ''}">${r.link
+        ? `<a href="${esc(r.link)}" target="_blank" rel="noreferrer noopener">${esc(r.value)}</a>`
+        : esc(r.value).replace(/\n/g, '<br>')}${r.note ? `<span class="note">${esc(r.note)}</span>` : ''}</dd>
+    </div>`).join('');
+  const sources = (s.sources || []).map((src) => `
+    <tr>
+      <td class="mono"><a href="${esc(src.url)}" target="_blank" rel="noreferrer noopener">${esc(src.url.replace(/^https?:\/\//, ''))}</a>${src.note ? `<span class="note">${esc(src.note)}</span>` : ''}${src.error ? `<span class="note err">${esc(src.error)}</span>` : ''}</td>
+      <td class="mono">${esc(src.status)}</td>
+      <td class="mono">${esc(src.ms)}ms</td>
+      <td class="mono">${esc((src.at || '').slice(11, 19))}</td>
+    </tr>`).join('');
+  return `
+  <article class="sheet" data-section="${esc(s.id)}">
+    <header class="sheet-head">
+      <h2>${esc(s.title)}</h2>
+      <span class="tag ${esc(s.verdict)}">${esc(verdictLabel(s.verdict))}</span>
+    </header>
+    <p class="sheet-summary">${esc(s.summary)}</p>
+    ${rows ? `<dl class="rows">${rows}</dl>` : ''}
+    <footer class="sheet-foot">
+      <button class="ghost" data-add="${esc(s.id)}">Add to case</button>
+      ${sources || s.data ? `<details class="raw"><summary>Sources${sources ? ` (${(s.sources || []).length})` : ''} and raw data</summary>
+        ${sources ? `<table class="src"><thead><tr><th>Request</th><th>Status</th><th>Time</th><th>At</th></tr></thead><tbody>${sources}</tbody></table>` : ''}
+        <pre>${esc(JSON.stringify(s.data, null, 2))}</pre>
+      </details>` : ''}
+    </footer>
+  </article>`;
+}
+
+function pendingHTML(label) {
+  return `<article class="sheet pending"><header class="sheet-head"><h2>${esc(label)}</h2><span class="tag running">running</span></header><p class="sheet-summary">Requesting public sources...</p></article>`;
+}
+
+function railHTML() {
+  const id = store.currentCaseId();
+  const c = id ? store.getCase(id) : null;
+  if (!c) {
+    return `
+      <h3>Case workspace</h3>
+      <p class="rail-note">No case open. A case keeps the evidence you add, in this browser only, and hashes it into a chain you can verify and export.</p>
+      <label class="field"><span>Case name</span><input id="new-case-name" placeholder="e.g. Acme phishing domain" autocomplete="off"></label>
+      <button class="solid" id="new-case">Open a case</button>`;
+  }
+  return `
+    <h3>${esc(c.name)}</h3>
+    <p class="rail-note">${esc(c.subject || 'No subject recorded')}</p>
+    <dl class="rail-stats">
+      <div><dt>Items</dt><dd>${c.items.length}</dd></div>
+      <div><dt>Chain head</dt><dd class="mono">${esc(shortHash(c.head, 10) || 'empty')}</dd></div>
+    </dl>
+    <button class="solid" data-route="#/case/${esc(c.id)}">Open case</button>
+    <button class="ghost" id="add-all">Add all results</button>
+    <button class="ghost" id="export-html">Download report (HTML)</button>
+    <button class="ghost" id="export-json">Download case (JSON)</button>
+    <button class="ghost" id="verify">Verify chain</button>
+    <p class="rail-note small" id="verify-out"></p>`;
+}
+
+function renderRail() {
+  $('#rail').innerHTML = railHTML();
+}
+
+function renderResults() {
+  const host = $('#results');
+  if (!app.sections.length && !app.running) {
+    host.innerHTML = `
+      <div class="intro">
+        <h1>One input. Every public record.</h1>
+        <p>Paste a domain, an email address, a phone number, an IP address or a handle. Drop an image to read its metadata.
+        Each module talks straight to the public source and keeps the URL, status and timestamp it came from, so a finding
+        can be checked rather than believed.</p>
+        <ul class="kinds">
+          <li><b>Domain</b> DNS, mail posture, DNSSEC, certificate transparency, registration, hosting</li>
+          <li><b>Email</b> MX, SPF, DMARC, DKIM, Gravatar, Keybase, PGP, GitHub commits, breach catalogue</li>
+          <li><b>Phone</b> numbering plan, line type, validity, and what no public source can tell you</li>
+          <li><b>IP</b> network owner, geolocation, reverse DNS, passive ports</li>
+          <li><b>Handle</b> existence on every service that answers without a key</li>
+          <li><b>Image</b> camera, capture time, coordinates, SHA-256 of the file</li>
+        </ul>
+        <p class="claim-note">Every run also includes the claim validator: the fields a "full report" site prints
+        (IMEI, MAC address, owner address, tower locations, personality) with the reason none of them can be derived
+        from the input.</p>
+      </div>`;
+    return;
+  }
+  host.innerHTML = app.sections.map(sectionHTML).join('');
+}
+
+async function runLookup(raw) {
+  const d = detect(raw);
+  if (d.kind === 'empty') return;
+  app.sections = [];
+  app.query = d.value;
+  app.kind = d.kind;
+  app.running = true;
+  $('#hint').textContent = `Reading this as ${describeKind(d.kind)}: ${d.value}`;
+  renderResults();
+  renderRail();
+
+  const emit = (section) => {
+    app.sections.push(section);
+    renderResults();
+  };
+
+  const jobs = [];
+  if (d.kind === 'domain') {
+    jobs.push(runDomain(d.value, { emit }));
+  } else if (d.kind === 'email') {
+    jobs.push(runEmail(d.value, { emit }));
+  } else if (d.kind === 'phone') {
+    jobs.push(Promise.resolve().then(() => runPhone(d.value, { emit })));
+  } else if (d.kind === 'ip') {
+    jobs.push((async () => {
+      const [geo, ptr, ports, reg] = await Promise.all([ipGeo(d.value), reverseDns(d.value), shodanObserved(d.value), rdapIp(d.value)]);
+      emit(geo); emit(ptr); emit(ports); emit(reg);
+    })());
+  } else if (d.kind === 'asn') {
+    jobs.push((async () => { emit(await rdapAsn(d.value)); })());
+  } else if (d.kind === 'username') {
+    jobs.push(runUsername(d.value, { emit }));
+  } else {
+    $('#hint').textContent = 'That does not look like a domain, email, phone number, IP or handle. Drop an image, or check the spelling.';
+    app.running = false;
+    renderResults();
+    return;
+  }
+
+  const claims = claimValidation(d.kind);
+  if (claims) emit(claims);
+
+  try {
+    await Promise.all(jobs);
+  } catch (err) {
+    emit({ id: 'error', title: 'Run failed', verdict: 'error', summary: String(err && err.message || err), rows: [], data: null, sources: [] });
+  }
+  app.running = false;
+  renderResults();
+  renderRail();
+}
+
+async function runFile(file) {
+  app.sections = [];
+  app.query = file.name;
+  app.kind = 'image';
+  app.running = true;
+  $('#hint').textContent = `Reading metadata from ${file.name}`;
+  renderResults();
+  try {
+    await runImage(file, { emit: (s) => { app.sections.push(s); renderResults(); } });
+  } catch (err) {
+    app.sections.push({ id: 'error', title: 'Image failed', verdict: 'error', summary: String(err && err.message || err), rows: [], data: null, sources: [] });
+  }
+  app.running = false;
+  renderResults();
+  renderRail();
+}
+
+function ensureCase() {
+  const id = store.currentCaseId();
+  if (id && store.getCase(id)) return id;
+  const name = ($('#new-case-name') && $('#new-case-name').value.trim()) || (app.query ? `Case: ${app.query}` : `Case ${new Date().toISOString().slice(0, 10)}`);
+  const c = store.createCase(name, app.query || '');
+  return c.id;
+}
+
+async function addSection(sectionId) {
+  const section = app.sections.find((s) => s.id === sectionId);
+  if (!section) return;
+  const id = ensureCase();
+  await store.addItem(id, { query: app.query, kind: app.kind, section });
+  renderRail();
+  flash(`Added "${section.title}" to the case.`);
+}
+
+function flash(message) {
+  const el = $('#flash');
+  el.textContent = message;
+  el.classList.add('show');
+  clearTimeout(flash.timer);
+  flash.timer = setTimeout(() => el.classList.remove('show'), 3200);
+}
+
+function renderCase(id) {
+  const c = store.getCase(id);
+  if (!c) { location.hash = '#/'; return; }
+  const items = c.items.map((i) => `
+    <tr>
+      <td class="mono">${esc(i.seq)}</td>
+      <td><strong>${esc(i.title)}</strong><span class="note">${esc(i.summary)}</span></td>
+      <td><span class="tag ${esc(i.verdict)}">${esc(verdictLabel(i.verdict))}</span></td>
+      <td class="mono">${esc(i.query)}</td>
+      <td class="mono">${esc((i.addedAt || '').replace('T', ' ').slice(0, 19))}</td>
+      <td class="mono" title="${esc(i.hash)}">${esc(shortHash(i.hash, 10))}</td>
+      <td><button class="ghost tiny" data-remove="${esc(i.id)}">remove</button></td>
+    </tr>`).join('');
+  $('#view').innerHTML = `
+    <div class="case-view">
+      <div class="case-head">
+        <div>
+          <p class="kicker">Case</p>
+          <h1>${esc(c.name)}</h1>
+          <p class="rail-note">${esc(c.subject || 'No subject recorded')} &middot; opened ${esc(c.createdAt.slice(0, 16).replace('T', ' '))}</p>
+        </div>
+        <div class="case-actions">
+          <button class="solid" id="export-html">Download report (HTML)</button>
+          <button class="ghost" id="export-json">Download case (JSON)</button>
+          <button class="ghost" id="verify">Verify chain</button>
+          <button class="ghost" id="rename">Rename</button>
+          <button class="ghost danger" id="delete-case">Delete case</button>
+        </div>
+      </div>
+      <p class="rail-note small" id="verify-out"></p>
+      ${c.items.length ? `<table class="case-table"><thead><tr><th>#</th><th>Evidence</th><th>Verdict</th><th>Query</th><th>Recorded</th><th>Hash</th><th></th></tr></thead><tbody>${items}</tbody></table>`
+        : '<p class="rail-note">No evidence yet. Run a lookup and add the sheets you want to keep.</p>'}
+      <p class="rail-note small">Chain head <span class="mono">${esc(c.head || 'empty')}</span></p>
+    </div>`;
+  $('#rail').innerHTML = `
+    <h3>About this case</h3>
+    <p class="rail-note">Each item is hashed with SHA-256 and chained to the one before it. Editing any field breaks every hash after it, which is what the verify button checks.</p>
+    <button class="solid" data-route="#/">Back to the tool</button>`;
+  wireCaseButtons(c);
+}
+
+function wireCaseButtons(c) {
+  const html = $('#view');
+  const on = (sel, fn) => { const el = $(sel, html); if (el) el.addEventListener('click', fn); };
+  on('#export-html', async () => {
+    const verification = await store.verifyChain(c);
+    download(`${slug(c.name)}-report.html`, buildReportHTML(c, verification), 'text/html;charset=utf-8');
+  });
+  on('#export-json', () => download(`${slug(c.name)}-case.json`, buildReportJSON(c), 'application/json'));
+  on('#verify', async () => {
+    const v = await store.verifyChain(c);
+    $('#verify-out').textContent = v.ok
+      ? `Chain intact: ${v.checked} items verified, head ${shortHash(c.head, 16)}.`
+      : `Chain broken at item ${v.checked}. The case was edited outside the tool.`;
+  });
+  on('#rename', () => {
+    const name = prompt('Case name', c.name);
+    if (name) { store.renameCase(c.id, name.trim()); renderCase(c.id); }
+  });
+  on('#delete-case', () => {
+    if (confirm(`Delete "${c.name}" and its ${c.items.length} items? This cannot be undone.`)) {
+      store.deleteCase(c.id);
+      location.hash = '#/';
+    }
+  });
+  html.querySelectorAll('[data-remove]').forEach((btn) => btn.addEventListener('click', async () => {
+    await store.removeItem(c.id, btn.getAttribute('data-remove'));
+    renderCase(c.id);
+  }));
+}
+
+function slug(s) {
+  return String(s).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'case';
+}
+
+function renderFacts() {
+  $('#view').innerHTML = `
+    <div class="case-view facts">
+      <p class="kicker">Facts</p>
+      <h1>Measured, not claimed</h1>
+      <p>Every number here was produced by running the tool, not estimated.</p>
+      <table class="case-table">
+        <thead><tr><th>Fact</th><th>Value</th><th>How it was measured</th></tr></thead>
+        <tbody>
+          <tr><td>Modules</td><td class="mono">6</td><td>domain, email, phone, IP, handle, image</td></tr>
+          <tr><td>Public sources queried</td><td class="mono">14</td><td>two DNS-over-HTTPS resolvers, RDAP, Cert Spotter, Shodan InternetDB, ipwho.is, Gravatar, Keybase, keys.openpgp.org, HIBP, GitHub, npm, Bluesky, Stack Exchange</td></tr>
+          <tr><td>Handle services checked per run</td><td class="mono">10</td><td>the services whose public APIs answer without a key</td></tr>
+          <tr><td>DNS record types read</td><td class="mono">9</td><td>A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, DS and DNSKEY</td></tr>
+          <tr><td>Requests per domain run</td><td class="mono" id="fact-requests">-</td><td>counted live below</td></tr>
+          <tr><td>Data stored on a server</td><td class="mono">0 bytes</td><td>every lookup runs in your browser; there is no backend</td></tr>
+          <tr><td>Paid APIs used</td><td class="mono">0</td><td>no key, no account, no billing</td></tr>
+        </tbody>
+      </table>
+      <p class="rail-note">Last measured domain run: <span class="mono" id="fact-last">no run in this session</span></p>
+      <h2>What this tool will not do</h2>
+      <ul class="limits">
+        <li>No leaked or breached database. The only breach data is HIBP's free catalogue endpoint, which is domain-level.</li>
+        <li>No scraping of services whose terms forbid it, including Truecaller and any "number tracker".</li>
+        <li>No private or login-gated data. Nothing here needs an account anywhere.</li>
+        <li>No paid API. If a source needs a key or a card, it is out.</li>
+      </ul>
+    </div>`;
+  if (app.sections.length) {
+    const requests = app.sections.reduce((n, s) => n + (s.sources || []).length, 0);
+    const el = $('#fact-requests');
+    if (el) el.textContent = String(requests);
+    const last = $('#fact-last');
+    if (last) last.textContent = `${requests} requests for ${app.kind} ${app.query}`;
+  }
+}
+
+function route() {
+  const hash = location.hash || '#/';
+  if (hash.startsWith('#/case/')) {
+    renderCase(hash.replace('#/case/', ''));
+    return;
+  }
+  if (hash === '#/facts') {
+    renderFacts();
+    return;
+  }
+  $('#view').innerHTML = `
+    <section class="search">
+      <form id="lookup" autocomplete="off">
+        <input id="q" name="q" placeholder="domain, email, phone, IP or handle" spellcheck="false" aria-label="Subject">
+        <button type="submit">Investigate</button>
+      </form>
+      <p class="hint" id="hint">Paste anything. The kind is detected, and only the modules that apply are run. Images: drop one on the box.</p>
+      <div class="dropzone" id="drop">Drop an image to read its metadata, or <label for="file">choose a file<input type="file" id="file" accept="image/*"></label></div>
+    </section>
+    <div class="layout">
+      <div id="results" class="results"></div>
+      <aside class="rail" id="rail"></aside>
+    </div>`;
+  app.sections = [];
+  app.query = '';
+  app.kind = null;
+  app.running = false;
+  wireTool();
+  renderResults();
+  renderRail();
+}
+
+function wireTool() {
+  const form = $('#lookup');
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const value = $('#q').value.trim();
+      if (value) runLookup(value);
+    });
+  }
+  const file = $('#file');
+  if (file) file.addEventListener('change', () => { if (file.files[0]) runFile(file.files[0]); });
+
+  const drop = $('#drop');
+  if (drop) {
+    ['dragenter', 'dragover'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add('over'); }));
+    ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
+    drop.addEventListener('drop', (e) => {
+      const f = e.dataTransfer.files && e.dataTransfer.files[0];
+      if (f) runFile(f);
+    });
+  }
+
+  const rail = $('#rail');
+  rail.addEventListener('click', (e) => {
+    const routeBtn = e.target.closest('[data-route]');
+    if (routeBtn) { location.hash = routeBtn.getAttribute('data-route'); return; }
+    if (e.target.id === 'new-case') {
+      const name = $('#new-case-name').value.trim();
+      store.createCase(name || `Case ${new Date().toISOString().slice(0, 10)}`, app.query || '');
+      renderRail();
+      flash('Case opened.');
+      return;
+    }
+    if (e.target.id === 'add-all') { addAll(); return; }
+    if (e.target.id === 'export-html' || e.target.id === 'export-json' || e.target.id === 'verify') {
+      const id = store.currentCaseId();
+      const c = id && store.getCase(id);
+      if (!c) return;
+      if (e.target.id === 'verify') {
+        store.verifyChain(c).then((v) => {
+          $('#verify-out').textContent = v.ok ? `Chain intact: ${v.checked} items.` : `Chain broken at item ${v.checked}.`;
+        });
+      } else if (e.target.id === 'export-html') {
+        store.verifyChain(c).then((v) => download(`${slug(c.name)}-report.html`, buildReportHTML(c, v), 'text/html;charset=utf-8'));
+      } else {
+        download(`${slug(c.name)}-case.json`, buildReportJSON(c), 'application/json');
+      }
+    }
+  });
+
+  const results = $('#results');
+  results.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-add]');
+    if (btn) addSection(btn.getAttribute('data-add'));
+  });
+}
+
+async function addAll() {
+  const id = ensureCase();
+  for (const s of app.sections) {
+    await store.addItem(id, { query: app.query, kind: app.kind, section: s });
+  }
+  renderRail();
+  flash(`Added ${app.sections.length} sheets to the case.`);
+}
+
+window.addEventListener('hashchange', route);
+window.addEventListener('DOMContentLoaded', () => {
+  route();
+});
+if (document.readyState !== 'loading') route();

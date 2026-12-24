@@ -1,0 +1,133 @@
+# Anveshana
+
+**One input. Every public record.**
+
+Paste a domain, an email address, a phone number, an IP address or a handle. Anveshana works out what it is,
+runs the modules that apply, and shows what public sources actually say. Every line carries the URL, HTTP status,
+round-trip time and timestamp it came from, so a finding can be checked instead of believed.
+
+The whole tool runs in the browser. There is no backend, no account, no API key and no paid plan.
+
+Live: **https://samrudh2006.github.io/anveshana/**
+
+---
+
+## What it reads
+
+| Input | Modules |
+| --- | --- |
+| **Domain** | A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, DS and DNSKEY records from two resolvers; SPF with its lookup budget counted against the RFC 7208 limit of 10; DMARC policy; DNSSEC; resolver agreement; certificate transparency names and issuers; RDAP registration; hosting network; passive port observations; infrastructure fingerprint |
+| **Email** | MX, SPF, DMARC, DKIM selector discovery, Gravatar, Keybase, published PGP key, GitHub commits authored with the address, HIBP catalogue matches for the domain, role and disposable mailbox checks |
+| **Phone** | Numbering plan: validity, line type, country, every standard format, national block. Plus the claim validator |
+| **IP** | Network owner and ASN, city-level geolocation, reverse DNS, RDAP network record, passive port, CPE and CVE observations |
+| **Handle** | Existence on the ten services whose public APIs answer without a key, with the profile facts each one publishes |
+| **Image** | EXIF camera, lens, capture time, software, GPS with a map link, and the SHA-256 of the exact bytes |
+
+Detection is automatic. A phone number never runs the DNS modules, and an image never asks a registry anything.
+
+## The claim validator
+
+Search "phone number tracker" and you get reports that list the owner's name, IMEI, MAC address, home address,
+tower locations, call history and a personality read from numerology. None of those can come from a phone number.
+No public source maps a number to a handset, a MAC address or a home address; cell-site data and call records sit
+with the operator and are released only under legal process; numerology is not a data source at all.
+
+Anveshana prints that list for the input you gave it, field by field, with the reason each one is unsupportable,
+and then shows what a real source can establish. It is the one thing a fabricated report cannot survive.
+
+## Evidence, not screenshots
+
+Each sheet can be added to a case. A case lives in this browser, and every item is hashed with SHA-256 and chained
+to the item before it:
+
+```
+hash(n) = sha256( hash(n-1) + "|" + canonicalJSON(item n) )
+```
+
+Edit any field of any item and every hash after it changes, which is what the verify button checks. Export the case
+as a self-contained HTML report (readable, printable, every source listed under its item) or as JSON. The report
+embeds its own case data and explains how to recompute the chain.
+
+## What it will not do
+
+These are scope decisions, not disclaimers:
+
+- **No leaked or breached database.** The only breach data is HIBP's free catalogue endpoint, which is domain-level.
+  Per-mailbox exposure needs HIBP's paid API, so it is not here.
+- **No scraping of services that forbid it.** Truecaller and every "number tracker" are out by name.
+- **No private or login-gated data.** Nothing here needs an account anywhere, including yours.
+- **No paid API.** If a source wants a key or a card, it is out.
+- **No invented values.** Where a source does not answer, the sheet says so and names the reason.
+
+## Sources
+
+Twenty public endpoints, all free and keyless:
+
+| Source | Used for |
+| --- | --- |
+| Cloudflare 1.1.1.1 and Google Public DNS over HTTPS | DNS records, DNSSEC validation, resolver cross-check |
+| IANA RDAP bootstrap, then the registry's own RDAP server | Domain, IP and AS registration records |
+| Cert Spotter | Certificate transparency names, issuers and dates |
+| Shodan InternetDB | Passive port, CPE and CVE observations |
+| ipwho.is | Geolocation and ASN |
+| Have I Been Pwned `/breaches` | Breach catalogue matches for a domain |
+| Gravatar | Whether an address has a profile |
+| Keybase | Account linked to an address or handle |
+| keys.openpgp.org | Published PGP key for an address |
+| GitHub | Commit search by author email, user profiles |
+| GitLab, DEV.to, Hugging Face, Bluesky, Codeforces, Stack Exchange, Hacker News, npm | Handle existence and public profile facts |
+
+## Run it
+
+No build step, no dependencies to install:
+
+```bash
+git clone https://github.com/Samrudh2006/anveshana.git
+cd anveshana
+python3 -m http.server 8080
+# open http://localhost:8080
+```
+
+Deploy by serving the directory from any static host. GitHub Pages, Cloudflare Pages and Netlify all work as-is;
+there is nothing to build and nothing to configure.
+
+To check every module against live sources:
+
+```bash
+npm install
+npm test
+```
+
+That prints the sections each module produced, the number of source requests, and writes `/tmp/anveshana-live.json`.
+
+## Layout
+
+```
+index.html            shell
+assets/style.css      all styling
+assets/app.js         routing, rendering, case wiring
+assets/core/          one module per subject, each returning sourced sections
+  http.js             every request recorded: URL, status, ms, timestamp
+  detect.js           input classification
+  dns.js              DNS over HTTPS, SPF and DMARC parsing, lookup counting
+  domain.js           the domain run
+  rdap.js             IANA bootstrap and registry RDAP
+  ct.js               certificate transparency
+  fingerprint.js      service detection with the record as evidence
+  email.js            the email run
+  phone.js            the phone run
+  username.js         handle checks
+  ip.js               the IP run
+  exif.js             image metadata
+  claims.js           the claim validator
+  case.js             case store and hash chain
+  report.js           HTML and JSON report builders
+  hash.js             SHA-256 and canonical JSON
+tests/live.mjs        runs every module against real subjects
+```
+
+Measured numbers, and how they were measured: [FACTS.md](FACTS.md).
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).
