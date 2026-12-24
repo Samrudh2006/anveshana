@@ -116,7 +116,9 @@ function renderResults() {
   host.innerHTML = app.sections.map(sectionHTML).join('');
 }
 
+let runToken = 0;
 async function runLookup(raw) {
+  const myRun = ++runToken;
   const d = detect(raw);
   if (d.kind === 'empty') return;
   app.sections = [];
@@ -127,7 +129,12 @@ async function runLookup(raw) {
   renderResults();
   renderRail();
 
+  const seen = new Set();
   const emit = (section) => {
+    // A section id is unique per run; a repeat means two runs raced, and the
+    // reader should see one sheet, not two.
+    if (seen.has(section.id)) return;
+    seen.add(section.id);
     app.sections.push(section);
     renderResults();
   };
@@ -160,6 +167,7 @@ async function runLookup(raw) {
   } catch (err) {
     emit({ id: 'error', title: 'Run failed', verdict: 'error', summary: String(err && err.message || err), rows: [], data: null, sources: [] });
   }
+  if (myRun !== runToken) return;
   const claims = claimValidation(d.kind);
   if (claims) emit(claims);
   app.running = false;
