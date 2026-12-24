@@ -1,7 +1,7 @@
 /* theme.css - anveshana. The only file that differs between projects.
    Both this project's landing page and its tool console link this file.
    Colour and display face only; structure comes from system.css. */
-:root{
+:root{ --glow-a:.17; --glow:222,138,43;
   --paper:#F2EAD9;
   --card:#F9F6EE;
   --ink:#141826;

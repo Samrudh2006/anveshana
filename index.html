@@ -1,7 +1,17 @@
 <!doctype html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>anveshana - preview</title>
+<title>anveshana - OSINT investigation workspace</title>
+<meta name="description" content="Paste a domain, email, phone number, IP address, handle or image and get the public records behind it, each with its source URL and fetch time. Six modules, twenty keyless endpoints, no backend.">
+<meta name="theme-color" content="#F2EAD9">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="canonical" href="https://samrudh2006.github.io/anveshana/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="anveshana - OSINT investigation workspace">
+<meta property="og:description" content="Six modules, twenty keyless endpoints, every line with its source URL and fetch time. The accuracy of the one module that has a ground truth is published on the page.">
+<meta property="og:url" content="https://samrudh2006.github.io/anveshana/">
+<meta property="og:image" content="https://samrudh2006.github.io/anveshana/banner.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="fonts/fonts.css">
 <link rel="stylesheet" href="theme.css">
 <link rel="stylesheet" href="system.css">
@@ -228,7 +238,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
 
 <section class="figs" id="figures"><div class="sys-wrap">
   <p class="sys-kicker">the verdict, and its measurement time</p>
-  <div class="sys-verdict">
+  <div class="sys-verdict sys-glow sys-glow--soft">
     <div class="top">
       <div class="grade">PASS &middot; 48 of 48<span><small>handle module, the one module with a ground truth</small></span></div>
       <div class="stamp"><b>measured 2026-12-24, UTC</b>date recorded in ACCURACY.md; the harness writes the date, not the clock time</div>
@@ -250,7 +260,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
     </div>
   </div>
   <div class="figrow">
-    <div class="fig"><span class="n" data-count>48</span><span class="l">scored, all correct</span></div>
+    <div class="fig sys-glow"><span class="n" data-count>48</span><span class="l">scored, all correct</span></div>
     <div class="fig ex"><span class="n" data-count>61</span><span class="l">excluded, unsettleable</span></div>
     <div class="fig ex"><span class="n" data-count>11</span><span class="l">errored, rate limits</span></div>
   </div>
@@ -308,17 +318,13 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
   <div class="sys-car" data-car>
       <div class="head">
         <span class="sys-kicker" style="margin:0">what each module reads</span>
-        <div class="nav">
-          <button class="sys-btn sys-btn--secondary" type="button" data-car-prev aria-label="previous modules">&larr;</button>
-          <button class="sys-btn sys-btn--secondary" type="button" data-car-next aria-label="next modules">&rarr;</button>
-        </div>
       </div>
       <div class="track" tabindex="0" role="group" aria-label="the six modules, scrollable"><article class="mod sys-lift"><span class="n">01 / 06</span><h3>domain</h3><p>DNS from two resolvers, DNSSEC, certificate transparency, registration and hosting.</p><span class="tail">public endpoints, no key</span></article><article class="mod sys-lift"><span class="n">02 / 06</span><h3>email</h3><p>MX, SPF, DMARC, DKIM, Gravatar, Keybase, PGP, public GitHub commits, the breach catalogue.</p><span class="tail">9 sources, 2 of them optional</span></article><article class="mod sys-lift"><span class="n">03 / 06</span><h3>phone</h3><p>Numbering plan, line type and validity from the number itself, and what no public source can tell you.</p><span class="tail">libphonenumber, offline</span></article><article class="mod sys-lift"><span class="n">04 / 06</span><h3>ip</h3><p>Network owner, geolocation, reverse DNS, observed services.</p><span class="tail">RDAP + geo + passive</span></article><article class="mod sys-lift"><span class="n">05 / 06</span><h3>handle</h3><p>Ten services that answer without a key. 48 of 48 scored checks correct on 24 Dec 2026.</p><span class="tail">10 services, 120 checks</span></article><article class="mod sys-lift"><span class="n">06 / 06</span><h3>image</h3><p>Camera, capture time, coordinates and the SHA-256 of the file.</p><span class="tail">read in this tab, never uploaded</span></article></div>
-      <div class="prog"><i></i></div>
+      <div class="dots" aria-label="carousel position"></div>
   </div>
   <div class="grid">
     <div>
-      <figure class="sys-card sys-card--art">
+      <figure class="sys-card sys-card--art sys-glow sys-glow--edge">
         <div class="shot"><img src="art/console-live.png" alt="The anveshana workspace mid-run at 1440 px: github.com in the subject field, an address records panel reporting one A record 140.82.113.3 with a 31 second TTL, and a name servers panel listing eight servers." loading="lazy" width="1440" height="900"></div>
         <figcaption><b>Mid-run, in the browser.</b> Screenshot, 24 Dec 2026, 1440 px: github.com entered, its A record and eight name servers.</figcaption>
       </figure>
