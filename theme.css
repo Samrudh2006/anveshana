@@ -1,0 +1,24 @@
+/* theme.css - anveshana. The only file that differs between projects.
+   Both this project's landing page and its tool console link this file.
+   Colour and display face only; structure comes from system.css. */
+:root{
+  --paper:#F2EAD9;
+  --card:#F9F6EE;
+  --ink:#141826;
+  --soft:#141826;
+  --muted:#4E4E53;
+  --line:#D5CFC2;
+  --line2:#B8B3AA;
+  --accent:#DE8A2B;
+  --accent-ink:#734A1C;
+  --display:'Fraunces',Georgia,serif;
+  --sans:'Archivo',system-ui,sans-serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+
+:root{ --ok:#24573E; --bad:#8E2F22; }
+
+@media (max-width:640px){
+  .hero .phone{ display:none; }
+  .mods .artband{ display:none; }
+}
