@@ -88,11 +88,14 @@ function railHTML() {
 }
 
 function renderRail() {
-  $('#rail').innerHTML = railHTML();
+  const rail = $('#rail');
+  if (!rail) return; // the case view has no rail of its own
+  rail.innerHTML = railHTML();
 }
 
 function renderResults() {
   const host = $('#results');
+  if (!host) return; // a lookup finished after the reader moved to the case view
   if (!app.sections.length && !app.running) {
     host.innerHTML = `
       <div class="intro">
@@ -262,7 +265,8 @@ function renderCase(id) {
         : '<p class="rail-note">No evidence yet. Run a lookup and add the sheets you want to keep.</p>'}
       <p class="rail-note small">Chain head <span class="mono">${esc(c.head || 'empty')}</span></p>
     </div>`;
-  $('#rail').innerHTML = `
+  const railBox = $('#rail');
+  if (railBox) railBox.innerHTML = `
     <h3>About this case</h3>
     <p class="rail-note">Each item is hashed with SHA-256 and chained to the one before it. Editing any field breaks every hash after it, which is what the verify button checks.</p>
     <button class="solid" data-route="#/">Back to the tool</button>`;
