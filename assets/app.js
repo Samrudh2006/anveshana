@@ -113,7 +113,10 @@ function renderResults() {
       </div>`;
     return;
   }
-  host.innerHTML = app.sections.map(sectionHTML).join('');
+  // Render one sheet per section id, whatever races happened while they arrived.
+  const seen = new Set();
+  const unique = app.sections.filter((s) => (seen.has(s.id) ? false : (seen.add(s.id), true)));
+  host.innerHTML = unique.map(sectionHTML).join('');
 }
 
 let runToken = 0;
@@ -419,11 +422,13 @@ function wireTool() {
 
 async function addAll() {
   const id = ensureCase();
-  for (const s of app.sections) {
+  const seen = new Set();
+  const unique = app.sections.filter((s) => (seen.has(s.id) ? false : (seen.add(s.id), true)));
+  for (const s of unique) {
     await store.addItem(id, { query: app.query, kind: app.kind, section: s });
   }
   renderRail();
-  flash(`Added ${app.sections.length} sheets to the case.`);
+  flash(`Added ${unique.length} sheets to the case.`);
 }
 
 // A shareable link: ?q=<subject> runs the lookup on load.
