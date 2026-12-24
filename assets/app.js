@@ -95,7 +95,8 @@ function renderResults() {
   if (!app.sections.length && !app.running) {
     host.innerHTML = `
       <div class="intro">
-        <h1>One input. Every public record.</h1>
+        <p class="kicker">Evidence workspace &middot; twenty keyless sources</p>
+        <h1>One input.<br>Every public record.</h1>
         <p>Paste a domain, an email address, a phone number, an IP address or a handle. Drop an image to read its metadata.
         Each module talks straight to the public source and keeps the URL, status and timestamp it came from, so a finding
         can be checked rather than believed.</p>
@@ -110,6 +111,9 @@ function renderResults() {
         <p class="claim-note">Every run also includes the claim validator: the fields a "full report" site prints
         (IMEI, MAC address, owner address, tower locations, personality) with the reason none of them can be derived
         from the input.</p>
+        <p class="measured">The handle module is measured, not asserted: <b>100% precision, 100% recall</b> over 48
+        scored checks of 120, where the tool's answer comes from each service's API and the ground truth comes from that
+        service's own profile page, fetched separately. <a href="https://github.com/Samrudh2006/anveshana/blob/main/ACCURACY.md" target="_blank" rel="noopener">ACCURACY.md</a></p>
       </div>`;
     return;
   }

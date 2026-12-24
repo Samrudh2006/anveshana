@@ -1,41 +1,32 @@
-# Anveshana
+<div align="center">
+  <img src="docs/banner.png" alt="anveshana - one input, every public record" width="100%">
+</div>
 
-**One input. Every public record.**
+<p align="center">
+  <a href="https://samrudh2006.github.io/anveshana/"><img src="https://img.shields.io/badge/web-live%20%2C%20no%20install-1b3a6b?style=flat-square" alt="web version"></a>
+  <img src="https://img.shields.io/badge/node-18%2B-43853d?style=flat-square&logo=node.js&logoColor=white" alt="node 18+">
+  <img src="https://img.shields.io/badge/handle%20precision-100%25%20on%2048%20scored%20checks-8a5a2b?style=flat-square" alt="precision 100%">
+  <img src="https://img.shields.io/badge/MISP-5%20events%2C%2026%20attributes%2C%200%20failures-8a5a2b?style=flat-square" alt="MISP interop">
+  <img src="https://img.shields.io/badge/sources-20%2C%20all%20keyless-14140e?style=flat-square" alt="20 keyless sources">
+  <img src="https://img.shields.io/badge/licence-MIT-14140e?style=flat-square" alt="MIT">
+</p>
 
-## Run it
+<h1 align="center">అన్వేషణ · anveshana</h1>
+<p align="center"><b>One input. Every public record.</b><br>
+Paste a domain, an email, a phone number, an IP, a handle or an image. Anveshana works out what it is, runs the modules that apply, and shows what public sources actually say, with the URL, HTTP status, round-trip time and timestamp behind every line.</p>
 
 ```bash
 git clone https://github.com/Samrudh2006/anveshana && cd anveshana && npm install
-node bin/anveshana.mjs handle torvalds --csv out.csv
+node bin/anveshana.mjs handle torvalds --json out.json --csv out.csv
 ```
 
-```bash
-anveshana domain example.com
-anveshana email someone@example.com
-anveshana phone +917013778538
-anveshana ip 8.8.8.8
-anveshana handle torvalds --json out.json --csv out.csv
-```
-
-Needs Node 18 or newer. No build step, no keys, no accounts. On Windows, cmd or PowerShell, the same two lines work;
-`npm install -g .` puts `anveshana` on PATH. In Termux: `pkg install nodejs`, then the same lines.
-
-Web version, no install: **https://samrudh2006.github.io/anveshana/**
-
-Paste a domain, an email address, a phone number, an IP address or a handle. Anveshana works out what it is,
-runs the modules that apply, and shows what public sources actually say. Every line carries the URL, HTTP status,
-round-trip time and timestamp it came from, so a finding can be checked instead of believed.
-
-There is no backend, no account, no API key and no paid plan. The web app runs entirely in the browser; the CLI runs
-the same modules in Node.
-
----
+Or with nothing installed: **[samrudh2006.github.io/anveshana](https://samrudh2006.github.io/anveshana/)** runs the same modules in the browser. No backend, no account, no API key, no paid plan.
 
 ## What it reads
 
-| Input | Modules |
+| Input | Modules that run |
 | --- | --- |
-| **Domain** | A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, DS and DNSKEY records from two resolvers; SPF with its lookup budget counted against the RFC 7208 limit of 10; DMARC policy; DNSSEC; resolver agreement; certificate transparency names and issuers; RDAP registration; hosting network; passive port observations; infrastructure fingerprint |
+| **Domain** | A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, DS and DNSKEY from two resolvers; SPF with its lookup budget counted against the RFC 7208 limit of 10; DMARC policy; DNSSEC; resolver agreement; certificate transparency names and issuers; RDAP registration; hosting network; passive port observations; infrastructure fingerprint |
 | **Email** | MX, SPF, DMARC, DKIM selector discovery, Gravatar, Keybase, published PGP key, GitHub commits authored with the address, HIBP catalogue matches for the domain, role and disposable mailbox checks |
 | **Phone** | Numbering plan: validity, line type, country, every standard format, national block. Plus the claim validator |
 | **IP** | Network owner and ASN, city-level geolocation, reverse DNS, RDAP network record, passive port, CPE and CVE observations |
@@ -44,40 +35,47 @@ the same modules in Node.
 
 Detection is automatic. A phone number never runs the DNS modules, and an image never asks a registry anything.
 
-## The claim validator
-
-Search "phone number tracker" and you get reports that list the owner's name, IMEI, MAC address, home address,
-tower locations, call history and a personality read from numerology. None of those can come from a phone number.
-No public source maps a number to a handset, a MAC address or a home address; cell-site data and call records sit
-with the operator and are released only under legal process; numerology is not a data source at all.
-
-Anveshana prints that list for the input you gave it, field by field, with the reason each one is unsupportable,
-and then shows what a real source can establish. It is the one thing a fabricated report cannot survive.
-
 ## Measured accuracy
 
-The handle module is the one place where a tool like this usually asks to be trusted. It is measured instead:
+The handle module is the one place a tool like this usually asks to be trusted. It is measured instead.
 
-**Precision 100%, recall 100%, accuracy 100%** over 48 scored checks of 120 (12 handles, 10 services, 24 December 2026;
-the rest are excluded because the profile page cannot settle them or the service rate-limited the check), where
-the tool's answer comes from each service's API and the ground truth comes from that service's own profile page, fetched
-separately and classified by written rules. Checks the page cannot settle are excluded rather than guessed.
+| Measure | Value | What it means |
+| --- | --- | --- |
+| Accuracy | **100.0%** | correct verdicts over scored checks |
+| Precision | **100.0%** | of the accounts reported, how many the profile page confirmed |
+| Recall | **100.0%** | of the accounts that exist, how many the tool found |
+| False positive rate | **0.0%** | accounts reported that do not exist |
+| Scored checks | **48 of 120** | the rest were unverifiable or the service errored |
 
-The sample, the method, the per-service table and every mismatch are in [ACCURACY.md](ACCURACY.md), and
-`node tests/accuracy.mjs` reproduces it and dumps all 120 rows.
+12 handles, 6 real (`torvalds`, `sindresorhus`, `gaearon`, `tj`, `mathiasbynens`, `kentcdodds`) and 6 invented, across 10 services, every check run live on 2026-12-24. The tool's answer comes from each service's API; ground truth comes from a different place, the service's own public profile page, fetched separately and classified by written rules.
+
+| Service | True positive | False positive | False negative | True negative | Correct |
+| --- | --- | --- | --- | --- | --- |
+| github | 6 | 0 | 0 | 6 | 12/12 |
+| hackernews | 3 | 0 | 0 | 9 | 12/12 |
+| huggingface | 3 | 0 | 0 | 9 | 12/12 |
+| keybase | 4 | 0 | 0 | 8 | 12/12 |
+| devto | - | - | - | - | unscored: the page cannot settle it |
+
+Read the sample size. Six real handles and six invented ones is a statement about a small set, not a promise about all of GitHub. 61 checks were excluded because the profile page cannot settle the question (GitLab, Bluesky and DEV.to render a profile shell with a 200 for any handle, and Stack Overflow's profile page is a search page), and 11 errored at the service. Scoring against a rule known to be wrong would inflate the number, so they are excluded instead.
+
+This is also the second run. The first published 95.0% accuracy and 82.4% recall over 60 scored checks. The difference is two real fixes (Hacker News accounts that exist but never posted now fall back to the profile page, and a DEV.to miss that was the test's own bug) and a measurement that stopped counting unverifiable wins as wins. [ACCURACY.md](ACCURACY.md) has the sample, the method, the per-service table, every mismatch and the reproduce command.
+
+## The claim validator
+
+Search "phone number tracker" and you get reports listing the owner's name, IMEI, MAC address, home address, tower locations, call history and a personality read from numerology. None of those can come from a phone number. No public source maps a number to a handset, a MAC address or a home address; cell-site data and call records sit with the operator and are released only under legal process; numerology is not a data source at all.
+
+Anveshana prints that list for the input you gave it, field by field, with the reason each one is unsupportable, and then shows what a real source can establish. It is the one thing a fabricated report cannot survive.
 
 ## Evidence, not screenshots
 
-Each sheet can be added to a case. A case lives in this browser, and every item is hashed with SHA-256 and chained
-to the item before it:
+Every sheet can be added to a case. A case lives in your browser and every item is hashed with SHA-256 and chained to the item before it:
 
 ```
 hash(n) = sha256( hash(n-1) + "|" + canonicalJSON(item n) )
 ```
 
-Edit any field of any item and every hash after it changes, which is what the verify button checks. Export the case
-as a self-contained HTML report (readable, printable, every source listed under its item) or as JSON. The report
-embeds its own case data and explains how to recompute the chain.
+Edit any field of any item and every hash after it changes, which is what the verify button checks. Export the case as a self-contained HTML report (readable, printable, every source listed under its item) or as JSON. The report embeds its own case data and explains how to recompute the chain.
 
 ## MISP export
 
@@ -87,41 +85,25 @@ One run becomes one MISP event, so what a source confirmed can go where an analy
 anveshana handle torvalds --misp event.json
 ```
 
-- An attribute per confirmed profile URL (`link`, External analysis), the GitHub handle the API confirmed
-  (`github-username`, Social network), the subject itself (`text`/`email-src`/`phone-number`/`ip-dst`/`domain`
-  by kind), and the records that name something the subject controls: A and AAAA addresses (`ip-dst`), NS, MX
-  and PTR names (`hostname`).
-- A service that answered "no account" is a fact about the check, not an indicator, so it is counted in the
-  event's comment and never exported. Nothing is pushed to IDS (`to_ids` false everywhere) and the threat level
-  is 4, undefined: Anveshana reports what a source said, and does not decide whether a subject is malicious.
-- Every (type, category) pair is from MISP's own vocabulary, and the event carries the run's date and a stable
-  UUID derived from the case, so re-exporting the same run produces the same event.
+- An attribute per confirmed profile URL (`link`, External analysis), the GitHub handle the API confirmed (`github-username`, Social network), the subject itself (`text`/`email-src`/`phone-number`/`ip-dst`/`domain` by kind), and the records that name something the subject controls: A and AAAA addresses (`ip-dst`), NS, MX and PTR names (`hostname`).
+- A service that answered "no account" is a fact about the check, not an indicator, so it is counted in the event's comment and never exported. Nothing is pushed to IDS (`to_ids` false everywhere) and the threat level is 4, undefined: anveshana reports what a source said and does not decide whether a subject is malicious.
+- Every (type, category) pair is from MISP's own vocabulary, and the event carries the run's date and a stable UUID derived from the case, so re-exporting the same run produces the same event.
 
-**Measured, not claimed.** `docs/interop/cases/` holds five real recorded runs (two handles, a domain, an IP and
-an address), `node tests/misp.mjs` rebuilds the events from them and fails when the committed
-`docs/interop/misp-events.jsonl` is stale, and `python scripts/check_misp_export.py --require` asks PyMISP to
-parse each event, read every attribute back with type, category and value intact, and check each pair against
-MISP's `describeTypes.json` matrix: **5 events, 26 attributes, zero failures**. `--require` exits 2 when PyMISP is
-absent rather than passing unmeasured.
+**Measured, not claimed.** `docs/interop/cases/` holds five real recorded runs (two handles, a domain, an IP and an address), `node tests/misp.mjs` rebuilds the events from them and fails when the committed `docs/interop/misp-events.jsonl` is stale, and `python scripts/check_misp_export.py --require` asks PyMISP to parse each event, read every attribute back with type, category and value intact, and check each pair against MISP's `describeTypes.json` matrix: **5 events, 26 attributes, zero failures**. `--require` exits 2 when PyMISP is absent rather than passing unmeasured.
 
-This is validation against MISP's library and type matrix, not an import into a live MISP instance: MISP needs a
-server and none runs here. When one is available the import is the next step and this paragraph changes with it.
+This is validation against MISP's library and type matrix, not an import into a live MISP instance: MISP needs a server and none runs here. When one is available the import is the next step and this paragraph changes with it.
 
 ## Where this sits beside the incumbents
 
-theHarvester, SpiderFoot and Maltego already do OSINT collection, and this does not replace them. Anveshana sits
-beside them for the case where someone wants an answer in a browser tab with no install, no key and no account:
-one input, twenty keyless sources, and every line carrying the URL, HTTP status, round-trip time and timestamp it
-came from, so a finding can be checked instead of believed. What it publishes that they do not: username recall
-82.4% -> 100% and accuracy 95.0% -> 100% over 120 checks, 48 of them scoreable, after the profile-page fallback (ACCURACY.md), a
-hash-chained case report, and a MISP event per run that PyMISP parses.
+theHarvester, SpiderFoot and Maltego already do OSINT collection, and this does not replace them. Anveshana sits beside them for the case where someone wants an answer in a browser tab with no install, no key and no account: one input, twenty keyless sources, and every line carrying the URL, status, round-trip time and timestamp it came from, so a finding can be checked instead of believed.
+
+What it publishes that they do not: handle recall 82.4% → 100% and accuracy 95.0% → 100% over 120 checks, 48 of them scoreable, after the profile-page fallback ([ACCURACY.md](ACCURACY.md)); a hash-chained case report; and a MISP event per run that PyMISP parses. [COMPARISON.md](COMPARISON.md) reads the complaint clusters in the existing tools from their issue trackers and says which ones this answers.
 
 ## What it will not do
 
 These are scope decisions, not disclaimers:
 
-- **No leaked or breached database.** The only breach data is HIBP's free catalogue endpoint, which is domain-level.
-  Per-mailbox exposure needs HIBP's paid API, so it is not here.
+- **No leaked or breached database.** The only breach data is HIBP's free catalogue endpoint, which is domain-level. Per-mailbox exposure needs HIBP's paid API, so it is not here.
 - **No scraping of services that forbid it.** Truecaller and every "number tracker" are out by name.
 - **No private or login-gated data.** Nothing here needs an account anywhere, including yours.
 - **No paid API.** If a source wants a key or a card, it is out.
@@ -156,8 +138,7 @@ python3 -m http.server 8080
 # open http://localhost:8080
 ```
 
-Deploy by serving the directory from any static host. GitHub Pages, Cloudflare Pages and Netlify all work as-is;
-there is nothing to build and nothing to configure.
+Deploy by serving the directory from any static host. GitHub Pages, Cloudflare Pages and Netlify all work as-is; there is nothing to build and nothing to configure.
 
 To check every module against live sources:
 
@@ -166,7 +147,7 @@ npm install
 npm test
 ```
 
-That prints the sections each module produced, the number of source requests, and writes `/tmp/anveshana-live.json`.
+That prints the sections each module produced, the number of source requests, and writes `/tmp/anveshana-live.json`. `node tests/accuracy.mjs` re-runs the handle measurement and dumps all 120 rows.
 
 ## Layout
 
@@ -195,7 +176,6 @@ tests/live.mjs        runs every module against real subjects
 ```
 
 Measured numbers, and how they were measured: [FACTS.md](FACTS.md).
-The complaint clusters in the existing tools, read from their issue trackers, and what answers them here: [COMPARISON.md](COMPARISON.md).
 
 ## Licence
 
