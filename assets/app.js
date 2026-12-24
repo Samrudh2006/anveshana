@@ -155,14 +155,13 @@ async function runLookup(raw) {
     return;
   }
 
-  const claims = claimValidation(d.kind);
-  if (claims) emit(claims);
-
   try {
     await Promise.all(jobs);
   } catch (err) {
     emit({ id: 'error', title: 'Run failed', verdict: 'error', summary: String(err && err.message || err), rows: [], data: null, sources: [] });
   }
+  const claims = claimValidation(d.kind);
+  if (claims) emit(claims);
   app.running = false;
   renderResults();
   renderRail();
@@ -419,8 +418,15 @@ async function addAll() {
   flash(`Added ${app.sections.length} sheets to the case.`);
 }
 
+// A shareable link: ?q=<subject> runs the lookup on load.
+function autoRun() {
+  const q = new URLSearchParams(location.search).get('q');
+  if (!q) return;
+  const input = document.getElementById('q');
+  if (input) input.value = q;
+  runLookup(q);
+}
+
 window.addEventListener('hashchange', route);
-window.addEventListener('DOMContentLoaded', () => {
-  route();
-});
-if (document.readyState !== 'loading') route();
+window.addEventListener('DOMContentLoaded', () => { route(); autoRun(); });
+if (document.readyState !== 'loading') { route(); autoRun(); }

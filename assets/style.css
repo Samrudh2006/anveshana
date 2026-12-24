@@ -148,7 +148,7 @@ main { max-width: 1180px; margin: 0 auto; padding: 34px 28px 60px; }
   padding: 7px 0; border-top: 1px solid #efece4;
 }
 .rows dt { color: var(--muted); font-size: 12.5px; }
-.rows dd { margin: 0; font-size: 13.5px; overflow-wrap: anywhere; }
+.rows dd { margin: 0; font-size: 13.5px; overflow-wrap: anywhere; word-break: break-word; }
 .rows dd .note { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
 .rows dd.v-risk { color: var(--red); }
 .rows dd.v-warn { color: var(--amber); }
