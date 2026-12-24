@@ -2,13 +2,32 @@
 
 **One input. Every public record.**
 
+## Run it
+
+```bash
+git clone https://github.com/Samrudh2006/anveshana && cd anveshana && npm install
+node bin/anveshana.mjs handle torvalds --csv out.csv
+```
+
+```bash
+anveshana domain example.com
+anveshana email someone@example.com
+anveshana phone +917013778538
+anveshana ip 8.8.8.8
+anveshana handle torvalds --json out.json --csv out.csv
+```
+
+Needs Node 18 or newer. No build step, no keys, no accounts. On Windows, cmd or PowerShell, the same two lines work;
+`npm install -g .` puts `anveshana` on PATH. In Termux: `pkg install nodejs`, then the same lines.
+
+Web version, no install: **https://samrudh2006.github.io/anveshana/**
+
 Paste a domain, an email address, a phone number, an IP address or a handle. Anveshana works out what it is,
 runs the modules that apply, and shows what public sources actually say. Every line carries the URL, HTTP status,
 round-trip time and timestamp it came from, so a finding can be checked instead of believed.
 
-The whole tool runs in the browser. There is no backend, no account, no API key and no paid plan.
-
-Live: **https://samrudh2006.github.io/anveshana/**
+There is no backend, no account, no API key and no paid plan. The web app runs entirely in the browser; the CLI runs
+the same modules in Node.
 
 ---
 

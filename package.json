@@ -7,5 +7,14 @@
   "scripts": {
     "test": "node tests/live.mjs",
     "serve": "node tests/serve.mjs"
+  },
+  "bin": {
+    "anveshana": "bin/anveshana.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "libphonenumber-js": "^1.12.31"
   }
 }
