@@ -427,6 +427,16 @@ function autoRun() {
   runLookup(q);
 }
 
+// Boot once: the module can be ready before or after DOMContentLoaded, and
+// running both paths started every lookup twice.
+let booted = false;
+function boot() {
+  if (booted) return;
+  booted = true;
+  route();
+  autoRun();
+}
+
 window.addEventListener('hashchange', route);
-window.addEventListener('DOMContentLoaded', () => { route(); autoRun(); });
-if (document.readyState !== 'loading') { route(); autoRun(); }
+window.addEventListener('DOMContentLoaded', boot);
+if (document.readyState !== 'loading') boot();
