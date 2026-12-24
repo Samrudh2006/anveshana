@@ -134,8 +134,9 @@ async function runLookup(raw) {
 
   const seen = new Set();
   const emit = (section) => {
-    // A section id is unique per run; a repeat means two runs raced, and the
-    // reader should see one sheet, not two.
+    // Only the newest run may write. A superseded run stops here, so its late
+    // sections cannot land in the new run's results.
+    if (myRun !== runToken) return;
     if (seen.has(section.id)) return;
     seen.add(section.id);
     app.sections.push(section);
