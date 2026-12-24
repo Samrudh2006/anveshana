@@ -1,0 +1,168 @@
+Jan  7 19:46:02 2026
+Return-Path: <users-return-281287-archive-asf-public=cust-asf.ponee.io@tomcat.apache.org>
+X-Original-To: archive-asf-public@cust-asf.ponee.io
+Delivered-To: archive-asf-public@cust-asf.ponee.io
+Received: from mxout1-he-de.apache.org (mxout1-he-de.apache.org [95.216.194.37])
+	by mx-eu-03.ponee.io (Postfix) with ESMTPS id 26B113E72E
+	for <archive-asf-public@cust-asf.ponee.io>; Wed,  7 Jan 2026 19:46:02 +0000 (UTC)
+Received: from mail.apache.org (mailgw-he-de.apache.org [IPv6:2a01:4f8:c2c:d4aa::1])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature RSA-PSS (4096 bits) server-digest SHA256)
+	(No client certificate requested)
+	by mxout1-he-de.apache.org (ASF Mail Server at mxout1-he-de.apache.org) with ESMTPS id 15CFA66EB6
+	for <archive-asf-public@cust-asf.ponee.io>; Wed,  7 Jan 2026 19:46:02 +0000 (UTC)
+Received: (qmail 2724331 invoked by uid 998); 7 Jan 2026 19:45:57 -0000
+Mailing-List: contact users-help@tomcat.apache.org; run by ezmlm
+List-ID: <users.tomcat.apache.org>
+precedence: bulk
+list-help: <mailto:users-help@tomcat.apache.org>
+list-unsubscribe: <mailto:users-unsubscribe@tomcat.apache.org>
+list-post: <mailto:users@tomcat.apache.org>
+Delivered-To: mailing list users@tomcat.apache.org
+Received: (qmail 2724319 invoked by uid 116); 7 Jan 2026 19:45:57 -0000
+Received: from spamproc1-he-de.apache.org (HELO spamproc1-he-de.apache.org) (116.203.196.100)
+ by apache.org (qpsmtpd/0.94) with ESMTP; Wed, 07 Jan 2026 19:45:57 +0000
+Authentication-Results: apache.org; auth=none
+Received: from localhost (localhost [127.0.0.1])
+	by spamproc1-he-de.apache.org (ASF Mail Server at spamproc1-he-de.apache.org) with ESMTP id 59D39200BC5
+	for <users@tomcat.apache.org>; Wed,  7 Jan 2026 19:45:57 +0000 (UTC)
+X-Virus-Scanned: Debian amavisd-new at spamproc1-he-de.apache.org
+X-Spam-Flag: NO
+X-Spam-Score: -0.194
+X-Spam-Level:
+X-Spam-Status: No, score=-0.194 tagged_above=-999 required=6.31
+	tests=[DKIM_SIGNED=0.1, DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1,
+	DKIM_VALID_EF=-0.1, RCVD_IN_DNSWL_BLOCKED=0.001,
+	RCVD_IN_VALIDITY_RPBL_BLOCKED=0.001,
+	RCVD_IN_VALIDITY_SAFE_BLOCKED=0.001,
+	RCVD_IN_ZEN_BLOCKED_OPENDNS=0.001, SPF_PASS=-0.001,
+	URIBL_BLOCKED=0.001, URIBL_DBL_BLOCKED_OPENDNS=0.001,
+	URIBL_ZEN_BLOCKED_OPENDNS=0.001] autolearn=disabled
+Authentication-Results: spamproc1-he-de.apache.org (amavisd-new);
+	dkim=pass (2048-bit key) header.d=backblaze.com header.b=Z4kGkXsI;
+	dkim=pass (2048-bit key) header.d=backblaze.com header.b=RClRG/ze
+Received: from mx1-ec2-va.apache.org ([116.203.227.195])
+	by localhost (spamproc1-he-de.apache.org [116.203.196.100]) (amavisd-new, port 10024)
+	with ESMTP id zjkOmYCMbQoT for <users@tomcat.apache.org>;
+	Wed,  7 Jan 2026 19:45:56 +0000 (UTC)
+Received-SPF: Pass (mailfrom) identity=mailfrom; client-ip=205.220.170.95; helo=mx0a-00807701.pphosted.com; envelope-from=npage@backblaze.com; receiver=<UNKNOWN> 
+Received: from mx0a-00807701.pphosted.com (mx0a-00807701.pphosted.com [205.220.170.95])
+	by mx1-ec2-va.apache.org (ASF Mail Server at mx1-ec2-va.apache.org) with ESMTPS id 03D34C0F3D
+	for <users@tomcat.apache.org>; Wed,  7 Jan 2026 19:45:55 +0000 (UTC)
+Received: from pps.filterd (m0327419.ppops.net [127.0.0.1])
+	by mx0a-00807701.pphosted.com (8.18.1.11/8.18.1.11) with ESMTP id 6072exWc1857476
+	for <users@tomcat.apache.org>; Wed, 7 Jan 2026 11:45:55 -0800
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=backblaze.com;
+	 h=content-type:date:from:in-reply-to:message-id:mime-version
+	:references:subject:to; s=proofpoint20230516; bh=UbBLGuxwN15hXSZ
+	BVb2f0msMSxTaWpwE4jeLj9Nhl0M=; b=Z4kGkXsI5iDTOA95TdK1lnW9fjnPCa7
+	epZCM+nC9T2pRN1JCAUDPJdM8L8wM7mdv3SMQ56SP84TgSS9X1JRasTxlHKP3IYm
+	Rty2p+KF+jLxn6g/JdarbC4YH6g6ZvNAf2LdcvYDow9IUNF+ZU6aGkA+u+Nv2LHM
+	xhBNkzON5pPYWzcr01AN7A3l41CzeUItVb5DTbzZg7CH5kwjMo5TiHoCUHELskVU
+	xRTKhrCJzW852k/gKczgBrhQ/BZaJ4T6zuNcouTDg13U10FlpuE18/t1T1Zj0xms
+	ZGMOgixftufFutX9V5VFtyemEKb3+2SE2KlwSUtjlKMbJm1STMbSKOA==
+Received: from mail-yw1-f198.google.com (mail-yw1-f198.google.com [209.85.128.198])
+	by mx0a-00807701.pphosted.com (PPS) with ESMTPS id 4bgm5d1pwc-1
+	(version=TLSv1.3 cipher=TLS_AES_128_GCM_SHA256 bits=128 verify=NOT)
+	for <users@tomcat.apache.org>; Wed, 07 Jan 2026 11:45:54 -0800 (PST)
+Received: by mail-yw1-f198.google.com with SMTP id 00721157ae682-78fc5fa98baso35710297b3.1
+        for <users@tomcat.apache.org>; Wed, 07 Jan 2026 11:45:54 -0800 (PST)
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=backblaze.com; s=google; t=1767815154; x=1768419954; darn=tomcat.apache.org;
+        h=to:subject:message-id:date:from:in-reply-to:references:mime-version
+         :from:to:cc:subject:date:message-id:reply-to;
+        bh=UbBLGuxwN15hXSZBVb2f0msMSxTaWpwE4jeLj9Nhl0M=;
+        b=RClRG/zeJiI59wIdQEEiOD0HQ198JZLuTEvb9uKwCo8SzyE5l3wP36ekO6WGmkdFIG
+         Jrpv0vuIegA7A6ISWpPM9iMow4luwu0ZRNAAjp9qAXgygOOyV82aVQMvJQupvqDcK7RZ
+         iDpqlgzRg5XgicYwqV1sZqb4AQgs6kpfi5GjKmzBTrDnRCS2GyL1IMfXNEGPFXrBwszZ
+         rvHKYi/J6gRaIGqHC80UUTHuriF3M0ZH1HuWSD5xZHfehZhGwD6jdGvdcA7POknyv+sC
+         QuydHWyCtkNzzE8UkyMLwAkG+BfU52cvCR9v6FzZh/wA/O20IiKBFkGAtbiHZEYSvNfD
+         Ft3A==
+X-Google-DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+        d=1e100.net; s=20230601; t=1767815154; x=1768419954;
+        h=to:subject:message-id:date:from:in-reply-to:references:mime-version
+         :x-gm-gg:x-gm-message-state:from:to:cc:subject:date:message-id
+         :reply-to;
+        bh=UbBLGuxwN15hXSZBVb2f0msMSxTaWpwE4jeLj9Nhl0M=;
+        b=JbOaNaAaqM+qk8RDIIzfiCleG8TrOQ69LJAZeEOH7TVyjaxg28LmsZ/S59C/M0ybl7
+         jaceX6OBiNO+Rm+DHV+PHOIDoU/r8CE6vanP84uzds/pm8cZsgtzUMmOLRTporfdc0rd
+         YVwrYKFEzzfrZLw61jp3kXxu1ofVcYlvP7SuSiG1N8W7gL23hXEgUb/lp2oROir/zdFq
+         mupIDegcGlKvaiTxIYgSMLbFaxtwtyudjDDkw1+7f7whHkK2WyUnqd3LpKvP2RDMehuz
+         PLUvDzpiv2pE5wlU+3tkRBcF3K+foe2mcNw9EdG91vLfuvUxTyX4ev8eu1bGCR6SAPHh
+         QUaA==
+X-Gm-Message-State: AOJu0YzDhzrPnW65zIgBbyO4ds32ymzSrhqerhq/qqhUNneGE2Af+xVK
+	U0YkTMgHCdi+Cu/y/QP/fEdGcdMLGs3A4rOaVUcGP4PH4+zyLlgec9k/aGszzSinMzVqZJxPcia
+	ovIjPr5rLqsCt233ZeuqH8ven6gTqGh96l/aqAP4PXh/LyrzsHFwrHHqRFHojgai8ZW+9d48QQ6
+	g1gAY8PVcHdVeCfz9j1EX8jzLed7pVt6PRdhVVpszE
+X-Gm-Gg: AY/fxX4pKM52ewlDmfKAKjWIFPdVi+jcTfDZtuaLaxnKQ9iiaF/bX3kJX71DpDAWEce
+	pFdQ5S/o1YT5uoKm8n1nO78dBUsSZUU7n2DCXHWwoCVwNIhCSNLa3UHN8Msn+aNkF4EmCfJHn0m
+	fGIQxJ45Vrxh0L8PW190pSAGDUs1fjUlgOrfBe9j4lxbcl8SHEjirGA2KxwG6U/1N5uA==
+X-Received: by 2002:a05:690c:18:b0:789:2be7:ae80 with SMTP id 00721157ae682-790b582a8f8mr78681587b3.54.1767815153970;
+        Wed, 07 Jan 2026 11:45:53 -0800 (PST)
+X-Google-Smtp-Source: AGHT+IEovdoWehCqXY9YbT7IVtkKCCNZxgxDSl3bnWkN4YnbjgqpsA/ObBFux/ufzw+a/2YDK9EIkrsxR3WlVdcH9po=
+X-Received: by 2002:a05:690c:18:b0:789:2be7:ae80 with SMTP id
+ 00721157ae682-790b582a8f8mr78680537b3.54.1767815152969; Wed, 07 Jan 2026
+ 11:45:52 -0800 (PST)
+MIME-Version: 1.0
+References: <CAHGR6ftg21kVkXqx76_9iDuWyHDC5ONOm2X_hQn5hB3u+fL7Zg@mail.gmail.com>
+In-Reply-To: <CAHGR6ftg21kVkXqx76_9iDuWyHDC5ONOm2X_hQn5hB3u+fL7Zg@mail.gmail.com>
+Date: Wed, 7 Jan 2026 11:45:41 -0800
+X-Gm-Features: AQt7F2objrBCgjI69k-lT0a4_tlLwD3UjhglT9G7GBaJWaAYwo99th0MrCDM5FU
+Message-ID: <CAHGR6ftJrtDdV4uBTKS4e298Jrz6F7UsuOkfZeJ4CrpWbTJ-XA@mail.gmail.com>
+Subject: Request.getParameter(String s) doesn't parse parameters
+To: users@tomcat.apache.org
+Content-Type: text/plain; charset="UTF-8"
+X-Proofpoint-GUID: 1vS1kGycyCtfir37TCiBhnHZrKueXwp6
+X-Proofpoint-ORIG-GUID: 1vS1kGycyCtfir37TCiBhnHZrKueXwp6
+X-Authority-Analysis: v=2.4 cv=e4ULiKp/ c=1 sm=1 tr=0 ts=695eb7f2 cx=c_pps
+ a=g1v0Z557R90hA0UpD/5Yag==:117 a=IkcTkHD0fZMA:10 a=vUbySO9Y5rIA:10
+ a=1rCVWCQBATUA:10 a=VkNPw1HP01LnGYTKEx00:22 a=HYcaMdPTAAAA:20
+ a=SautAsreJLj6PkQyHogA:9 a=QEXdDO2ut3YA:10 a=MFSWADHSvvjO3QEy5MdX:22
+ a=bA3UWDv6hWIuX7UZL3qL:22
+X-Proofpoint-Spam-Details-Enc: AW1haW4tMjYwMTA3MDE1NCBTYWx0ZWRfX71ZMlbhFcnNe
+ OMEzj2KPDfBMe6A++YWfT17qWbTefftiPmRQoz/Ehbs087ddSh3P94mvgOlSOvKluxMu1JdzHHe
+ ms8oTiIkNKsFzT/kZOFnlPN+pXwhsvj8N5fHuOgy2WP3TN7ZqryAYSLKJg7zMkmrVNzA8jch3R2
+ zeWGA90ngzOOrHoWRkLaGAvUS4o3UfDRPg2xo8MT7IbVDY+yydvQyqpS9YzOf2uAEh7FhC9yRX1
+ D/O323wo6+46lDkfrEaEtmYL77KBeimYgpOjiP9XZ9Bmu274Tcdw8wUp7XFxJ1+BV8dIzODMO8t
+ 8Cf7Tr7ILCwIR/bV9YbcMI5oQEIS72ceCu3VivJOnQaMe31fjy8VtncOohzEfjpz+v/wjHmpMoU
+ GeQ5JBvGq69P9A8zxyDxMIiXwnn1a2+o6JT68VRURGcGjOsF0hQOZIg35xEyZi+ti4nGM39fTNF
+ I+NLWC1MOT5AFnvgh1Q==
+From: "Nelson Page via users" <users@tomcat.apache.org>
+Reply-To: "Tomcat Users List" <users@tomcat.apache.org>
+Cc: Nelson Page <npage@backblaze.com>
+
+Hi all -
+
+First time mailing on this list, please let me know what I can improve.
+
+I've run into a case where
+org.apache.catalina.connector.Request.getParameter("some_parameter")
+no longer results in the parameters getting parsed.
+
+We're on tomcat 9.0.107, using HTTP/2, the `content-length` header is
+not being set, the `content-type` header is set to
+`application/x-www-form-urlencoded`, and the HTTP method is `POST`.
+
+So I think what happens is in
+https://github.com/apache/tomcat/blob/9.0.x/java/org/apache/catalina/connector/Request.java#L3094
+the `len` variable is set to -1, and we fall out in the `if` statement
+below it.
+
+Is this expected behavior?
+
+Thanks,
+Nelson Page
+
+-- 
+This email, including its contents and any attachment(s), may contain 
+confidential and/or proprietary information and is solely for the review 
+and use of the intended recipient(s). If you have received this email in 
+error, please notify the sender and permanently delete this email, its 
+content, and any attachment(s).  Any disclosure, copying, or taking of any 
+action in reliance on an email received in error is strictly prohibited.
+
+---------------------------------------------------------------------
+To unsubscribe, e-mail: users-unsubscribe@tomcat.apache.org
+For additional commands, e-mail: users-help@tomcat.apache.org
+
+

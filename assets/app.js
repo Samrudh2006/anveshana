@@ -8,6 +8,7 @@ import { runImage } from './core/exif.js';
 import { ipGeo, reverseDns, shodanObserved } from './core/ip.js';
 import { rdapIp, rdapAsn } from './core/rdap.js';
 import { claimValidation } from './core/claims.js';
+import { runHeaders } from './core/headers.js';
 import * as store from './core/case.js';
 import { buildReportHTML, buildReportJSON, download } from './core/report.js';
 import { shortHash } from './core/hash.js';
@@ -129,7 +130,7 @@ async function runLookup(raw) {
   const d = detect(raw);
   if (d.kind === 'empty') return;
   app.sections = [];
-  app.query = d.value;
+  app.query = d.kind === 'headers' ? 'pasted headers' : d.value;
   app.kind = d.kind;
   app.running = true;
   $('#hint').textContent = `Reading this as ${describeKind(d.kind)}: ${d.value}`;
@@ -163,6 +164,8 @@ async function runLookup(raw) {
     jobs.push((async () => { emit(await rdapAsn(d.value)); })());
   } else if (d.kind === 'username') {
     jobs.push(runUsername(d.value, { emit }).then((result) => (result || []).forEach(emit)));
+  } else if (d.kind === 'headers') {
+    jobs.push(Promise.resolve().then(() => runHeaders(raw, { emit })));
   } else {
     $('#hint').textContent = 'That does not look like a domain, email, phone number, IP or handle. Drop an image, or check the spelling.';
     app.running = false;
@@ -354,6 +357,11 @@ function route() {
       </form>
       <p class="hint" id="hint">Paste anything. The kind is detected, and only the modules that apply are run. Images: drop one on the box.</p>
       <div class="dropzone" id="drop">Drop an image to read its metadata, or <label for="file">choose a file<input type="file" id="file" accept="image/*"></label></div>
+      <details class="dropzone paste" style="margin-top:12px">
+        <summary>Paste email headers</summary>
+        <textarea id="header-input" spellcheck="false" style="width:100%;min-height:130px;margin:10px 0;padding:10px;border:1px solid var(--line2,#b9ae98);background:var(--card,#fffdf8);color:inherit;font:12.5px/1.5 ui-monospace,Menlo,monospace" placeholder="Paste everything from the top of the message down to the first blank line. Received, Authentication-Results, DKIM-Signature, From, Return-Path and Reply-To are read."></textarea>
+        <button class="ghost" id="analyse-headers">Analyse headers</button>
+      </details>
     </section>
     <div class="layout">
       <div id="results" class="results"></div>
@@ -379,6 +387,12 @@ function wireTool() {
   }
   const file = $('#file');
   if (file) file.addEventListener('change', () => { if (file.files[0]) runFile(file.files[0]); });
+
+  const analyse = $('#analyse-headers');
+  if (analyse) analyse.addEventListener('click', () => {
+    const text = $('#header-input').value;
+    if (text.trim()) runLookup(text);
+  });
 
   const drop = $('#drop');
   if (drop) {

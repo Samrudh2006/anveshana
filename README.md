@@ -27,13 +27,35 @@ Or with nothing installed: **[samrudh2006.github.io/anveshana](https://samrudh20
 | Input | Modules that run |
 | --- | --- |
 | **Domain** | A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, DS and DNSKEY from two resolvers; SPF with its lookup budget counted against the RFC 7208 limit of 10; DMARC policy; DNSSEC; resolver agreement; certificate transparency names and issuers; RDAP registration; hosting network; passive port observations; infrastructure fingerprint |
-| **Email** | MX, SPF, DMARC, DKIM selector discovery, Gravatar, Keybase, published PGP key, GitHub commits authored with the address, HIBP catalogue matches for the domain, role and disposable mailbox checks |
+| **Email** | MX, SPF, DMARC, DKIM selector discovery, Gravatar, Keybase, published PGP key, GitHub commits authored with the address, HIBP catalogue matches for the domain, role and disposable mailbox checks. **Pasted headers**: delivery path with per-hop delays, the originating public IP, the SPF/DKIM/DMARC verdicts the receiving server recorded, From vs Return-Path vs Reply-To mismatches, display-name spoofing, Message-ID domain, sending client, clock skew |
 | **Phone** | Numbering plan: validity, line type, country, every standard format, national block. Plus the claim validator |
 | **IP** | Network owner and ASN, city-level geolocation, reverse DNS, RDAP network record, passive port, CPE and CVE observations |
 | **Handle** | Existence on the ten services whose public APIs answer without a key, with the profile facts each one publishes |
 | **Image** | EXIF camera, lens, capture time, software, GPS with a map link, and the SHA-256 of the exact bytes |
 
 Detection is automatic. A phone number never runs the DNS modules, and an image never asks a registry anything.
+
+## Email headers
+
+Paste the top of a message, down to the first blank line, and the header analyser reads:
+
+- the delivery path, oldest hop first, with the delay between each hop and the first public address the message came from
+- the authentication verdicts the receiving server itself recorded: SPF, DKIM and DMARC from `Authentication-Results`, plus each `DKIM-Signature` domain and selector
+- identity consistency: From domain against Return-Path, Reply-To and Message-ID, a display name that contains an address, punycode in the From domain
+- the sending client from `X-Mailer` and `User-Agent`, and any skew between the Date header and the first relay
+
+Coverage is measured against real messages stored in the repo, never a fixture written to pass. Sources, exact URLs and
+fetch dates are in [tests/fixtures/SOURCES.md](tests/fixtures/SOURCES.md):
+
+| Fixture | Source | What it proves |
+| --- | --- | --- |
+| `easy_ham_00254.eml` | SpamAssassin public corpus, 2002 | nine-hop path, no authentication headers, list Return-Path flagged |
+| `tomcat-2026-01-pass.eml` | Apache Pony Mail, users@tomcat.apache.org, Jan 2026 | two DKIM signatures, both pass |
+| `tomcat-2026-01-fail.eml` | same export | one pass and one fail on the same message, reason "message has been altered" |
+| `tomcat-2026-01-none.eml` | same export | DMARC `none` as recorded, with a contradicting DKIM result |
+
+`node tests/headers.mjs` runs 19 checks over those four messages and passes 19 of 19. The checks assert the exact verdicts
+the receiving servers recorded, not that the parser returned something.
 
 ## Measured accuracy
 

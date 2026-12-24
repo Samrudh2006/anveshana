@@ -1,0 +1,178 @@
+Jan  5 21:08:21 2026
+Return-Path: <users-return-281285-archive-asf-public=cust-asf.ponee.io@tomcat.apache.org>
+X-Original-To: archive-asf-public@cust-asf.ponee.io
+Delivered-To: archive-asf-public@cust-asf.ponee.io
+Received: from mxout1-ec2-va.apache.org (mxout1-ec2-va.apache.org [3.227.148.255])
+	by mx-eu-03.ponee.io (Postfix) with ESMTPS id 4464E3E899
+	for <archive-asf-public@cust-asf.ponee.io>; Mon,  5 Jan 2026 21:08:21 +0000 (UTC)
+Received: from mail.apache.org (mailgw-he-de.apache.org [116.203.246.181])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits))
+	(No client certificate requested)
+	by mxout1-ec2-va.apache.org (ASF Mail Server at mxout1-ec2-va.apache.org) with ESMTPS id 2C32D4983F
+	for <archive-asf-public@cust-asf.ponee.io>; Mon,  5 Jan 2026 21:08:20 +0000 (UTC)
+Received: (qmail 2317700 invoked by uid 998); 5 Jan 2026 21:08:12 -0000
+Mailing-List: contact users-help@tomcat.apache.org; run by ezmlm
+List-ID: <users.tomcat.apache.org>
+precedence: bulk
+list-help: <mailto:users-help@tomcat.apache.org>
+list-unsubscribe: <mailto:users-unsubscribe@tomcat.apache.org>
+list-post: <mailto:users@tomcat.apache.org>
+Delivered-To: mailing list users@tomcat.apache.org
+Received: (qmail 2317688 invoked by uid 116); 5 Jan 2026 21:08:12 -0000
+Received: from spamproc1-he-fi.apache.org (HELO spamproc1-he-fi.apache.org) (95.217.134.168)
+ by apache.org (qpsmtpd/0.94) with ESMTP; Mon, 05 Jan 2026 21:08:12 +0000
+Authentication-Results: apache.org; auth=none
+Received: from localhost (localhost [127.0.0.1])
+	by spamproc1-he-fi.apache.org (ASF Mail Server at spamproc1-he-fi.apache.org) with ESMTP id 3B394C31C7
+	for <users@tomcat.apache.org>; Mon,  5 Jan 2026 21:08:12 +0000 (UTC)
+X-Virus-Scanned: Debian amavisd-new at spamproc1-he-fi.apache.org
+X-Spam-Flag: NO
+X-Spam-Score: -15.496
+X-Spam-Level:
+X-Spam-Status: No, score=-15.496 tagged_above=-999 required=6.31
+	tests=[DKIMWL_WL_HIGH=-0.001, DKIM_SIGNED=0.1, DKIM_VALID=-0.1,
+	DKIM_VALID_AU=-0.1, DKIM_VALID_EF=-0.1, ENV_AND_HDR_SPF_MATCH=-0.5,
+	HTML_MESSAGE=0.2, RCVD_IN_DNSWL_BLOCKED=0.001,
+	RCVD_IN_VALIDITY_CERTIFIED_BLOCKED=0.001,
+	RCVD_IN_VALIDITY_RPBL_BLOCKED=0.001, SPF_PASS=-0.001,
+	URIBL_BLOCKED=0.001, URIBL_DBL_BLOCKED_OPENDNS=0.001,
+	URIBL_ZEN_BLOCKED_OPENDNS=0.001, USER_IN_DEF_DKIM_WL=-7.5,
+	USER_IN_DEF_SPF_WL=-7.5] autolearn=disabled
+Authentication-Results: spamproc1-he-fi.apache.org (amavisd-new);
+	dkim=pass (2048-bit key) header.d=wellsfargo.com header.b=pP5ueEqx;
+	dkim=fail (1024-bit key) reason="fail (message has been altered)"
+	header.d=wellsfargo.onmicrosoft.com header.b=Kqhx8T3k
+Received: from mx1-ec2-va.apache.org ([116.203.227.195])
+	by localhost (spamproc1-he-fi.apache.org [95.217.134.168]) (amavisd-new, port 10024)
+	with ESMTP id 7QTWCYQMY8Nr for <users@tomcat.apache.org>;
+	Mon,  5 Jan 2026 21:08:10 +0000 (UTC)
+Received-SPF: Pass (mailfrom) identity=mailfrom; client-ip=159.45.87.119; helo=mxdcmx05.wellsfargo.com; envelope-from=jonmcalexander@wellsfargo.com; receiver=<UNKNOWN> 
+Received: from mxdcmx05.wellsfargo.com (mxdcmx05.wellsfargo.com [159.45.87.119])
+	by mx1-ec2-va.apache.org (ASF Mail Server at mx1-ec2-va.apache.org) with ESMTPS id C4998C0E30
+	for <users@tomcat.apache.org>; Mon,  5 Jan 2026 21:08:09 +0000 (UTC)
+Received: from mxicmsx02.wellsfargo.com (mxicmsx02.wellsfargo.com [10.114.41.218])
+	by mxdcmx05.wellsfargo.com (Sentrion-MTA-4.5.7/Sentrion-MTA-4.5.7) with ESMTPS id 605L82FO172130
+	(version=TLSv1.2 cipher=ECDHE-RSA-AES256-GCM-SHA384 bits=256 verify=OK)
+	for <users@tomcat.apache.org>; Mon, 5 Jan 2026 21:08:02 GMT
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=wellsfargo.com;
+	s=wfb1; t=1767647282;
+	bh=MznNXsGoNZpJpnROxYvJDSqw7HjhXjDKekxNoGNDpls=;
+	h=From:To:Subject:Date:References:In-Reply-To;
+	b=pP5ueEqxFdcWbufPr3jflVUVakrSNrH6iWZs0BV9rdGkWrlATMKZP6sPHk2mfCvAJ
+	 suGjviuut/f/fYaP7FSoRiD04aUhChWWEE2b4xMuYLntCklHXoETX67epTr7lBmbig
+	 3ZHD7+0J6xZoT5WewOrdDaIEa1Lo3wWX17To3VvzVz4XNMyk15aqgQhv/nLzBYpbzq
+	 96Ofd+AtF2QslTOg1hPTazOPMLRQVSNeruZiXsczfBanL3tGgrrQuna9lvMdceQwdA
+	 YIborG6l/dsI8hflmSWROe+MpUyp/xdtIGfDLLzQ+sXA/E41yKan+Jzr+DWQdMzhQT
+	 K333/K++6whKA==
+ARC-Seal: i=1; a=rsa-sha256; s=arcselector10001; d=microsoft.com; cv=none;
+ b=qldrGbOuOG7inzRp7bNlaozypx8oijIF2bUqRNFJWtMJMdLPieXM8d6QSg+VLNWnDdAKSziEkoEK1YnRafMW+dDRkFSMQfe0vmSpIKm1ySoSSgjsEFgv71XaVFgEzYM4U1tH1bl05FFh2Cy7Gu2kOgdVHmCaakxujb4ErGPdbUXm4Lp24cjpZiOHESKP0GBLvPa/DpUkdQG0ZzyFKDCx6UKkYs7XoekgWNHjBoFTchSMDhRl/HtUNcc/PNSEZcZ6RglBjBI8SIA5o3XqktywnW4euQiU9OM9ZbKkuzpozJXiYWqtp5MrAt3vwRKRL2IfG4rVg3ZJR4REZBLh0Y+0Iw==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=microsoft.com;
+ s=arcselector10001;
+ h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-AntiSpam-MessageData-ChunkCount:X-MS-Exchange-AntiSpam-MessageData-0:X-MS-Exchange-AntiSpam-MessageData-1;
+ bh=zQfUzFOzWprG3xK5lufXtcJrHNJ9McO7P2uImBixXPs=;
+ b=nKv3BWoeLe0eAtEvtXGHxJkgBjHqThs/8vzpe2MuIi7GYnAzKcwZbMWKR7ngUiuhNfav8iMzkoD9aSSwF+5Twm2XecZU/ic6h5MvhHjdvF/wI5UQ9Hp26qv5KqKlvTGAqecBI+keVcEsxUBKFoii5ji7pdZS5sUENQ0Nfi7+dbJSfC9kdfTkueyCJUTkeuNrMvKmvg7kl9d68mEh7W+kLQZHYsuZLpfZw0SXSVjAIM3aaFcsPjBfMjj6TtltDxZYHqPFcz2Zu/vvQH+Mh8g6OJbEekLVOOA7lW/Zm7w1Lk6kMn7PGygOLpBa3NPoqKYLf7LG2KMkn9iv+iaH1V13xQ==
+ARC-Authentication-Results: i=1; mx.microsoft.com 1; spf=pass
+ smtp.mailfrom=wellsfargo.com; dmarc=pass action=none
+ header.from=wellsfargo.com; dkim=pass header.d=wellsfargo.com; arc=none
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed;
+ d=WellsFargo.onmicrosoft.com; s=selector2-WellsFargo-onmicrosoft-com;
+ h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-SenderADCheck;
+ bh=zQfUzFOzWprG3xK5lufXtcJrHNJ9McO7P2uImBixXPs=;
+ b=Kqhx8T3kdxkwdEohA3y17wnuUn7EG74mly2uzA7R6QFBOQP0P+M+tNdkz7N1RnuGp56oU6lQ5nJCDK5NcLd9G7Vs+aaFZy0c0r2V2YUhJuQXTIFXCxXEoCvGwHcIQdSokkkp+XfKx7m0DC7sWoBd+cRwLWNJDqmCpJX3jL0yWic=
+To: Tomcat Users List <users@tomcat.apache.org>
+Subject: RE: It's too quiet
+Thread-Topic: It's too quiet
+Thread-Index: AQHcfoWXIwKbR+cFa0yjcWyP6pM63rVEEZwA
+Date: Mon, 5 Jan 2026 21:07:57 +0000
+Message-ID: <IA0PR11MB84002B953C8E468D33AA7DDBA086A@IA0PR11MB8400.namprd11.prod.outlook.com>
+References: <c1c07d73-7c7c-465e-8c5c-6f536058f25b@paymentus.com>
+In-Reply-To: <c1c07d73-7c7c-465e-8c5c-6f536058f25b@paymentus.com>
+Accept-Language: en-US
+Content-Language: en-US
+msip_labels: MSIP_Label_1f9c9bcd-f315-4c3b-87a0-7682e230e7e4_ActionId=ace3ba29-3d4b-4073-9de2-f6e5f4449c71;MSIP_Label_1f9c9bcd-f315-4c3b-87a0-7682e230e7e4_ContentBits=0;MSIP_Label_1f9c9bcd-f315-4c3b-87a0-7682e230e7e4_Enabled=true;MSIP_Label_1f9c9bcd-f315-4c3b-87a0-7682e230e7e4_Method=Standard;MSIP_Label_1f9c9bcd-f315-4c3b-87a0-7682e230e7e4_Name=Internal
+ Use;MSIP_Label_1f9c9bcd-f315-4c3b-87a0-7682e230e7e4_SetDate=2026-01-05T21:07:40Z;MSIP_Label_1f9c9bcd-f315-4c3b-87a0-7682e230e7e4_SiteId=e122af3c-4c68-4e49-9c52-4ae1e25e91ae;MSIP_Label_1f9c9bcd-f315-4c3b-87a0-7682e230e7e4_Tag=10,
+ 3, 0, 1;
+Content-Type: multipart/alternative;
+	boundary="_000_IA0PR11MB84002B953C8E468D33AA7DDBA086AIA0PR11MB8400namp_"
+MIME-Version: 1.0
+X-OriginatorOrg: wellsfargo.com
+From: "Mcalexander, Jon J. via users" <users@tomcat.apache.org>
+Reply-To: "Tomcat Users List" <users@tomcat.apache.org>
+Cc: "Mcalexander, Jon J." <jonmcalexander@wellsfargo.com>
+
+--_000_IA0PR11MB84002B953C8E468D33AA7DDBA086AIA0PR11MB8400namp_
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: quoted-printable
+
+Happy New Year Niranjan!
+
+Dream * Excel * Explore * Inspire
+Jon McAlexander | Senior Infrastructure Engineer | Middleware/App Hosting |=
+ FHP | CTO | Wells Fargo Technology
+8080 Cobblestone Rd | Urbandale, IA 50322 MAC: F4469-010  | +1 515 988 2508=
+ | jonmcalexander@gmail.com<mailto:jonmcalexander@gmail.com>
+
+Need to engage our teams?  Click here:
+https://hop.cfapps.wellsfargo.net/mwae
+
+This message may contain confidential and/or privileged information. If you=
+ are not the addressee or authorized to receive this for the addressee, you=
+ must not use, copy, disclose, or take any action based on this message or =
+any information herein. If you have received this message in error, please =
+advise the sender immediately by reply e-mail and delete this message. Than=
+k you for your cooperation.
+
+From: Niranjan Rao <nrao@paymentus.com>
+Sent: Monday, January 5, 2026 2:54 PM
+To: users@tomcat.apache.org
+Subject: It's too quiet
+
+
+
+
+Happy new year.
+
+
+
+
+
+Wishing a happy new year to all tomcat maintainers and contributors on
+
+this list. I always learn something new just by monitoring the list.
+
+
+
+Noticed that I've not received any emails from this list since mid
+
+December. Even checked my my spam folder and mail rules to make sure
+
+nothing is broken. Looks like just quiet holiday period.
+
+
+
+
+
+Regards,
+
+
+
+Niranjan
+
+
+
+
+
+
+
+---------------------------------------------------------------------
+
+To unsubscribe, e-mail: users-unsubscribe@tomcat.apache.org<mailto:users-un=
+subscribe@tomcat.apache.org>
+
+For additional commands, e-mail: users-help@tomcat.apache.org<mailto:users-=
+help@tomcat.apache.org>
+
+
+
+--_000_IA0PR11MB84002B953C8E468D33AA7DDBA086AIA0PR11MB8400namp_--
+
