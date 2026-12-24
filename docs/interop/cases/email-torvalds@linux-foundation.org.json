@@ -1,0 +1,455 @@
+{
+  "tool": "anveshana",
+  "subject": "torvalds@linux-foundation.org",
+  "kind": "email",
+  "generatedAt": "2026-12-24T07:40:59.685Z",
+  "sections": [
+    {
+      "id": "email-shape",
+      "title": "Address",
+      "verdict": "note",
+      "summary": "A normal-looking mailbox.",
+      "rows": [
+        {
+          "label": "Local part",
+          "value": "torvalds",
+          "mono": true
+        },
+        {
+          "label": "Domain",
+          "value": "linux-foundation.org",
+          "mono": true
+        },
+        {
+          "label": "Normalised",
+          "value": "torvalds@linux-foundation.org",
+          "mono": true
+        }
+      ],
+      "data": {
+        "local": "torvalds",
+        "domain": "linux-foundation.org",
+        "tags": []
+      },
+      "sources": []
+    },
+    {
+      "id": "email-posture",
+      "title": "Domain mail posture",
+      "verdict": "warn",
+      "summary": "Mail handled by 5 exchangers. SPF published, DMARC missing, 1 DKIM selectors found.",
+      "rows": [
+        {
+          "label": "MX",
+          "value": "aspmx.l.google.com, alt1.aspmx.l.google.com, alt2.aspmx.l.google.com, alt3.aspmx.l.google.com, alt4.aspmx.l.google.com",
+          "mono": true
+        },
+        {
+          "label": "SPF",
+          "value": "v=spf1 ip4:140.211.169.12/30 include:_spf.kernel.org include:_spf.google.com ~all",
+          "mono": true,
+          "block": true,
+          "verdict": "ok"
+        },
+        {
+          "label": "DMARC",
+          "value": "missing",
+          "mono": true,
+          "verdict": "risk",
+          "note": ""
+        },
+        {
+          "label": "DKIM selectors found",
+          "value": "google (rsa)",
+          "mono": true,
+          "note": ""
+        }
+      ],
+      "data": {
+        "mx": [
+          "aspmx.l.google.com",
+          "alt1.aspmx.l.google.com",
+          "alt2.aspmx.l.google.com",
+          "alt3.aspmx.l.google.com",
+          "alt4.aspmx.l.google.com"
+        ],
+        "spf": "v=spf1 ip4:140.211.169.12/30 include:_spf.kernel.org include:_spf.google.com ~all",
+        "spfParsed": {
+          "raw": "v=spf1 ip4:140.211.169.12/30 include:_spf.kernel.org include:_spf.google.com ~all",
+          "mechanisms": [
+            {
+              "qualifier": "+",
+              "name": "ip4",
+              "arg": "140.211.169.12/30"
+            },
+            {
+              "qualifier": "+",
+              "name": "include",
+              "arg": "_spf.kernel.org"
+            },
+            {
+              "qualifier": "+",
+              "name": "include",
+              "arg": "_spf.google.com"
+            },
+            {
+              "qualifier": "~",
+              "name": "all",
+              "arg": null
+            }
+          ],
+          "includes": [
+            "_spf.kernel.org",
+            "_spf.google.com"
+          ],
+          "redirects": [],
+          "all": {
+            "qualifier": "~",
+            "arg": null
+          }
+        },
+        "dmarc": null,
+        "dmarcParsed": null,
+        "dkim": [
+          {
+            "selector": "google",
+            "keyType": "rsa",
+            "flags": "",
+            "created": ""
+          }
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://cloudflare-dns.com/dns-query?name=linux-foundation.org&type=MX",
+          "status": 200,
+          "ms": 216,
+          "at": "2026-12-24T07:40:56.503Z",
+          "note": "MX"
+        },
+        {
+          "url": "https://cloudflare-dns.com/dns-query?name=linux-foundation.org&type=TXT",
+          "status": 200,
+          "ms": 139,
+          "at": "2026-12-24T07:40:56.535Z",
+          "note": "TXT"
+        },
+        {
+          "url": "https://cloudflare-dns.com/dns-query?name=_dmarc.linux-foundation.org&type=TXT",
+          "status": 200,
+          "ms": 185,
+          "at": "2026-12-24T07:40:56.536Z",
+          "note": "_dmarc TXT"
+        }
+      ]
+    },
+    {
+      "id": "spf-budget",
+      "title": "SPF lookup budget",
+      "verdict": "ok",
+      "summary": "4 of the 10 DNS lookups SPF allows (RFC 7208 4.6.4).",
+      "rows": [
+        {
+          "label": "linux-foundation.org",
+          "value": "2 lookups",
+          "mono": true,
+          "note": "includes _spf.kernel.org, _spf.google.com"
+        },
+        {
+          "label": "_spf.kernel.org",
+          "value": "2 lookups",
+          "mono": true,
+          "note": "includes _spfip4.kernel.org, _spfip6.kernel.org"
+        },
+        {
+          "label": "_spfip4.kernel.org",
+          "value": "0 lookups",
+          "mono": true,
+          "note": ""
+        },
+        {
+          "label": "_spfip6.kernel.org",
+          "value": "0 lookups",
+          "mono": true,
+          "note": ""
+        },
+        {
+          "label": "_spf.google.com",
+          "value": "0 lookups",
+          "mono": true,
+          "note": ""
+        }
+      ],
+      "data": {
+        "count": 4,
+        "chain": [
+          {
+            "domain": "linux-foundation.org",
+            "lookups": 2,
+            "includes": [
+              "_spf.kernel.org",
+              "_spf.google.com"
+            ]
+          },
+          {
+            "domain": "_spf.kernel.org",
+            "lookups": 2,
+            "includes": [
+              "_spfip4.kernel.org",
+              "_spfip6.kernel.org"
+            ]
+          },
+          {
+            "domain": "_spfip4.kernel.org",
+            "lookups": 0,
+            "includes": []
+          },
+          {
+            "domain": "_spfip6.kernel.org",
+            "lookups": 0,
+            "includes": []
+          },
+          {
+            "domain": "_spf.google.com",
+            "lookups": 0,
+            "includes": []
+          }
+        ],
+        "parsed": {
+          "raw": "v=spf1 ip4:140.211.169.12/30 include:_spf.kernel.org include:_spf.google.com ~all",
+          "mechanisms": [
+            {
+              "qualifier": "+",
+              "name": "ip4",
+              "arg": "140.211.169.12/30"
+            },
+            {
+              "qualifier": "+",
+              "name": "include",
+              "arg": "_spf.kernel.org"
+            },
+            {
+              "qualifier": "+",
+              "name": "include",
+              "arg": "_spf.google.com"
+            },
+            {
+              "qualifier": "~",
+              "name": "all",
+              "arg": null
+            }
+          ],
+          "includes": [
+            "_spf.kernel.org",
+            "_spf.google.com"
+          ],
+          "redirects": [],
+          "all": {
+            "qualifier": "~",
+            "arg": null
+          }
+        }
+      },
+      "sources": []
+    },
+    {
+      "id": "email-gravatar",
+      "title": "Gravatar",
+      "verdict": "ok",
+      "summary": "A Gravatar profile is registered for this address.",
+      "rows": [
+        {
+          "label": "MD5",
+          "value": "fb47627bc8c0bcdb36321edfbf02e916",
+          "mono": true
+        },
+        {
+          "label": "Result",
+          "value": "profile exists",
+          "note": "HTTP 200"
+        }
+      ],
+      "data": {
+        "hash": "fb47627bc8c0bcdb36321edfbf02e916",
+        "exists": true,
+        "avatar": "https://gravatar.com/avatar/fb47627bc8c0bcdb36321edfbf02e916?d=404&s=200"
+      },
+      "sources": [
+        {
+          "url": "https://gravatar.com/avatar/fb47627bc8c0bcdb36321edfbf02e916?d=404&s=200",
+          "status": 200,
+          "ms": 130,
+          "at": "2026-12-24T07:40:57.106Z",
+          "note": "Gravatar avatar endpoint with d=404"
+        }
+      ]
+    },
+    {
+      "id": "email-github",
+      "title": "GitHub commits",
+      "verdict": "ok",
+      "summary": "373339480 commits on GitHub carry this address as author.",
+      "rows": [
+        {
+          "label": "Commits found",
+          "value": "373339480",
+          "mono": true,
+          "note": "incomplete result set"
+        },
+        {
+          "label": "Account",
+          "value": "torvalds",
+          "mono": true,
+          "link": "https://github.com/torvalds"
+        },
+        {
+          "label": "Repo",
+          "value": "kernelorg-mirror/linux_kernel_git_djbw_ahci",
+          "mono": true,
+          "note": "2012-03-14T17:16:45.000-07:00"
+        },
+        {
+          "label": "Repo",
+          "value": "kernelorg-mirror/linux_kernel_git_djbw_ahci",
+          "mono": true,
+          "note": "2012-03-14T17:16:02.000-07:00"
+        },
+        {
+          "label": "Repo",
+          "value": "kernelorg-mirror/linux_kernel_git_djbw_ahci",
+          "mono": true,
+          "note": "2012-03-14T17:13:49.000-07:00"
+        },
+        {
+          "label": "Repo",
+          "value": "kernelorg-mirror/linux_kernel_git_djbw_ahci",
+          "mono": true,
+          "note": "2012-03-13T18:39:28.000-07:00"
+        },
+        {
+          "label": "Repo",
+          "value": "kernelorg-mirror/linux_kernel_git_djbw_ahci",
+          "mono": true,
+          "note": "2012-03-13T17:57:07.000-07:00"
+        }
+      ],
+      "data": {
+        "total": 373339480,
+        "logins": [
+          "torvalds"
+        ],
+        "items": [
+          {
+            "repo": "kernelorg-mirror/linux_kernel_git_djbw_ahci",
+            "date": "2012-03-14T17:16:45.000-07:00",
+            "sha": "f1cbd03f5eabb75ea8ace23b47d2209f10871c16"
+          },
+          {
+            "repo": "kernelorg-mirror/linux_kernel_git_djbw_ahci",
+            "date": "2012-03-14T17:16:02.000-07:00",
+            "sha": "ff398c45b03d9d64135d928c0146d8c38a70fd3b"
+          },
+          {
+            "repo": "kernelorg-mirror/linux_kernel_git_djbw_ahci",
+            "date": "2012-03-14T17:13:49.000-07:00",
+            "sha": "cc198126c5b6fb675140b245b5757692a77bb9a0"
+          },
+          {
+            "repo": "kernelorg-mirror/linux_kernel_git_djbw_ahci",
+            "date": "2012-03-13T18:39:28.000-07:00",
+            "sha": "762ad8a5330325b789cfb6dc896f81cf273ff4e9"
+          },
+          {
+            "repo": "kernelorg-mirror/linux_kernel_git_djbw_ahci",
+            "date": "2012-03-13T17:57:07.000-07:00",
+            "sha": "b8fa7d410a8f693db75548c843c3bb1db2d5ed1a"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://api.github.com/search/commits?q=author-email%3Atorvalds%40linux-foundation.org&per_page=5",
+          "status": 200,
+          "ms": 1585,
+          "at": "2026-12-24T07:40:57.236Z",
+          "note": "GitHub commit search by author email"
+        }
+      ]
+    },
+    {
+      "id": "email-keybase",
+      "title": "Keybase",
+      "verdict": "note",
+      "summary": "No Keybase account for this address.",
+      "rows": [
+        {
+          "label": "Result",
+          "value": "no account"
+        }
+      ],
+      "data": null,
+      "sources": [
+        {
+          "url": "https://keybase.io/_/api/1.0/user/lookup.json?email=torvalds%40linux-foundation.org",
+          "status": 200,
+          "ms": 163,
+          "at": "2026-12-24T07:40:58.820Z",
+          "note": "Keybase user lookup by email"
+        }
+      ]
+    },
+    {
+      "id": "email-pgp",
+      "title": "PGP key",
+      "verdict": "note",
+      "summary": "No verified key for this address on keys.openpgp.org.",
+      "rows": [
+        {
+          "label": "keys.openpgp.org",
+          "value": "no key",
+          "note": "HTTP 404"
+        }
+      ],
+      "data": {
+        "found": false
+      },
+      "sources": [
+        {
+          "url": "https://keys.openpgp.org/vks/v1/by-email/torvalds%40linux-foundation.org",
+          "status": 404,
+          "ms": 452,
+          "at": "2026-12-24T07:40:58.984Z",
+          "note": "keys.openpgp.org lookup by email"
+        }
+      ]
+    },
+    {
+      "id": "email-hibp",
+      "title": "Breach catalogue",
+      "verdict": "ok",
+      "summary": "No breach in the HIBP catalogue is filed under this domain.",
+      "rows": [
+        {
+          "label": "Catalogue",
+          "value": "1064 breaches checked",
+          "mono": true,
+          "note": "catalogue fetched 2026-12-24T07:40:59.436Z"
+        }
+      ],
+      "data": {
+        "domain": "linux-foundation.org",
+        "hits": [],
+        "catalogueSize": 1064
+      },
+      "sources": [
+        {
+          "url": "https://haveibeenpwned.com/api/v3/breaches",
+          "status": 200,
+          "ms": 245,
+          "at": "2026-12-24T07:40:59.436Z",
+          "note": "HIBP breach catalogue (1064 entries)"
+        }
+      ]
+    }
+  ]
+}

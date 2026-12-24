@@ -6,7 +6,8 @@
   "type": "module",
   "scripts": {
     "test": "node tests/live.mjs",
-    "serve": "node tests/serve.mjs"
+    "serve": "node tests/serve.mjs",
+    "test:misp": "node tests/misp.mjs"
   },
   "bin": {
     "anveshana": "bin/anveshana.mjs"

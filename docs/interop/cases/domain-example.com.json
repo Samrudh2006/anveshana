@@ -1,0 +1,842 @@
+{
+  "tool": "anveshana",
+  "subject": "example.com",
+  "kind": "domain",
+  "generatedAt": "2026-12-24T07:40:56.172Z",
+  "sections": [
+    {
+      "id": "dns-address",
+      "title": "Address records",
+      "verdict": "ok",
+      "summary": "4 address records.",
+      "rows": [
+        {
+          "label": "A",
+          "value": "172.66.147.243",
+          "mono": true,
+          "note": "TTL 176s"
+        },
+        {
+          "label": "A",
+          "value": "104.20.23.154",
+          "mono": true,
+          "note": "TTL 176s"
+        },
+        {
+          "label": "AAAA",
+          "value": "2606:4700:10::6814:179a",
+          "mono": true,
+          "note": "TTL 21s"
+        },
+        {
+          "label": "AAAA",
+          "value": "2606:4700:10::ac42:93f3",
+          "mono": true,
+          "note": "TTL 21s"
+        }
+      ],
+      "data": {
+        "A": [
+          {
+            "name": "example.com",
+            "type": "A",
+            "ttl": 176,
+            "data": "172.66.147.243"
+          },
+          {
+            "name": "example.com",
+            "type": "A",
+            "ttl": 176,
+            "data": "104.20.23.154"
+          }
+        ],
+        "AAAA": [
+          {
+            "name": "example.com",
+            "type": "AAAA",
+            "ttl": 21,
+            "data": "2606:4700:10::6814:179a"
+          },
+          {
+            "name": "example.com",
+            "type": "AAAA",
+            "ttl": 21,
+            "data": "2606:4700:10::ac42:93f3"
+          }
+        ],
+        "CNAME": [],
+        "rcode": 0
+      },
+      "sources": [
+        {
+          "url": "https://cloudflare-dns.com/dns-query?name=example.com&type=A",
+          "status": 200,
+          "ms": 127,
+          "at": "2026-12-24T07:40:55.497Z",
+          "note": "Cloudflare DoH"
+        },
+        {
+          "url": "https://cloudflare-dns.com/dns-query?name=example.com&type=AAAA",
+          "status": 200,
+          "ms": 62,
+          "at": "2026-12-24T07:40:55.529Z",
+          "note": "Cloudflare DoH"
+        }
+      ]
+    },
+    {
+      "id": "dns-ns",
+      "title": "Name servers",
+      "verdict": "ok",
+      "summary": "2 authoritative name servers.",
+      "rows": [
+        {
+          "label": "NS",
+          "value": "hera.ns.cloudflare.com",
+          "mono": true
+        },
+        {
+          "label": "NS",
+          "value": "elliott.ns.cloudflare.com",
+          "mono": true
+        },
+        {
+          "label": "SOA",
+          "value": "elliott.ns.cloudflare.com. dns.cloudflare.com. 2422151317 10000 2400 604800 1800",
+          "mono": true,
+          "block": true,
+          "note": "TTL 1747s"
+        }
+      ],
+      "data": {
+        "NS": [
+          {
+            "name": "example.com",
+            "type": "NS",
+            "ttl": 78817,
+            "data": "hera.ns.cloudflare.com."
+          },
+          {
+            "name": "example.com",
+            "type": "NS",
+            "ttl": 78817,
+            "data": "elliott.ns.cloudflare.com."
+          }
+        ],
+        "SOA": [
+          {
+            "name": "example.com",
+            "type": "SOA",
+            "ttl": 1747,
+            "data": "elliott.ns.cloudflare.com. dns.cloudflare.com. 2422151317 10000 2400 604800 1800"
+          }
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://cloudflare-dns.com/dns-query?name=example.com&type=NS",
+          "status": 200,
+          "ms": 68,
+          "at": "2026-12-24T07:40:55.531Z",
+          "note": "Cloudflare DoH"
+        }
+      ]
+    },
+    {
+      "id": "dns-mail",
+      "title": "Mail records",
+      "verdict": "ok",
+      "summary": "1 mail exchangers, SPF published, DMARC p=reject.",
+      "rows": [
+        {
+          "label": "MX 0",
+          "value": "null MX - this domain accepts no mail",
+          "note": "RFC 7505"
+        },
+        {
+          "label": "SPF",
+          "value": "v=spf1 -all",
+          "mono": true,
+          "block": true,
+          "verdict": "ok"
+        },
+        {
+          "label": "SPF catch-all",
+          "value": "-all",
+          "mono": true,
+          "note": "strict: unlisted senders are rejected"
+        },
+        {
+          "label": "DMARC",
+          "value": "p=reject, sp=reject",
+          "mono": true,
+          "verdict": "ok",
+          "note": ""
+        }
+      ],
+      "data": {
+        "MX": [
+          {
+            "name": "example.com",
+            "type": "MX",
+            "ttl": 121,
+            "data": "0 ."
+          }
+        ],
+        "SPF": "v=spf1 -all",
+        "SPFparsed": {
+          "raw": "v=spf1 -all",
+          "mechanisms": [
+            {
+              "qualifier": "-",
+              "name": "all",
+              "arg": null
+            }
+          ],
+          "includes": [],
+          "redirects": [],
+          "all": {
+            "qualifier": "-",
+            "arg": null
+          }
+        },
+        "DMARC": "v=DMARC1;p=reject;sp=reject;adkim=s;aspf=s",
+        "DMARCparsed": {
+          "v": "DMARC1",
+          "p": "reject",
+          "sp": "reject",
+          "adkim": "s",
+          "aspf": "s"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://cloudflare-dns.com/dns-query?name=example.com&type=MX",
+          "status": 200,
+          "ms": 59,
+          "at": "2026-12-24T07:40:55.530Z",
+          "note": "Cloudflare DoH"
+        },
+        {
+          "url": "https://cloudflare-dns.com/dns-query?name=_dmarc.example.com&type=TXT",
+          "status": 200,
+          "ms": 17,
+          "at": "2026-12-24T07:40:55.626Z",
+          "note": "TXT at _dmarc.example.com"
+        }
+      ]
+    },
+    {
+      "id": "spf-budget",
+      "title": "SPF lookup budget",
+      "verdict": "ok",
+      "summary": "0 of the 10 DNS lookups SPF allows (RFC 7208 4.6.4).",
+      "rows": [
+        {
+          "label": "example.com",
+          "value": "0 lookups",
+          "mono": true,
+          "note": ""
+        }
+      ],
+      "data": {
+        "count": 0,
+        "chain": [
+          {
+            "domain": "example.com",
+            "lookups": 0,
+            "includes": []
+          }
+        ],
+        "parsed": {
+          "raw": "v=spf1 -all",
+          "mechanisms": [
+            {
+              "qualifier": "-",
+              "name": "all",
+              "arg": null
+            }
+          ],
+          "includes": [],
+          "redirects": [],
+          "all": {
+            "qualifier": "-",
+            "arg": null
+          }
+        }
+      },
+      "sources": []
+    },
+    {
+      "id": "dns-txt",
+      "title": "TXT records",
+      "verdict": "note",
+      "summary": "2 TXT records at the apex.",
+      "rows": [
+        {
+          "label": "#1",
+          "value": "v=spf1 -all",
+          "mono": true,
+          "block": true
+        },
+        {
+          "label": "#2",
+          "value": "_k2n1y4vw3qtb4skdx9e7dxt97qrmmq9",
+          "mono": true,
+          "block": true
+        }
+      ],
+      "data": {
+        "txt": [
+          "v=spf1 -all",
+          "_k2n1y4vw3qtb4skdx9e7dxt97qrmmq9"
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://cloudflare-dns.com/dns-query?name=example.com&type=TXT",
+          "status": 200,
+          "ms": 70,
+          "at": "2026-12-24T07:40:55.532Z",
+          "note": "Cloudflare DoH"
+        }
+      ]
+    },
+    {
+      "id": "dns-dnssec",
+      "title": "DNSSEC",
+      "verdict": "ok",
+      "summary": "The zone is signed.",
+      "rows": [
+        {
+          "label": "DS at parent",
+          "value": "1",
+          "mono": true
+        },
+        {
+          "label": "DNSKEY in zone",
+          "value": "4",
+          "mono": true
+        },
+        {
+          "label": "Validated by resolver",
+          "value": "yes (AD bit set)",
+          "mono": false
+        }
+      ],
+      "data": {
+        "DS": [
+          {
+            "name": "example.com",
+            "type": "DS",
+            "ttl": 86400,
+            "data": "2371 13 2 c988ec423e3880eb8dd8a46fe06ca230ee23f35b578d64e78b29c3e1c83d245a"
+          }
+        ],
+        "DNSKEY": [
+          {
+            "name": "example.com",
+            "type": "DNSKEY",
+            "ttl": 601,
+            "data": "256 3 13 MjyZielP0GqniI1+j+wAG/3t0ImDDIlj1CxR0oobkZQHSKH2Fqx6tm2NcYu57POJ83SzCWLkqIjZHS1mh5wbaw=="
+          },
+          {
+            "name": "example.com",
+            "type": "DNSKEY",
+            "ttl": 601,
+            "data": "256 3 13 kxipjoIbNZDsWqEKaYaGq6fM/XThrRp1ue6AV9R/n3eWxpGCeCWJb47PEEEj/Q6VAYFW/7UFo5mXoZfxKYZa3A=="
+          },
+          {
+            "name": "example.com",
+            "type": "DNSKEY",
+            "ttl": 601,
+            "data": "256 3 13 oJMRESz5E4gYzS/q6XDrvU1qMPYIjCWzJaOau8XNEZeqCYKD5ar0IRd8KqXXFJkqmVfRvMGPmM1x8fGAa2XhSA=="
+          },
+          {
+            "name": "example.com",
+            "type": "DNSKEY",
+            "ttl": 601,
+            "data": "257 3 13 mdsswUyr3DPW132mOi8V9xESWE8jTo0dxCjjnopKl+GqJxpVXckHAeF+KkxLbxILfDLUT0rAK9iUzy1L53eKGQ=="
+          }
+        ],
+        "ad": true
+      },
+      "sources": [
+        {
+          "url": "https://cloudflare-dns.com/dns-query?name=example.com&type=DS",
+          "status": 200,
+          "ms": 17,
+          "at": "2026-12-24T07:40:55.672Z",
+          "note": "DS query"
+        },
+        {
+          "url": "https://cloudflare-dns.com/dns-query?name=example.com&type=DNSKEY",
+          "status": 200,
+          "ms": 27,
+          "at": "2026-12-24T07:40:55.689Z",
+          "note": "DNSKEY query"
+        }
+      ]
+    },
+    {
+      "id": "dns-consistency",
+      "title": "Resolver agreement",
+      "verdict": "note",
+      "summary": "Cloudflare and Google return the same A, NS and MX sets.",
+      "rows": [
+        {
+          "label": "A",
+          "value": "identical",
+          "note": ""
+        },
+        {
+          "label": "NS",
+          "value": "identical",
+          "note": ""
+        },
+        {
+          "label": "MX",
+          "value": "identical",
+          "note": ""
+        }
+      ],
+      "data": {
+        "checks": [
+          [
+            "A",
+            "104.20.23.154|172.66.147.243",
+            "104.20.23.154|172.66.147.243"
+          ],
+          [
+            "NS",
+            "elliott.ns.cloudflare.com|hera.ns.cloudflare.com",
+            "elliott.ns.cloudflare.com|hera.ns.cloudflare.com"
+          ],
+          [
+            "MX",
+            "0 ",
+            "0 "
+          ]
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://dns.google/resolve?name=example.com&type=A",
+          "status": 200,
+          "ms": 19,
+          "at": "2026-12-24T07:40:55.717Z",
+          "note": "Google DoH"
+        }
+      ]
+    },
+    {
+      "id": "ct",
+      "title": "Certificate transparency",
+      "verdict": "ok",
+      "summary": "16 certificates cover 2 names, 1 of them subdomains.",
+      "rows": [
+        {
+          "label": "Certificates returned",
+          "value": "16",
+          "mono": true,
+          "note": "most recent first, one page"
+        },
+        {
+          "label": "Distinct names",
+          "value": "2",
+          "mono": true
+        },
+        {
+          "label": "Subdomains",
+          "value": "1",
+          "mono": true
+        },
+        {
+          "label": "Wildcard names",
+          "value": "1",
+          "mono": true
+        },
+        {
+          "label": "Issuers",
+          "value": "SSL.com, emSign",
+          "note": "SSL.com: 8 | emSign: 8"
+        },
+        {
+          "label": "Oldest certificate seen",
+          "value": "2026-09-26"
+        },
+        {
+          "label": "Newest certificate seen",
+          "value": "2026-11-24"
+        },
+        {
+          "label": "Subdomain list",
+          "value": "emudhra-lab.example.com",
+          "mono": true,
+          "block": true
+        }
+      ],
+      "data": {
+        "certificates": 16,
+        "names": [
+          {
+            "host": "emudhra-lab.example.com",
+            "wildcard": false,
+            "certs": 8,
+            "first": "2026-10-20",
+            "last": "2026-10-20"
+          },
+          {
+            "host": "example.com",
+            "wildcard": true,
+            "certs": 16,
+            "first": "2026-09-26",
+            "last": "2026-11-24"
+          }
+        ],
+        "issuers": {
+          "SSL.com": 8,
+          "emSign": 8
+        },
+        "oldest": "2026-09-26T22:34:35.000Z",
+        "newest": "2026-11-24T23:48:34.000Z"
+      },
+      "sources": [
+        {
+          "url": "https://api.certspotter.com/v1/issuances?domain=example.com&include_subdomains=true&expand=dns_names&expand=issuer&expand=not_before&expand=not_after",
+          "status": 200,
+          "ms": 176,
+          "at": "2026-12-24T07:40:55.745Z",
+          "note": "Cert Spotter CT search (free tier)"
+        }
+      ]
+    },
+    {
+      "id": "rdap",
+      "title": "Registration record",
+      "verdict": "ok",
+      "summary": "RESERVED-Internet Assigned Numbers Authority, registered 1995-08-14.",
+      "rows": [
+        {
+          "label": "Registrar",
+          "value": "RESERVED-Internet Assigned Numbers Authority",
+          "note": "IANA id 376"
+        },
+        {
+          "label": "Registered",
+          "value": "1995-08-14",
+          "note": "31.4 years old"
+        },
+        {
+          "label": "Expires",
+          "value": "2027-08-13",
+          "note": "in 232 days"
+        },
+        {
+          "label": "Last changed",
+          "value": "2026-08-14"
+        },
+        {
+          "label": "Status",
+          "value": "client delete prohibited, client transfer prohibited, client update prohibited"
+        },
+        {
+          "label": "Nameservers",
+          "value": "ELLIOTT.NS.CLOUDFLARE.COM, HERA.NS.CLOUDFLARE.COM",
+          "mono": true
+        },
+        {
+          "label": "DNSSEC in registry",
+          "value": "signed"
+        }
+      ],
+      "data": {
+        "handle": "2336799_DOMAIN_COM-VRSN",
+        "ldhName": "EXAMPLE.COM",
+        "status": [
+          "client delete prohibited",
+          "client transfer prohibited",
+          "client update prohibited"
+        ],
+        "events": {
+          "registration": "1995-08-14T04:00:00Z",
+          "expiration": "2027-08-13T04:00:00Z",
+          "last changed": "2026-08-14T08:01:43Z",
+          "last update of RDAP database": "2026-12-24T07:40:39Z"
+        },
+        "nameservers": [
+          "ELLIOTT.NS.CLOUDFLARE.COM",
+          "HERA.NS.CLOUDFLARE.COM"
+        ],
+        "registrar": {
+          "name": "RESERVED-Internet Assigned Numbers Authority",
+          "handle": "376",
+          "ianaId": null
+        },
+        "abuse": null
+      },
+      "sources": [
+        {
+          "url": "https://rdap.verisign.com/com/v1/domain/example.com",
+          "status": 200,
+          "ms": 87,
+          "at": "2026-12-24T07:40:55.999Z",
+          "note": "RDAP at https://rdap.verisign.com/com/v1/"
+        }
+      ]
+    },
+    {
+      "id": "ip-geo",
+      "title": "Hosting address 172.66.147.243",
+      "verdict": "ok",
+      "summary": "Cloudflare, Inc. - San Francisco, United States",
+      "rows": [
+        {
+          "label": "Location",
+          "value": "San Francisco, California, United States",
+          "note": "postal 94119"
+        },
+        {
+          "label": "Coordinates",
+          "value": "37.774926, -122.4194208",
+          "mono": true,
+          "link": "https://www.openstreetmap.org/?mlat=37.774926&mlon=-122.4194208#map=12/37.774926/-122.4194208"
+        },
+        {
+          "label": "ASN",
+          "value": "AS13335",
+          "mono": true
+        },
+        {
+          "label": "Organisation",
+          "value": "Cloudflare, Inc."
+        },
+        {
+          "label": "ISP",
+          "value": "Cloudflare, Inc."
+        },
+        {
+          "label": "Network domain",
+          "value": "cloudflare.com",
+          "mono": true
+        },
+        {
+          "label": "Timezone",
+          "value": "America/Los_Angeles (UTC-08:00)"
+        },
+        {
+          "label": "Address type",
+          "value": "IPv4"
+        }
+      ],
+      "data": {
+        "city": "San Francisco",
+        "region": "California",
+        "country": "United States",
+        "country_code": "US",
+        "lat": 37.774926,
+        "lon": -122.4194208,
+        "asn": 13335,
+        "org": "Cloudflare, Inc.",
+        "isp": "Cloudflare, Inc.",
+        "domain": "cloudflare.com",
+        "type": "IPv4",
+        "timezone": {
+          "id": "America/Los_Angeles",
+          "abbr": "PST",
+          "is_dst": false,
+          "offset": -28800,
+          "utc": "-08:00"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://ipwho.is/172.66.147.243",
+          "status": 200,
+          "ms": 82,
+          "at": "2026-12-24T07:40:56.087Z",
+          "note": "ipwho.is geolocation and ASN"
+        }
+      ]
+    },
+    {
+      "id": "ip-ptr",
+      "title": "Reverse DNS",
+      "verdict": "note",
+      "summary": "No PTR record. The address has no published reverse name.",
+      "rows": [],
+      "data": null,
+      "sources": [
+        {
+          "url": "https://cloudflare-dns.com/dns-query?name=243.147.66.172.in-addr.arpa&type=PTR",
+          "status": 200,
+          "ms": 30,
+          "at": "2026-12-24T07:40:56.088Z",
+          "note": "PTR for 243.147.66.172.in-addr.arpa"
+        }
+      ]
+    },
+    {
+      "id": "ip-ports",
+      "title": "Observed services",
+      "verdict": "ok",
+      "summary": "13 ports seen by Shodan. Passive data, not a live scan.",
+      "rows": [
+        {
+          "label": "Open ports",
+          "value": "80, 443, 2052, 2053, 2082, 2083, 2086, 2087, 2095, 2096, 8080, 8443, 8880",
+          "mono": true,
+          "note": "13 observed"
+        },
+        {
+          "label": "Hostnames",
+          "value": "example.com, www.example.com",
+          "mono": true
+        },
+        {
+          "label": "Tags",
+          "value": "cdn, pqc, http3"
+        },
+        {
+          "label": "Software (CPE)",
+          "value": "cpe:/a:cloudflare:cloudflare",
+          "mono": true,
+          "block": true
+        }
+      ],
+      "data": {
+        "ports": [
+          80,
+          443,
+          2052,
+          2053,
+          2082,
+          2083,
+          2086,
+          2087,
+          2095,
+          2096,
+          8080,
+          8443,
+          8880
+        ],
+        "hostnames": [
+          "example.com",
+          "www.example.com"
+        ],
+        "tags": [
+          "cdn",
+          "pqc",
+          "http3"
+        ],
+        "cpes": [
+          "cpe:/a:cloudflare:cloudflare"
+        ],
+        "vulns": []
+      },
+      "sources": [
+        {
+          "url": "https://internetdb.shodan.io/172.66.147.243",
+          "status": 200,
+          "ms": 77,
+          "at": "2026-12-24T07:40:56.088Z",
+          "note": "Shodan InternetDB (passive observation, no scan performed)"
+        }
+      ]
+    },
+    {
+      "id": "fingerprint",
+      "title": "Infrastructure fingerprint",
+      "verdict": "ok",
+      "summary": "5 services identified from DNS, certificate logs and passive scan data.",
+      "rows": [
+        {
+          "label": "name servers",
+          "value": "Cloudflare DNS",
+          "note": "hera.ns.cloudflare.com ; elliott.ns.cloudflare.com",
+          "mono": false
+        },
+        {
+          "label": "TXT record",
+          "value": "SPF policy",
+          "note": "v=spf1 -all",
+          "mono": true
+        },
+        {
+          "label": "software",
+          "value": "cloudflare cloudflare",
+          "note": "cpe:/a:cloudflare:cloudflare",
+          "mono": false
+        },
+        {
+          "label": "certificate authority",
+          "value": "SSL.com",
+          "note": "8 certificates in CT logs",
+          "mono": false
+        },
+        {
+          "label": "certificate authority",
+          "value": "emSign",
+          "note": "8 certificates in CT logs",
+          "mono": false
+        }
+      ],
+      "data": {
+        "services": [
+          {
+            "service": "Cloudflare DNS",
+            "kind": "name servers",
+            "evidence": [
+              "hera.ns.cloudflare.com",
+              "elliott.ns.cloudflare.com"
+            ]
+          },
+          {
+            "service": "SPF policy",
+            "kind": "TXT record",
+            "evidence": [
+              "v=spf1 -all"
+            ]
+          },
+          {
+            "service": "cloudflare cloudflare",
+            "kind": "software",
+            "evidence": [
+              "cpe:/a:cloudflare:cloudflare"
+            ]
+          },
+          {
+            "service": "SSL.com",
+            "kind": "certificate authority",
+            "evidence": [
+              "8 certificates in CT logs"
+            ]
+          },
+          {
+            "service": "emSign",
+            "kind": "certificate authority",
+            "evidence": [
+              "8 certificates in CT logs"
+            ]
+          }
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://cloudflare-dns.com/dns-query?name=example.com&type=NS",
+          "status": 200,
+          "ms": 68,
+          "at": "2026-12-24T07:40:55.531Z",
+          "note": "NS records"
+        },
+        {
+          "url": "https://cloudflare-dns.com/dns-query?name=example.com&type=TXT",
+          "status": 200,
+          "ms": 70,
+          "at": "2026-12-24T07:40:55.532Z",
+          "note": "TXT records"
+        }
+      ]
+    }
+  ]
+}
