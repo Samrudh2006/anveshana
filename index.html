@@ -2,44 +2,390 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Anveshana - OSINT investigation workspace</title>
-<meta name="description" content="Paste a domain, email, phone number, IP address or handle and get every public record behind it, with the source URL and timestamp for each finding. Runs entirely in the browser.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>anveshana - OSINT investigation workspace</title>
+<meta name="description" content="Paste a domain, email, phone number, IP address, handle or image and get the public records behind it, each with its source URL and fetch time. Six modules, twenty keyless endpoints, no backend.">
 <meta name="theme-color" content="#f7f4ec">
-<meta property="og:title" content="Anveshana - OSINT investigation workspace">
-<meta property="og:description" content="One input, every public record. Domain, email, phone, IP, handle and image reconnaissance with an evidence-hashed case report.">
-<meta property="og:type" content="website">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2317170f'/%3E%3Cpath d='M9 23 L16 9 L23 23' stroke='%23fffdf9' stroke-width='2' fill='none'/%3E%3Ccircle cx='16' cy='19' r='2' fill='%23fffdf9'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="./assets/fonts/fonts.css?v=1">
-<link rel="stylesheet" href="./assets/style.css?v=7">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314140e'/%3E%3Cpath d='M7 16h3M13 10v12M18 13v6M23 15v2' stroke='%23f7f4ec' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{
+  --paper:#f7f4ec; --card:#fffdf8; --ink:#14140e; --soft:#33322a; --muted:#67665c;
+  --line:#ddd6c8; --line2:#b9ae98; --accent:#1b3a6b; --ochre:#8a5a2b; --brick:#8a2f1d;
+  --sans:'Archivo',system-ui,sans-serif; --serif:'Fraunces',Georgia,serif;
+  --mono:'JetBrains Mono',ui-monospace,monospace; --te:'Gurajada',sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.62 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--accent);text-decoration:none}
+a:hover{text-decoration:underline;text-underline-offset:2px}
+.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
+.topbar{position:sticky;top:0;z-index:20;background:rgba(247,244,236,.94);backdrop-filter:blur(6px);border-top:2px solid var(--accent);border-bottom:1px solid var(--line)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:58px}
+.brand{display:flex;align-items:center;gap:11px;color:var(--ink)}
+.brand svg{width:19px;height:19px}
+.brand b{font:600 18px/1 var(--sans);letter-spacing:-.01em}
+.brand .te{font:400 27px/1 var(--te);color:var(--accent);margin-top:5px}
+nav{display:flex;align-items:center;gap:22px;font-size:13.5px}
+nav a{color:var(--soft)}
+nav .src{border:1px solid var(--line2);padding:6px 13px;color:var(--ink)}
+.mono{font-family:var(--mono);font-size:.9em}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:52px;align-items:start;padding:52px 0 40px}
+.kicker{font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ochre);margin:0 0 14px}
+.hero h1{font:600 46px/1.04 var(--serif);letter-spacing:-.028em;margin:14px 0 16px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.lede{color:var(--soft);font-size:16px;max-width:46ch;margin:0 0 22px}
+.btns{display:flex;gap:10px;flex-wrap:wrap}
+.btn{display:inline-block;background:var(--ink);color:#f7f4ec;padding:11px 18px;font:500 13.5px/1 var(--sans);border:1px solid var(--ink)}
+.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line2)}
+.btn:hover{text-decoration:none}
+.inst{margin-top:20px;border:1px solid var(--line);background:var(--card);padding:12px 14px;font:12px/1.9 var(--mono);color:var(--soft)}
+.panel{border:1px solid var(--line2);background:var(--card)}
+.pbar{display:flex;align-items:center;gap:8px;padding:9px 13px;border-bottom:1px solid var(--line);font:10.5px/1 var(--mono);color:var(--muted);letter-spacing:.04em}
+.pbar .tag{margin-left:auto;color:var(--brick)}
+.score{padding:16px 15px 6px}
+.score .formula{font:12px/1.7 var(--mono);color:var(--soft);border-left:2px solid var(--accent);padding-left:12px;margin:0 0 16px}
+.row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
+.row b{font-family:var(--mono);font-size:13px}
+.row .big{font:600 20px/1 var(--serif);letter-spacing:-.02em}
+.row .sub{color:var(--muted);font:11.5px/1.5 var(--mono)}
+.zero{color:var(--brick)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line2);background:var(--card);margin-bottom:8px}
+.stat{padding:20px 22px;border-right:1px solid var(--line)}
+.stat:last-child{border-right:none}
+.stat b{display:block;font:600 30px/1 var(--serif);letter-spacing:-.02em}
+.stat span{display:block;margin-top:7px;font-size:12.5px;color:var(--muted);line-height:1.45}
+section{padding:52px 0;border-top:1px solid var(--line)}
+.shead{display:grid;grid-template-columns:210px minmax(0,1fr);gap:34px;align-items:baseline;margin-bottom:26px}
+.shead .kicker{margin:0}
+h2{font:600 30px/1.12 var(--serif);letter-spacing:-.022em;margin:0 0 12px}
+.shead p{margin:0;color:var(--soft);max-width:60ch}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.card{border:1px solid var(--line2);background:var(--card);padding:18px 18px 16px}
+.card h3{margin:0 0 10px;font:600 13px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ochre)}
+.card p{margin:0;color:var(--soft);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:0 0 10px;border-bottom:1px solid var(--line2)}
+td{padding:11px 0;border-bottom:1px solid var(--line);color:var(--soft);vertical-align:top}
+td b{color:var(--ink);font-weight:600}
+td.num,th.num{text-align:right;font-family:var(--mono);font-size:12.5px;padding-right:22px;white-space:nowrap}
+th{white-space:nowrap}
+.tscroll{overflow-x:auto}
+.note{margin:18px 0 0;color:var(--muted);font-size:13.5px;max-width:74ch}
+.note b{color:var(--ink)}
+.limits{border-left:2px solid var(--brick);background:#fbf8f1;padding:18px 22px}
+.limits ul{margin:0;padding-left:18px;color:var(--soft)}
+.limits li{margin:9px 0}
+.limits b{color:var(--ink)}
+pre{margin:0;font:12.5px/1.85 var(--mono);color:var(--soft);overflow-x:auto}
+footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+@media(max-width:900px){
+  .wrap{padding:0 18px}
+  .hero{grid-template-columns:1fr;gap:28px;padding:34px 0 28px}
+  .hero h1{font-size:33px}
+  .stats{grid-template-columns:1fr 1fr}
+  .stat:nth-child(2){border-right:none}
+  .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--line)}
+  .shead{grid-template-columns:1fr;gap:8px}
+  .shead h2{font-size:25px}
+  section{padding:40px 0}
+  .grid2{grid-template-columns:1fr}
+  nav a:not(.src){display:none}
+  pre{font-size:10px;white-space:pre-wrap;overflow-wrap:anywhere}
+  .inst,.mono{overflow-wrap:anywhere}
+  .brand .te{display:none}
+  table{font-size:12px}
+  th,td{padding:8px 6px 8px 0}
+  th:first-child,td:first-child{white-space:nowrap}
+  .tscroll table{min-width:0}
+  .tscroll.wrap td{overflow-wrap:anywhere}
+  .tscroll.fit table{display:block;table-layout:auto;width:100%;max-width:100%}
+  .tscroll.fit tbody{display:block}
+  .tscroll.fit tr{display:block;width:100%}
+  .tscroll.fit tr:first-child{display:none}
+  .tscroll.fit tr+tr{border-top:1px solid var(--line2);padding:12px 0}
+  .tscroll.fit td{display:flex;width:100%;align-items:baseline;justify-content:space-between;gap:16px;
+    border:0;padding:2px 0;text-align:right;white-space:nowrap;overflow-wrap:normal;font-family:var(--mono);font-size:12px}
+  .tscroll.fit td::before{content:attr(data-label);font:500 9.5px/1.6 var(--mono);letter-spacing:.14em;
+    text-transform:uppercase;color:var(--ochre);text-align:left;white-space:nowrap}
+  .tscroll.fit td:first-child{font-family:var(--sans);font-size:15px;padding-bottom:4px}
+  .tscroll.fit td:first-child::before{content:"";width:0}
+  .tscroll.fit td.num{font-variant-numeric:tabular-nums}
+  .pbar{flex-wrap:wrap;row-gap:5px;font-size:10px}
+  .pbar span{white-space:nowrap}
+}
+
+:root{--accent:#1f4d3d}
+
+.cx-fig{margin:14px 0 0}
+.cx-fig .src{display:block;margin-top:9px;font:10.5px/1.5 var(--mono);color:var(--muted);letter-spacing:.03em}
+.cx-fig .cap{display:block;margin-top:4px;font-size:12.5px;color:var(--muted)}
+
+/* bars */
+.cx-bars{border:1px solid var(--line2,var(--rule2));background:var(--card,var(--bg2))}
+.cx-bar{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(0,3fr) 84px;gap:14px;
+ align-items:center;padding:9px 14px;border-bottom:1px solid var(--line,var(--rule))}
+.cx-bar:last-child{border-bottom:none}
+.cx-bar .lbl{font:12px/1.35 var(--mono);color:var(--soft);overflow-wrap:anywhere}
+.cx-bar .trk{position:relative;height:9px;background:rgba(20,20,14,.07);overflow:hidden}
+.cx-bar .trk i{position:absolute;inset:0 auto 0 0;display:block;background:var(--accent)}
+.cx-bar .val{text-align:right;font:12.5px/1 var(--mono);color:var(--ink,var(--fg))}
+.cx-bar.dim .trk i{background:var(--ochre,#8a5a2b);opacity:.55}
+
+/* matrix */
+.cx-mx{display:grid;gap:2px;border:1px solid var(--line2,var(--rule2));background:var(--line,var(--rule));padding:2px}
+.cx-mx .h{background:var(--card,var(--bg2));font:10px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;
+ color:var(--muted);padding:8px 9px;display:flex;align-items:center}
+.cx-mx .c{background:var(--card,var(--bg2));padding:11px 9px;text-align:center;font:13px/1 var(--mono)}
+.cx-mx .c.rh{text-align:left;font:11.5px/1.3 var(--mono);color:var(--soft);text-transform:none;letter-spacing:0}
+.cx-mx .c b{font-weight:600}
+.cx-legend{display:flex;align-items:center;gap:0;margin-top:8px;font:10.5px/1 var(--mono);color:var(--muted)}
+.cx-legend i{display:block;width:15px;height:9px}
+
+/* timeline */
+.cx-tl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--rule2,var(--line2));
+ margin:6px 0 0}
+.cx-tl .st{padding:16px 18px 16px 0;border-right:1px solid var(--line,var(--rule));position:relative}
+.cx-tl .st:last-child{border-right:none;padding-right:0}
+.cx-tl .n{display:block;font:10.5px/1 var(--mono);color:var(--ochre,#8a5a2b);letter-spacing:.14em;margin-bottom:9px}
+.cx-tl .st:before{content:"";position:absolute;top:-4px;left:0;width:7px;height:7px;background:var(--accent)}
+.cx-tl h5{margin:0 0 5px;font:600 14px/1.3 var(--sans)}
+.cx-tl p{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.cx-tl.v{grid-auto-flow:row;border-top:none;border-left:1px solid var(--rule2,var(--line2));margin-left:6px}
+.cx-tl.v .st{border-right:none;border-bottom:1px solid var(--line,var(--rule));padding:0 0 18px 20px}
+.cx-tl.v .st:before{top:4px;left:-4px}
+.cx-tl.v .st:last-child{border-bottom:none}
+
+/* bento */
+.cx-bento{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.cx-bento .bt{border:1px solid var(--line2,var(--rule2));background:var(--card,var(--bg2));padding:15px 16px}
+.cx-bento .bt.w2{grid-column:span 2}
+.cx-bento .bt.h2{grid-row:span 2}
+.cx-bento .bt b{display:block;font:600 24px/1.1 var(--mono);letter-spacing:-.02em;margin-bottom:6px}
+.cx-bento .bt h5{margin:0 0 5px;font:600 13.5px/1.3 var(--sans)}
+.cx-bento .bt p{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
+
+/* marquee */
+.cx-mq{overflow:hidden;border-top:1px solid var(--rule2,var(--line2));border-bottom:1px solid var(--rule2,var(--line2));
+ background:var(--bg2,var(--card));position:relative}
+.cx-mq:before,.cx-mq:after{content:"";position:absolute;top:0;bottom:0;width:56px;z-index:2;pointer-events:none}
+.cx-mq:before{left:0;background:linear-gradient(90deg,var(--bg2,var(--card)),transparent)}
+.cx-mq:after{right:0;background:linear-gradient(270deg,var(--bg2,var(--card)),transparent)}
+.cx-mq .track{display:flex;width:max-content;animation:cxmq 42s linear infinite}
+.cx-mq:hover .track,.cx-mq:focus-within .track{animation-play-state:paused}
+.cx-mq .it{display:flex;align-items:center;gap:10px;padding:14px 22px;border-right:1px solid var(--line,var(--rule));
+ font:12px/1 var(--mono);color:var(--soft);white-space:nowrap}
+.cx-mq .it b{font-weight:600;color:var(--ink,var(--fg))}
+.cx-mq .it span{color:var(--muted)}
+@keyframes cxmq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+@media(prefers-reduced-motion:reduce){.cx-mq .track{animation:none;overflow-x:auto}}
+
+/* carousel */
+.cx-cr{position:relative}
+.cx-cr .rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;scrollbar-width:thin}
+.cx-cr .sl{flex:0 0 min(420px,86%);scroll-snap-align:start;border:1px solid var(--line2,var(--rule2));
+ background:var(--card,var(--bg2));padding:16px 17px}
+.cx-cr .sl .tag{display:inline-block;font:10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
+ color:var(--brick,#8a2f1d);border:1px solid currentColor;padding:4px 7px;margin-bottom:10px}
+.cx-cr .sl pre{margin:9px 0 0;font:11.5px/1.55 var(--mono);color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}
+.cx-cr .sl p{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.cx-cr .nav{display:flex;gap:7px;justify-content:flex-end;margin-top:2px}
+.cx-cr .nav button{font:11px/1 var(--mono);padding:7px 11px;background:transparent;color:var(--soft);
+ border:1px solid var(--line2,var(--rule2));cursor:pointer}
+.cx-cr .nav button:hover{border-color:var(--accent);color:var(--accent)}
+
+/* card stack */
+.cx-stk{display:grid;gap:9px}
+.cx-stk .cd{border:1px solid var(--line2,var(--rule2));background:var(--card,var(--bg2));padding:16px 18px;
+ display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;position:relative}
+.cx-stk .cd:hover{border-color:var(--accent)}
+.cx-stk .cd .nm{font:600 14px/1.35 var(--sans);margin:0 0 5px}
+.cx-stk .cd .nm code{font:12.5px/1 var(--mono);color:var(--accent)}
+.cx-stk .cd p{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
+.cx-stk .cd .rt{text-align:right;font:11px/1.5 var(--mono);color:var(--muted);white-space:nowrap;min-width:84px}
+.cx-stk .cd .rt span{display:block;margin-top:3px}
+.cx-stk .cd .rt b{display:block;font:600 15px/1.2 var(--mono);color:var(--ink,var(--fg))}
+
+/* sticky pair + split scroll */
+.cx-pair{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:40px;align-items:start}
+.cx-pair.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
+.cx-stick{position:sticky;top:74px}
+.cx-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:start}
+.cx-split .out{position:sticky;top:74px}
+
+/* glass: the one morphism, only ever over a live panel */
+.cx-glass{position:relative;border:1px solid var(--rule2,var(--line2));background:rgba(255,253,248,.55);
+ -webkit-backdrop-filter:blur(9px) saturate(1.1);backdrop-filter:blur(9px) saturate(1.1);box-shadow:0 1px 0 rgba(20,20,14,.06)}
+[data-theme="B"] .cx-glass{background:rgba(16,17,20,.55)}
+
+@media(max-width:900px){
+ .cx-bar{grid-template-columns:minmax(90px,1fr) minmax(0,2fr) 62px;gap:9px;padding:8px 11px}
+ .cx-tl{grid-auto-flow:row;border-top:none;border-left:1px solid var(--rule2,var(--line2));margin-left:6px}
+ .cx-tl .st{border-right:none;border-bottom:1px solid var(--line,var(--rule));padding:0 0 16px 18px}
+ .cx-tl .st:before{top:4px;left:-4px}
+ .cx-tl .st:last-child{border-bottom:none}
+ .cx-bento{grid-template-columns:repeat(2,1fr)}
+ .cx-bento .bt.w2{grid-column:span 2}
+ .cx-pair,.cx-pair.flip,.cx-split{grid-template-columns:1fr;gap:24px}
+ .cx-stick,.cx-split .out{position:static}
+ .cx-mx .c{padding:9px 6px;font-size:12px}
+ .cx-mx .h{padding:6px;font-size:9px}
+}
+
+/* shared structural pieces for the layout variants */
+.hero-band{position:relative;border-bottom:1px solid var(--rule)}
+.hero-band .stmt{max-width:940px;margin:0 auto;padding:72px 32px 34px;text-align:center}
+.hero-band .stmt h1{font-size:48px;line-height:1.06;letter-spacing:-.03em;margin:18px auto 20px;max-width:26ch}
+.hero-band .stmt .lede{margin:0 auto;max-width:56ch}
+.hero-band .stmt .cta{justify-content:center}
+.hero-band .stmt .note{margin-left:auto;margin-right:auto}
+.hero-band .inset{position:relative;margin:0 auto;max-width:1020px;padding:0 32px 60px}
+.hero-mark{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:56px;align-items:center;
+ padding:64px 0 56px}
+.hero-mark .markbox{border:1px solid var(--line2,var(--rule2));border-radius:3px;padding:34px 28px;background:var(--card,var(--bg2))}
+.hero-mark .markbox .glyph{font:600 64px/1 var(--display);letter-spacing:-.04em;color:var(--accent)}
+.hero-mark .markbox .te{display:block;font-size:34px;line-height:1.2;margin-top:10px;color:var(--soft)}
+.hero-mark .markbox .sub{display:block;margin-top:18px;font-family:var(--mono);font-size:10.5px;
+ letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.hero-mark h1{font-size:50px;line-height:1.04;letter-spacing:-.03em;margin:14px 0 18px;max-width:20ch}
+.strip{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule2);
+ border-bottom:1px solid var(--rule2);background:var(--bg2)}
+.strip div{padding:18px 20px;border-right:1px solid var(--rule)}
+.strip div:last-child{border-right:none}
+.strip b{display:block;font-family:var(--mono);font-size:22px;letter-spacing:-.02em}
+.strip span{display:block;margin-top:5px;font-size:11.5px;color:var(--muted)}
+.narrow{max-width:860px}
+.side{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:36px;align-items:start}
+.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.cards3 .card{margin:0}
+.cards3 .card b{display:block;font-family:var(--mono);font-size:26px;letter-spacing:-.02em;margin-bottom:6px}
+@media(max-width:900px){
+ .hero-band .stmt{padding:44px 20px 60px;text-align:left}
+ .hero-band .stmt h1{font-size:34px}
+ .hero-band .stmt .cta{justify-content:flex-start}
+ .hero-band .inset{margin:0 auto;padding:0 20px 40px}
+ .hero-mark{grid-template-columns:1fr;gap:26px;padding:36px 0 32px}
+ .hero-mark .markbox{padding:22px}
+ .hero-mark h1{font-size:34px}
+ .strip{grid-template-columns:repeat(2,1fr)}
+ .strip div:nth-child(2){border-right:none}
+ .side,.cards3{grid-template-columns:1fr}
+}
+
+.brand .mk{display:inline-flex;color:var(--accent)}
+.hero-cat{padding:48px 0 30px;max-width:900px}
+.hero-cat h1{font:600 44px/1.06 var(--serif);letter-spacing:-.028em;margin:14px 0 18px;max-width:24ch}
+.hero-cat h1 em{font-style:normal;color:var(--accent)}
+.hero-cat .lede{max-width:62ch}
+.hero-cat .cta{display:flex;gap:10px;margin-top:24px}
+.cx-bento .bt b{color:var(--accent)}
+@media(max-width:900px){
+  .hero-cat{padding:30px 0 22px}
+  .hero-cat h1{font-size:31px}
+}
+</style>
 </head>
 <body>
-<header class="topbar">
-  <a class="brand" href="#/">
-    <svg class="mark" viewBox="0 0 32 32" aria-hidden="true"><path d="M9 23 L16 9 L23 23" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="19" r="2" fill="currentColor"/></svg>
-    <span class="brand-name">anveshana</span>
-    <span class="brand-te" lang="te">అన్వేషణ</span>
-    <span class="brand-sub">OSINT workspace</span>
-  </a>
-  <nav>
-    <a href="#/">Tool</a>
-    <a href="#/facts">Facts</a>
-    <a href="https://github.com/Samrudh2006/anveshana" target="_blank" rel="noopener">Source</a>
-  </nav>
-</header>
+<div class="topbar"><div class="wrap">
+  <a class="brand" href="#top"><span class="mk"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path d="M6 24 L16 6 L26 24" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="19.5" r="2.2" fill="currentColor"/></svg></span><b>anveshana</b><span class="te">అన్వేషణ</span></a>
+  <nav><a href="#modules">modules</a><a href="#measured">measured</a><a href="#limits">limits</a><a href="./app.html">workspace</a><a class="src" href="https://github.com/Samrudh2006/anveshana">github</a></nav>
+</div></div>
+<main id="top">
+<div class="wrap"><div class="hero-cat">
+  <p class="kicker">osint workspace &middot; six modules &middot; twenty public endpoints &middot; no key</p>
+  <h1>One subject in. <em>Every public record</em> out, each with the URL it came from.</h1>
+  <p class="lede">Paste a domain, email, phone number, IP address, handle or image and anveshana runs the
+  public records behind it: DNS from two resolvers, RDAP, Certificate Transparency, passive scan data,
+  service APIs, EXIF. Each finding keeps its source URL and the time it was fetched, and the case exports
+  as a hashed report. Everything runs in your browser; there is no backend to hold it.</p>
+  <div class="cta">
+    <a class="btn" href="./app.html">Use now</a>
+    <a class="btn alt" href="https://github.com/Samrudh2006/anveshana">Read the source</a>
+  </div>
+  <p class="note" style="margin-top:14px">The workspace opens on its own page. It was already running
+  there; this page only introduces it.</p>
+</div></div>
+<div class="wrap"><section id="modules" style="border-top:none;padding-top:34px">
+  <div class="shead"><p class="kicker">what it reads</p>
+    <div><h2>Six modules, one subject at a time.</h2>
+    <p>Every tile below is a measured fact about the shipped code, from <span class="mono">FACTS.md</span>,
+    which the repo regenerates from its own runs.</p></div></div>
+  <div class="cx-bento"><div class="bt w2 h2"><b>6</b><h5>modules, one subject each</h5><p style="margin-bottom:9px">Each module decides for itself what counts as a finding, and every finding carries its source URL and fetch time.</p><div class="mono" style="font-size:11.5px;line-height:2;color:var(--soft)">domain &rarr; DNS, RDAP, CT, hosting<br>email &rarr; MX, SPF/DMARC, gravatar, HIBP, keybase, github<br>phone &rarr; region and carrier from the number itself<br>ip &rarr; RDAP, geo, reverse DNS, observed services<br>handle &rarr; ten services that answer without a key<br>image &rarr; EXIF, GPS, camera, timestamps</div></div><div class="bt "><b>20</b><h5>public endpoints</h5><p>counted by grepping the shipped code for endpoints it actually fetches from</p></div><div class="bt "><b>0</b><h5>API keys</h5><p>no request carries a key, a token or a cookie</p></div><div class="bt "><b>10</b><h5>DNS record types</h5><p>A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, DS, DNSKEY</p></div><div class="bt "><b>2</b><h5>resolvers cross-checked</h5><p>Cloudflare 1.1.1.1 and Google Public DNS, disagreement is a finding</p></div><div class="bt w2"><b>2.8 s</b><h5>for a full test run</h5><p>54 source requests across domain, email, phone, handle and IP subjects, measured by <span class="mono">npm test</span></p></div><div class="bt "><b>128 KB</b><h5>gzipped, whole app</h5><p>458,233 bytes raw including the two vendored libraries</p></div><div class="bt "><b>0 bytes</b><h5>stored on a server</h5><p>cases live in the browser's local storage; there is no backend</p></div></div>
+  <p class="note">Payload and timing rows come from <span class="mono">FACTS.md</span>; the module, endpoint,
+  resolver and record-type counts are greps over <span class="mono">assets/</span>.</p>
+</section></div>
 
-<main id="view"></main>
+<div class="wrap"><section id="pipeline">
+  <div class="shead"><p class="kicker">how a case is built</p>
+    <div><h2>Five steps, and the fourth one is the unusual one.</h2>
+    <p>A claim validator re-reads the sheet before export: every sentence has to have a row under it.</p></div></div>
+  <div class="cx-tl"><div class="st"><span class="n">01</span><h5>detect the kind</h5><p>One input box. The shape of the string decides which modules run: a domain, an address, a number, a handle, an image with EXIF.</p></div><div class="st"><span class="n">02</span><h5>collect</h5><p>Each module queries its own public endpoints. Two DNS resolvers answer independently, so a disagreement shows up instead of being averaged away.</p></div><div class="st"><span class="n">03</span><h5>sheet</h5><p>Every finding becomes a row with its label, value, source URL and fetch time. A source that failed is shown as failed, with its status.</p></div><div class="st"><span class="n">04</span><h5>claim validation</h5><p>A claim validator re-reads what the sheet says against the rows behind it, so a sentence without a row under it is caught before the report is exported.</p></div><div class="st"><span class="n">05</span><h5>case</h5><p>The case is stored locally, exports as HTML and JSON, and carries a hash of its own evidence.</p></div></div>
+</section></div>
 
-<footer class="foot">
-  <p>Anveshana reads public records only: DNS over HTTPS, RDAP registries, Certificate Transparency, public service APIs and passive scan data.
-  No leaked database, no login-gated data, no paid API, no scraping of services that forbid it. Every lookup runs in your browser.</p>
-  <p class="foot-meta">Built by <a href="https://github.com/Samrudh2006" target="_blank" rel="noopener">Samrudh Dwivedula</a> &middot; <a href="https://github.com/Samrudh2006/anveshana" target="_blank" rel="noopener">source</a> &middot; MIT</p>
-</footer>
+<div class="wrap"><section id="measured">
+  <div class="shead"><p class="kicker">the measured number</p>
+    <div><h2>120 checks, 48 scored, 48 correct.</h2>
+    <p>The handle module was tested two ways: the tool's answer from each service's public API, and ground
+    truth from that service's own profile page, fetched separately and classified by written rules.</p></div></div>
+  <div class="side">
+    <div>
+      <div class="cx-fig"><div class="cx-bars"><div class="cx-bar"><span class="lbl">scored</span><span class="trk"><i style="width:40.00%"></i></span><span class="val">48</span></div><div class="cx-bar"><span class="lbl">excluded</span><span class="trk"><i style="width:50.83%"></i></span><span class="val">61</span></div><div class="cx-bar"><span class="lbl">errored</span><span class="trk"><i style="width:9.17%"></i></span><span class="val">11</span></div></div><span class="src">source: ACCURACY.md (the 120 rows behind it: node tests/accuracy.mjs)</span><span class="cap">what happened to the 120 handle checks: 12 handles x 10 services. Only the 48 the profile page can settle are scored, and all 48 are correct. The 61 excluded are services that answer 200 for any handle, and the 11 errors are rate limits, both of which would have inflated the number if counted as wins.</span></div>
+      <p class="note">Excluding the 61 unsettleable checks is the honest choice: scoring against a rule known
+      to be wrong would inflate the number. Two Hacker News accounts were genuinely missed before this run and
+      are found now; the DEV.to miss was a bug in the test, not in the tool.</p>
+    </div>
+    <div>
+      <div class="card" style="padding:0">
+        <div class="pbar"><span>per service</span><span class="tag">12 checks each</span></div>
+        <div style="padding:8px 14px 10px"><div class="row" style="align-items:baseline;padding:10px 0"><b style="font-family:var(--mono);font-size:12.5px;min-width:104px">github</b><span style="flex:1;font-size:12px;color:var(--muted)">6 tp / 6 tn / 0 fp / 0 fn</span><b style="font-family:var(--mono);font-size:12.5px">12/12</b></div><div class="row" style="align-items:baseline;padding:10px 0"><b style="font-family:var(--mono);font-size:12.5px;min-width:104px">hackernews</b><span style="flex:1;font-size:12px;color:var(--muted)">3 tp / 9 tn / 0 fp / 0 fn</span><b style="font-family:var(--mono);font-size:12.5px">12/12</b></div><div class="row" style="align-items:baseline;padding:10px 0"><b style="font-family:var(--mono);font-size:12.5px;min-width:104px">huggingface</b><span style="flex:1;font-size:12px;color:var(--muted)">3 tp / 9 tn / 0 fp / 0 fn</span><b style="font-family:var(--mono);font-size:12.5px">12/12</b></div><div class="row" style="align-items:baseline;padding:10px 0"><b style="font-family:var(--mono);font-size:12.5px;min-width:104px">keybase</b><span style="flex:1;font-size:12px;color:var(--muted)">4 tp / 8 tn / 0 fp / 0 fn</span><b style="font-family:var(--mono);font-size:12.5px">12/12</b></div><div class="row" style="align-items:baseline;padding:10px 0"><b style="font-family:var(--mono);font-size:12.5px;min-width:104px">dev.to</b><span style="flex:1;font-size:12px;color:var(--muted)">the page answers 200 for any handle</span><b style="font-family:var(--mono);font-size:12.5px">unscored</b></div></div>
+      </div>
+      <div class="card" style="margin-top:14px;padding:0">
+        <div class="pbar"><span>misp export, checked</span></div>
+        <div class="score" style="padding:12px 14px 14px">
+          <div class="row"><span>events</span><b>5</b></div>
+          <div class="row"><span>attributes</span><b>26</b></div>
+          <div class="row"><span>validated against</span><b class="mono" style="font-size:11px">pymisp describeTypes</b></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section></div>
 
-<div id="flash" class="flash" role="status"></div>
+<div class="wrap"><section id="limits">
+  <div class="shead"><p class="kicker">what this does not claim</p>
+    <div><h2>Six modules, one measured accuracy.</h2>
+    <p>These are the limits ACCURACY.md and FACTS.md state, in the order they change how you read the numbers.</p></div></div>
+  <div class="limits"><h3>Six limits, and the first one is the accuracy number itself</h3><ul><li><b>One module has a measured accuracy, not six.</b> The handle module was tested against an independent path: 48 scored checks, 100% precision and recall. Domain, email, phone, IP and image have no accuracy number in this repo, and this page does not draw one.</li><li><b>Six real handles and six invented ones is a small sample.</b> It says something about these services, not about all of GitHub.</li><li><b>The comparison against SpiderFoot, theHarvester, Maigret, Sherlock and the rest is not done.</b> ACCURACY.md says so plainly: their trackers have to be read at source first.</li><li><b>The browser is the limit, not the design.</b> A module can only use endpoints that answer with CORS headers; anything that needs a key, a cookie or a paid tier is out, which is why the list is twenty endpoints and not fifty.</li><li><b>No leaked databases, no login-gated data, no scraping of services that forbid it.</b> The only breach data is HIBP's free domain-level catalogue.</li><li><b>The exported report is evidence-shaped, not evidence.</b> It records what the sources said at a timestamp; it does not prove the subject is who a profile says they are.</li></ul></div>
+</section></div>
 
-<script src="./vendor/libphonenumber.min.js"></script>
-<script src="./vendor/exifr.umd.js"></script>
-<script type="module" src="./assets/app.js?v=7"></script>
+<div class="wrap"><section id="install">
+  <div class="shead"><p class="kicker">run it</p>
+    <div><h2>A static site and a test script.</h2>
+    <p>The app is the repo's own files: no build step, no bundler, no server.</p></div></div>
+  <div class="grid2" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start">
+    <div class="card" style="padding:0">
+      <div class="pbar"><span>rebuild the accuracy number</span><span class="tag">120 rows</span></div>
+      <pre style="padding:14px 15px">git clone https://github.com/Samrudh2006/anveshana
+cd anveshana
+npm install
+node tests/accuracy.mjs   # prints the table, writes /tmp/anveshana-accuracy.json
+npm test                  # 54 source requests, 2.8 s</pre>
+    </div>
+    <div class="card" style="padding:0">
+      <div class="pbar"><span>the workspace</span></div>
+      <div class="score" style="padding:12px 14px 14px">
+        <div class="row"><span>runs in</span><b>your browser</b></div>
+        <div class="row"><span>backend</span><b>none</b></div>
+        <div class="row"><span>cases stored</span><b>local storage</b></div>
+        <div class="row"><span>exports</span><b>html, json, misp</b></div>
+        <div class="row"><span>app.html sha256</span><b class="mono" style="font-size:10.5px">6c14a4dd752312c9</b></div>
+      </div>
+    </div>
+  </div>
+</section></div>
+
+</main>
+<footer><div class="wrap" style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap"><span>anveshana &middot; MIT &middot; public records only, no key, no backend</span><span><a href="https://github.com/Samrudh2006/anveshana">github.com/Samrudh2006/anveshana</a> &middot; <a href="ACCURACY.md">ACCURACY.md</a> &middot; <a href="FACTS.md">FACTS.md</a> &middot; <a href="./app.html">the workspace</a></span></div></footer>
 </body>
 </html>
