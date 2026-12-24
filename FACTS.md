@@ -21,6 +21,9 @@ Numbers here were produced by running the tool on 24 December 2026, not estimate
 | Total payload gzipped | 128,363 bytes | `gzip -9` over the same set |
 | Server-side storage | 0 bytes | there is no backend; cases live in the browser's local storage |
 | Paid APIs, leaked databases, scraped services | 0 | see "What it will not do" in the README |
+| EXIF accuracy | not measured | the parser reads real files, but there is no fixture set with known-correct metadata to score it against |
+| Phone carrier and circle | not measured | no free public source after mobile number portability; the tool does not claim either |
+| Domain fingerprint accuracy | not measured | each detection shows the record it came from, but there is no ground-truth corpus to score it |
 
 ## Reproduce
 
