@@ -114,6 +114,7 @@ export function buildReportHTML(c, verification) {
   </div>
 
   <h2>How to check this report</h2>
+  <p><button id="verify-report" type="button">Verify this report now</button> <span id="verify-result" class="mono"></span></p>
   <p>Each item stores a SHA-256 hash of its own content chained to the hash before it. To verify, recompute
   <span class="mono">sha256(previousHash + "|" + canonicalJSON(item))</span> in order, starting from
   <span class="mono">genesis</span>. Any edit to any field changes every hash after it. The same case as JSON is
@@ -128,7 +129,50 @@ export function buildReportHTML(c, verification) {
     Every request the tool made is listed under its item with its URL, HTTP status, round-trip time and timestamp.</p>
   </div>
 </main>
-<script type="application/json" id="anveshana-case">${esc(JSON.stringify({ tool: 'anveshana', version: 1, exportedAt: generated, case: c }))}</script>
+<script type="application/json" id="anveshana-case">${JSON.stringify({ tool: 'anveshana', version: 1, exportedAt: generated, case: c }).replace(/</g, '\\u003c')}</script>
+<script>
+// Recomputed here, in the file itself, so whoever holds it does not need the tool.
+(function () {
+  function canonical(value) {
+    if (value === null || typeof value !== 'object') return JSON.stringify(value);
+    if (Array.isArray(value)) return '[' + value.map(canonical).join(',') + ']';
+    return '{' + Object.keys(value).sort().map(function (k) {
+      return JSON.stringify(k) + ':' + canonical(value[k]);
+    }).join(',') + '}';
+  }
+  function normalize(value) { return JSON.parse(JSON.stringify(value)); }
+  function hex(buffer) {
+    return [].slice.call(new Uint8Array(buffer)).map(function (b) {
+      return b.toString(16).padStart(2, '0');
+    }).join('');
+  }
+  async function sha256(text) {
+    return hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)));
+  }
+  document.getElementById('verify-report').addEventListener('click', async function () {
+    var out = document.getElementById('verify-result');
+    out.textContent = 'checking...';
+    var data = JSON.parse(document.getElementById('anveshana-case').textContent);
+    var items = data.case.items || [];
+    var prev = null;
+    for (var i = 0; i < items.length; i++) {
+      var item = items[i];
+      var body = {
+        seq: item.seq, module: item.module, title: item.title, verdict: item.verdict,
+        summary: item.summary, rows: item.rows, data: item.data, sources: item.sources,
+        query: item.query, kind: item.kind, addedAt: item.addedAt
+      };
+      var expected = await sha256((prev || 'genesis') + '|' + canonical(normalize(body)));
+      if (expected !== item.hash || item.prevHash !== prev) {
+        out.textContent = 'BROKEN at item ' + item.seq + ': stored ' + item.hash.slice(0, 16) + ', recomputed ' + expected.slice(0, 16);
+        return;
+      }
+      prev = item.hash;
+    }
+    out.textContent = 'chain intact over ' + items.length + ' item(s), head ' + (prev || 'empty').slice(0, 16);
+  });
+})();
+</script>
 </body>
 </html>`;
 }

@@ -6,7 +6,7 @@
 // playwright-core, so no browser download is needed in CI.
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const CANDIDATES = [
@@ -73,6 +73,18 @@ try {
   check('the report downloads', html.length > 5000, `${html.length} bytes`);
   check('the report carries the chain head', /Chain head/.test(html) && /sha256\(previousHash/.test(html));
   check('the report embeds its own case data', /id="anveshana-case"/.test(html));
+
+  // The report has to verify itself, for a reader who does not have the tool.
+  const served = new URL('./tmp-report.html', import.meta.url).pathname;
+  writeFileSync(served, html);
+  const reportPage = await context.newPage();
+  await reportPage.goto(`http://localhost:${PORT}/tests/tmp-report.html`, { waitUntil: 'domcontentloaded' });
+  await reportPage.click('#verify-report');
+  await reportPage.waitForFunction(() => !/checking/.test(document.querySelector('#verify-result').textContent), null, { timeout: 10000 });
+  const result = (await reportPage.locator('#verify-result').textContent()).trim();
+  check('the report verifies itself offline', /chain intact/.test(result), result);
+  await reportPage.close();
+  rmSync(served, { force: true });
 } catch (err) {
   check('run completed without throwing', false, String(err && err.message || err).slice(0, 200));
 } finally {

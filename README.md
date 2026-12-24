@@ -22,6 +22,36 @@ node bin/anveshana.mjs handle torvalds --json out.json --csv out.csv
 
 Or with nothing installed: **[samrudh2006.github.io/anveshana](https://samrudh2006.github.io/anveshana/)** runs the same modules in the browser. No backend, no account, no API key, no paid plan.
 
+### Windows cmd, PowerShell and Termux
+
+Exact commands below, and **we have not run them on those platforms**. Linux is verified end to end; Windows and Termux are
+written from each environment's documentation, not from a test. This file says that rather than implying otherwise.
+
+Windows cmd:
+
+```bat
+git clone https://github.com/Samrudh2006/anveshana && cd anveshana && npm install
+node bin\anveshana.mjs handle torvalds --csv out.csv
+```
+
+PowerShell:
+
+```powershell
+git clone https://github.com/Samrudh2006/anveshana; cd anveshana; npm install
+node .\bin\anveshana.mjs handle torvalds --csv out.csv
+```
+
+Termux on Android:
+
+```bash
+pkg install nodejs git -y
+git clone https://github.com/Samrudh2006/anveshana && cd anveshana && npm install
+node bin/anveshana.mjs handle torvalds --csv out.csv
+```
+
+If one of them fails it is worth an issue: the CLI makes no shell calls, builds no paths by hand and needs no native
+modules, so a failure there is a bug rather than a missing dependency.
+
 ## What it reads
 
 | Input | Modules that run |
