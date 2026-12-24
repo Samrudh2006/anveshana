@@ -74,7 +74,7 @@ export function buildReportHTML(c, verification) {
   .meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; margin-top: 18px; }
   .meta-grid div { border-top: 1px solid #ece8de; padding-top: 8px; }
   .meta-grid dt { font: 500 11px/1 ui-sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6a63; margin-bottom: 4px; }
-  .meta-grid dd { margin: 0; font-size: 14px; }
+  .meta-grid dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; word-break: break-word; }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
   .item { border-top: 1px solid #d9d3c6; padding-top: 22px; margin-top: 26px; }
   .item-head { display: flex; align-items: baseline; gap: 12px; justify-content: space-between; }
