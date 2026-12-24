@@ -1,10 +1,10 @@
+import { SITES, checkHandleSite } from '../assets/core/username.js';
 // Username module accuracy. The tool's answer comes from each service's API.
 // Ground truth comes from a different place: the public profile page, fetched
 // separately and classified by hand-written rules. A check is only scored when
 // the page verdict is unambiguous; the rest are counted as unverifiable and
 // left out of the maths.
 
-const { SITES } = await import('../assets/core/username.js');
 const { fetchText } = await import('../assets/core/http.js');
 
 const REAL = ['torvalds', 'sindresorhus', 'gaearon', 'tj', 'mathiasbynens', 'kentcdodds'];
@@ -18,7 +18,10 @@ const PAGE_RULES = {
   // gitlab and bluesky render a profile shell with a 200 for any handle, so
   // their pages cannot settle the question; they are scored as unverifiable.
   gitlab: { absentStatus: [404], absentText: ['Page not found'], skip: true },
-  devto: { absentStatus: [404], absentText: ['not found'] },
+  // DEV.to renders a shell for any handle, so its page cannot settle existence:
+  // the API answered for sindresorhus and tj while the page's own bundle carries
+  // the words "not found", which scored two real accounts as absent.
+  devto: { skip: true },
   huggingface: { absentStatus: [404], absentText: ['not found'] },
   npm: { absentStatus: [404], absentText: ['not found'] },
   keybase: { absentStatus: [404], absentText: ['not found', "doesn't exist"] },
@@ -45,17 +48,17 @@ async function pageVerdict(site, handle) {
   return 'exists';
 }
 
+// The tool's own code path, not a copy of it. A second implementation here is
+// how this test missed two real accounts: it called site.read() without the
+// handle, so DEV.to's exact-match guard always failed, and it scored a rate
+// limit as "absent" instead of "the check did not run".
 async function toolVerdict(site, handle) {
-  const res = await fetchText(site.url(handle), { timeout: 12000, headers: site.id === 'github' ? { accept: 'application/vnd.github+json' } : {} });
-  if (res.error || res.status >= 500) return 'error';
-  let json = null;
-  try { json = JSON.parse(res.text); } catch { return 'error'; }
-  if (site.id === 'gitlab') {
-    if (!Array.isArray(json)) return 'error';
-    return json.some((u) => (u.username || '').toLowerCase() === handle.toLowerCase()) ? 'exists' : 'absent';
-  }
-  const fields = site.read(json);
-  return fields ? 'exists' : 'absent';
+  const { res, found } = await checkHandleSite(site, handle);
+  if (res.error) return 'error';
+  if (found) return 'exists';
+  const saysAbsent = site.missing ? site.missing(res) : res.status === 404;
+  if (!saysAbsent && !res.ok) return 'error';
+  return 'absent';
 }
 
 const rows = [];

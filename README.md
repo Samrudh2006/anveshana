@@ -58,7 +58,8 @@ and then shows what a real source can establish. It is the one thing a fabricate
 
 The handle module is the one place where a tool like this usually asks to be trusted. It is measured instead:
 
-**Precision 100%, recall 82.4%, accuracy 95.0%** over 60 scored checks (12 handles, 10 services, 24 December 2026), where
+**Precision 100%, recall 100%, accuracy 100%** over 48 scored checks of 120 (12 handles, 10 services, 24 December 2026;
+the rest are excluded because the profile page cannot settle them or the service rate-limited the check), where
 the tool's answer comes from each service's API and the ground truth comes from that service's own profile page, fetched
 separately and classified by written rules. Checks the page cannot settle are excluded rather than guessed.
 

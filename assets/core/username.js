@@ -1,6 +1,6 @@
 // Handle checks, limited to the services whose public APIs actually answer
 // "does this account exist" without a key or a sign-in.
-import { fetchJSON, source } from './http.js';
+import { fetchJSON, fetchText, source } from './http.js';
 
 const enc = encodeURIComponent;
 
@@ -100,11 +100,12 @@ export const SITES = [
   }
 ];
 
-export async function runUsername(handle, ctx = {}) {
-  const emit = ctx.emit || (() => {});
-  const sections = [];
+// One site, one handle. Exported because the accuracy test has to score the
+// code the tool actually runs; a second copy of this logic in the test is how
+// the test and the tool drift apart.
+export async function checkHandleSite(site, handle) {
   const clean = String(handle).replace(/^@/, '');
-  const results = await Promise.all(SITES.map(async (site) => {
+  {
     const url = site.url(clean);
     const res = await fetchJSON(url, { timeout: 10000, headers: site.id === 'github' ? { accept: 'application/vnd.github+json' } : {} });
     let found = false;
@@ -119,11 +120,40 @@ export async function runUsername(handle, ctx = {}) {
         found = !!fields;
       }
     }
+    // The Firebase endpoint answers null for an account that has never posted,
+    // while the profile page still carries it. Before reporting absence, read
+    // the page: a real account is not a "no account".
+    if (!found && site.id === 'hackernews' && res.ok && res.json === null) {
+      const page = await fetchText(site.profile(clean), { timeout: 10000, headers: { accept: 'text/html' } });
+      if (page.status === 200 && !/no such user/i.test(page.text)) {
+        const created = /created:<\/td><td><span class="age"><a[^>]*>([^<]+)<\/a>/.exec(page.text);
+        const karma = /karma:<\/td><td>(\d+)/.exec(page.text);
+        found = true;
+        fields = [['Karma', karma ? karma[1] : null], ['Joined', created ? created[1] : null], ['Source', 'profile page, the API returned no record']];
+      }
+    }
     return { site, res, found, fields };
-  }));
+  }
+}
+
+export async function runUsername(handle, ctx = {}) {
+  const emit = ctx.emit || (() => {});
+  const sections = [];
+  const clean = String(handle).replace(/^@/, '');
+  const results = await Promise.all(SITES.map((site) => checkHandleSite(site, clean)));
 
   const rows = results.map(({ site, res, found, fields }) => {
-    const err = res.error || (res.status >= 500 ? `HTTP ${res.status}` : null);
+    // Absence has to be the service saying so (its own 404 or its own null
+    // body). A rate limit or any other status means the check did not run, and
+    // reporting that as "no account" would be a wrong answer dressed as one.
+    // A 200 with a body that is not JSON is the service talking past the
+    // question (DEV.to answers "Retry later" under load). That is a failed
+    // check, not an account that does not exist.
+    const unreadable = res.ok && res.json === undefined && res.text !== '';
+    const saysAbsent = site.missing ? site.missing(res) : res.status === 404;
+    const unexplained = !found && !saysAbsent && !res.ok;
+    const err = res.error || (unexplained ? `HTTP ${res.status}` : null)
+      || (unreadable ? 'response was not JSON' : null);
     return {
       label: site.label,
       value: found ? 'account found' : (err ? `check failed (${err})` : (site.absentLabel || 'no account')),
