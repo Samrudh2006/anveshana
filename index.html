@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>anveshana - OSINT investigation workspace</title>
 <meta name="description" content="Paste a domain, email, phone number, IP address, handle or image and get the public records behind it, each with its source URL and fetch time. Six modules, twenty keyless endpoints, no backend.">
-<meta name="theme-color" content="#f7f4ec">
+<meta name="theme-color" content="#f7f1e2">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2314140e'/%3E%3Cpath d='M7 16h3M13 10v12M18 13v6M23 15v2' stroke='%23f7f4ec' stroke-width='2'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
@@ -21,7 +21,7 @@ body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.62 var(--sa
 a{color:var(--accent);text-decoration:none}
 a:hover{text-decoration:underline;text-underline-offset:2px}
 .wrap{max-width:1120px;margin:0 auto;padding:0 28px}
-.topbar{position:sticky;top:0;z-index:20;background:rgba(247,244,236,.94);backdrop-filter:blur(6px);border-top:2px solid var(--accent);border-bottom:1px solid var(--line)}
+.topbar{position:sticky;top:0;z-index:20;background:var(--paper);border-top:2px solid var(--accent);border-bottom:1px solid var(--line)}
 .topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:58px}
 .brand{display:flex;align-items:center;gap:11px;color:var(--ink)}
 .brand svg{width:19px;height:19px}
@@ -117,6 +117,7 @@ footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);f
 }
 
 :root{--accent:#1f4d3d}
+:root{--paper:#f7f1e2;--card:#fdfaf0;--ink:#1a2456;--soft:#444b71;--muted:#53597a;--line:#d9cdb2;--line2:#b8a683;--accent:#9b2f2a;--ochre:#75530c;--brick:#7a1f3d}
 
 .cx-fig{margin:14px 0 0}
 .cx-fig .src{display:block;margin-top:9px;font:12px/1.5 var(--mono);color:var(--muted);letter-spacing:.03em}
