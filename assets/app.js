@@ -10,7 +10,7 @@ import { rdapIp, rdapAsn } from './core/rdap.js';
 import { claimValidation } from './core/claims.js';
 import { runHeaders } from './core/headers.js';
 import * as store from './core/case.js';
-import { buildReportHTML, buildReportJSON, download } from './core/report.js';
+import { buildReportHTML, buildReportJSON, download } from './core/report.js?v=9';
 import { shortHash } from './core/hash.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
