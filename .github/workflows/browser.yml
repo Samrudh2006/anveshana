@@ -1,0 +1,22 @@
+name: browser
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  case-workspace:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - name: Header analyser against the stored real messages
+        run: node tests/headers.mjs
+      - name: Case workspace end to end in Chrome
+        run: node tests/browser.mjs
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
