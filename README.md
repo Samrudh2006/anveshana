@@ -138,6 +138,7 @@ tests/live.mjs        runs every module against real subjects
 ```
 
 Measured numbers, and how they were measured: [FACTS.md](FACTS.md).
+The complaint clusters in the existing tools, read from their issue trackers, and what answers them here: [COMPARISON.md](COMPARISON.md).
 
 ## Licence
 
