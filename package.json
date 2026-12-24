@@ -7,7 +7,9 @@
   "scripts": {
     "test": "node tests/live.mjs",
     "serve": "node tests/serve.mjs",
-    "test:misp": "node tests/misp.mjs"
+    "test:misp": "node tests/misp.mjs",
+    "test:headers": "node tests/headers.mjs",
+    "test:accuracy": "node tests/accuracy.mjs"
   },
   "bin": {
     "anveshana": "bin/anveshana.mjs"

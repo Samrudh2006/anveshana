@@ -1,0 +1,350 @@
+Jan  5 21:07:51 2026
+Return-Path: <users-return-281284-archive-asf-public=cust-asf.ponee.io@tomcat.apache.org>
+X-Original-To: archive-asf-public@cust-asf.ponee.io
+Delivered-To: archive-asf-public@cust-asf.ponee.io
+Received: from mxout1-he-de.apache.org (mxout1-he-de.apache.org [95.216.194.37])
+	by mx-eu-03.ponee.io (Postfix) with ESMTPS id B43073E899
+	for <archive-asf-public@cust-asf.ponee.io>; Mon,  5 Jan 2026 21:07:51 +0000 (UTC)
+Received: from mail.apache.org (mailgw-he-de.apache.org [IPv6:2a01:4f8:c2c:d4aa::1])
+	(using TLSv1.3 with cipher TLS_AES_256_GCM_SHA384 (256/256 bits)
+	 key-exchange X25519 server-signature RSA-PSS (4096 bits) server-digest SHA256)
+	(No client certificate requested)
+	by mxout1-he-de.apache.org (ASF Mail Server at mxout1-he-de.apache.org) with ESMTPS id 5FF7864C6B
+	for <archive-asf-public@cust-asf.ponee.io>; Mon,  5 Jan 2026 21:07:01 +0000 (UTC)
+Received: (qmail 2311834 invoked by uid 998); 5 Jan 2026 21:06:57 -0000
+Mailing-List: contact users-help@tomcat.apache.org; run by ezmlm
+List-ID: <users.tomcat.apache.org>
+precedence: bulk
+list-help: <mailto:users-help@tomcat.apache.org>
+list-unsubscribe: <mailto:users-unsubscribe@tomcat.apache.org>
+list-post: <mailto:users@tomcat.apache.org>
+Delivered-To: mailing list users@tomcat.apache.org
+Received: (qmail 2311822 invoked by uid 116); 5 Jan 2026 21:06:57 -0000
+Received: from spamproc1-he-fi.apache.org (HELO spamproc1-he-fi.apache.org) (95.217.134.168)
+ by apache.org (qpsmtpd/0.94) with ESMTP; Mon, 05 Jan 2026 21:06:57 +0000
+Authentication-Results: apache.org; auth=none
+Received: from localhost (localhost [127.0.0.1])
+	by spamproc1-he-fi.apache.org (ASF Mail Server at spamproc1-he-fi.apache.org) with ESMTP id 3EE78C31C7
+	for <users@tomcat.apache.org>; Mon,  5 Jan 2026 21:06:57 +0000 (UTC)
+X-Virus-Scanned: Debian amavisd-new at spamproc1-he-fi.apache.org
+X-Spam-Flag: NO
+X-Spam-Score: 0.004
+X-Spam-Level:
+X-Spam-Status: No, score=0.004 tagged_above=-999 required=6.31
+	tests=[DKIM_SIGNED=0.1, DKIM_VALID=-0.1, DKIM_VALID_AU=-0.1,
+	DKIM_VALID_EF=-0.1, HTML_MESSAGE=0.2, RCVD_IN_DNSWL_BLOCKED=0.001,
+	RCVD_IN_MSPIKE_H2=0.001, RCVD_IN_VALIDITY_CERTIFIED_BLOCKED=0.001,
+	RCVD_IN_VALIDITY_RPBL_BLOCKED=0.001, SPF_PASS=-0.001,
+	URIBL_BLOCKED=0.001] autolearn=disabled
+Authentication-Results: spamproc1-he-fi.apache.org (amavisd-new);
+	dkim=pass (1024-bit key) header.d=mtsu.edu
+Received: from mx1-he-de.apache.org ([116.203.227.195])
+	by localhost (spamproc1-he-fi.apache.org [95.217.134.168]) (amavisd-new, port 10024)
+	with ESMTP id 9gMigVVBbRIt for <users@tomcat.apache.org>;
+	Mon,  5 Jan 2026 21:06:53 +0000 (UTC)
+Received-SPF: Pass (mailfrom) identity=mailfrom; client-ip=52.101.61.139; helo=dm1pr04cu001.outbound.protection.outlook.com; envelope-from=joey.cochran@mtsu.edu; receiver=<UNKNOWN> 
+Received: from DM1PR04CU001.outbound.protection.outlook.com (mail-centralusazon11020139.outbound.protection.outlook.com [52.101.61.139])
+	by mx1-he-de.apache.org (ASF Mail Server at mx1-he-de.apache.org) with ESMTPS id 7D51582A49
+	for <users@tomcat.apache.org>; Mon,  5 Jan 2026 21:06:52 +0000 (UTC)
+ARC-Seal: i=1; a=rsa-sha256; s=arcselector10001; d=microsoft.com; cv=none;
+ b=HprMGN9swdzvNO26U1CdfBLqDIO8iR0kNXnsbhBDnfUdrM6Ni7/AKCYz5hwmUY1rUf6MukGo1i1b/t+Uy+oxsEfHZVHimZjP0G9uMMXolWXewIFJ6LToxx1fxbVsliStLpFXqtHENtbqhsGNUv4gCuEc+RAYY39npOAvpxbT6EVqbiP3myq5Zt5Z0xrrpS9h9lk1Axt2dHjuyiBGcLhq9HZ1LtLpSZm9eD3Te0m9ojyG+T1//LxGdxVTZRLLmtlesslQxn5wdjQaGjzKrxEiIyEKQ+YLGeOsb9zV7jyB64K0tndlPUV+kHY0wFLUg+7sAGAa7D4ZwNZeYbImkvHsTg==
+ARC-Message-Signature: i=1; a=rsa-sha256; c=relaxed/relaxed; d=microsoft.com;
+ s=arcselector10001;
+ h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-AntiSpam-MessageData-ChunkCount:X-MS-Exchange-AntiSpam-MessageData-0:X-MS-Exchange-AntiSpam-MessageData-1;
+ bh=0QkIru8ZVEJ7Iu9wtD3AUiDIj9iOysP3jRRGb1sz+HQ=;
+ b=qUzSWw3KS/xqWrp3DXDuKqL6R0sN3YGK7Hutu+VEVCCub7iInEZXHlEjWtIlv2z+HiADSbppUww0JNZ2E1K3yRGI6wBUb66Ln7brQmlLm8oLL5HPw8pQe4bgOuNfMnWv3JoUe0/VNKPzBnfRGDpb42kROGM6XZJq6dptAr14i7wDZc+w0ExxJmQO26Cmu9ESelP01+ahkdt+6R8+hobRDkI5PxCdAWMe/jvIbeNwo3Eo10GWCuYFhQBqmvzGeW+jp/9Bpfh25qpDt+QVS9a/ZBD665g/VkkzstYvkVe6V1myA/nRggbDTsShlXThp5a1dKjdLQKZEA6PQIOPDTImvw==
+ARC-Authentication-Results: i=1; mx.microsoft.com 1; spf=pass
+ smtp.mailfrom=mtsu.edu; dmarc=pass action=none header.from=mtsu.edu;
+ dkim=pass header.d=mtsu.edu; arc=none
+DKIM-Signature: v=1; a=rsa-sha256; c=relaxed/relaxed; d=mtsu.edu; s=selector1;
+ h=From:Date:Subject:Message-ID:Content-Type:MIME-Version:X-MS-Exchange-SenderADCheck;
+ bh=0QkIru8ZVEJ7Iu9wtD3AUiDIj9iOysP3jRRGb1sz+HQ=;
+ b=IrTcAmWt1RedGjLQ3KPO2vdNOmvufMBs/BtJhsgBYQTPhwtn6l4XffadWnenEKqhi50vxeVj1GM+yiYuVcx7sGGpHx3MgtR/knZKTn/gxZCA+PQgUJR+HyOjlo+Q27ivKhxLbTuxHze61D+MEfhAPOxeHqwrjOiCeuIFk0Gzep0=
+Received: from CH2PR02MB6774.namprd02.prod.outlook.com (2603:10b6:610:a8::18)
+ by MN2PR02MB7088.namprd02.prod.outlook.com (2603:10b6:208:208::24) with
+ Microsoft SMTP Server (version=TLS1_2,
+ cipher=TLS_ECDHE_RSA_WITH_AES_256_GCM_SHA384) id 15.20.9478.4; Mon, 5 Jan
+ 2026 21:06:44 +0000
+Received: from CH2PR02MB6774.namprd02.prod.outlook.com
+ ([fe80::2ead:9689:6d62:504d]) by CH2PR02MB6774.namprd02.prod.outlook.com
+ ([fe80::2ead:9689:6d62:504d%5]) with mapi id 15.20.9478.004; Mon, 5 Jan 2026
+ 21:06:44 +0000
+To: "users@tomcat.apache.org" <users@tomcat.apache.org>
+Subject: Re: [EXTERNAL] It's too quiet
+Thread-Topic: [EXTERNAL] It's too quiet
+Thread-Index: AQHcfoWGI+rhu94920WIAtXITUUsXrVEETck
+Date: Mon, 5 Jan 2026 21:06:44 +0000
+Message-ID:
+ <CH2PR02MB6774D6E92F03765582F5DD68F286A@CH2PR02MB6774.namprd02.prod.outlook.com>
+References: <c1c07d73-7c7c-465e-8c5c-6f536058f25b@paymentus.com>
+In-Reply-To: <c1c07d73-7c7c-465e-8c5c-6f536058f25b@paymentus.com>
+Accept-Language: en-US
+Content-Language: en-US
+X-MS-Has-Attach: yes
+X-MS-TNEF-Correlator:
+msip_labels:
+authentication-results: dkim=none (message not signed)
+ header.d=none;dmarc=none action=none header.from=mtsu.edu;
+x-ms-publictraffictype: Email
+x-ms-traffictypediagnostic: CH2PR02MB6774:EE_|MN2PR02MB7088:EE_
+x-ms-office365-filtering-correlation-id: dd4ed05a-0197-46ec-23ff-08de4c9e54ac
+x-ms-exchange-senderadcheck: 1
+x-ms-exchange-antispam-relay: 0
+x-microsoft-antispam:
+ BCL:0;ARA:13230040|10070799003|786006|376014|4022899009|1800799024|366016|8096899003|4053099003|4013099003|7053199007|38070700021;
+x-microsoft-antispam-message-info:
+ =?us-ascii?Q?cQOSYG6dWfp/KRZdea9EqRSbaAiY3V43LjZ9s5LsOUed01IKd8W35I9X3Ql5?=
+ =?us-ascii?Q?1q7lpaMuErgvi67xitGcL3dEP1qUX9KOki0D5/6sMo1dRs61PPJUu58xl3Tr?=
+ =?us-ascii?Q?wJ68r5DxAHSCzJty2KHLS0xJkJIBMk82g/e1gRUEf90zPZ/30Px2tuy9m1Zq?=
+ =?us-ascii?Q?4Wo08FytZ1ZlWy2pGldIS+7Xm+iIEJRObKBc8xgoWH56NO5vw0UWQZXxPNGU?=
+ =?us-ascii?Q?IAloJNSQ5nPMV2v3q32chJUOX15DLFbSDBPOcnZoAdutN76hHlj8x4JQDoLs?=
+ =?us-ascii?Q?0unwTZkRWqtReFTHxt3EO7idFGLiWr9h6IYeItDeVEYnWOcx/RX+GcFiQdi+?=
+ =?us-ascii?Q?j1q99nGsjcc+H1CzuNu8PePAbbAABoqhdmhvZsfI+Qmq1hdHCK5+DFFokBAi?=
+ =?us-ascii?Q?0sPMsRwG/Nk6v94LMgkmcWGdtXreBYm8Gml99hCnGH6hXfeiitAaWlgcdm2r?=
+ =?us-ascii?Q?sao5UVKM8zJO3gxYZcZ/0rmJfzTxhxOcYZUC2rrd7owBLJV+EFpBoJDNUCZD?=
+ =?us-ascii?Q?ZpiZTJpR6+NHpLT944rWscQc+ADpTEqjGKYxOkS9bHo81KAJcL6apQ+bfB1Z?=
+ =?us-ascii?Q?yqXIKu5Oo5pFmeFRrRIj4zaohlGprCYSY8pXWbcwJc/BWDSYfBUxRq3Ls9Si?=
+ =?us-ascii?Q?2b9uDMk6GqfYqoLH8bh0SvgtrrzPN85cZTBf+0UjC92m9lii/JXjkCGXJQOj?=
+ =?us-ascii?Q?zOHES7iviIsDHbiVSz//0euk1XbazX/ktQxjeqVtwZ7ICUUGGKyRBjT6wLpq?=
+ =?us-ascii?Q?6+zwNl4I4/tYSSQbTkF7Wq4ry+JYUI4FppyTnY4eoPxmm1CH0LGw/wEJkAd+?=
+ =?us-ascii?Q?nWbVpHUdmUbLEOvbFQV1Kcsym3qwiUPfvKXPoBHSAcsjScd5nsGIQWeQuijq?=
+ =?us-ascii?Q?fBJ3zR69d4ZtbcZ2lSj0sN0+yUTR4Y25+dYU6GYrR3prTKbnTEKUUEGokMeu?=
+ =?us-ascii?Q?DkpRxSDg4h6hkZwISJpbnphFj0k1/HC7b9nCx8kQVS9JCWspr8SeOfun4HpH?=
+ =?us-ascii?Q?6gE4SSspgZyeLvpPrMI/lHHMIGghrs5B3drKx1A2PEMclDE9H7+tNbFZh3/E?=
+ =?us-ascii?Q?KoBsrSlidf3pUgiAgqO+tDjsbVW2dFGo+b9WhvwSvBOgt8aT6CtlJXmzhakT?=
+ =?us-ascii?Q?VqvaHo0jmQUvzmJAtQQkj7qfk/nKShWFmwq+LhjrGq6pvti1IAmLoOTSEs6Y?=
+ =?us-ascii?Q?iHZSd8N+sxA0rn6GlYDUq4Fu9FGI8+gl0djWEs/KMOTJ/a1L1x/qEVwTrVAY?=
+ =?us-ascii?Q?YirU1uL0GLfgV+jm0SYnwdNl+JakeN4aniYMXRJ65jhZS+xO2NK/N3CoHcqz?=
+ =?us-ascii?Q?WuU21IlD5Pf6Pwf9lPaSY+mWfy+wSn6nD0vvktyPz4AXISBWl75wVUtAe8wT?=
+ =?us-ascii?Q?bC7XixHmDOvpZjQ1jLM7FsOV40Uzoftds7kVKO3VPU70DoY4xicrND8F4yn6?=
+ =?us-ascii?Q?3qkTRPQ2tpkSIzvJIwgXA/GNNp1eeyny0SsyaIszEXR6gu/K7oD7GA=3D=3D?=
+x-forefront-antispam-report:
+ CIP:255.255.255.255;CTRY:;LANG:en;SCL:1;SRV:;IPV:NLI;SFV:NSPM;H:CH2PR02MB6774.namprd02.prod.outlook.com;PTR:;CAT:NONE;SFS:(13230040)(10070799003)(786006)(376014)(4022899009)(1800799024)(366016)(8096899003)(4053099003)(4013099003)(7053199007)(38070700021);DIR:OUT;SFP:1102;
+x-ms-exchange-antispam-messagedata-chunkcount: 1
+x-ms-exchange-antispam-messagedata-0:
+ =?us-ascii?Q?oeTnme9+DCAiilfcDaqI0G4Mqb9XjGSmLmNjV97UkWo6lG8/tC7pE36SGYmz?=
+ =?us-ascii?Q?HvXR2DBc5zi9HE22h9kFlrEesssN0UVS2UNaq5eo4Mu9+zOnk6eG0diTq7be?=
+ =?us-ascii?Q?WOiCm2uqzYVa/CH8CR6Qj7v2CDuAHkS+/h7mdW9Fbct3uGbbdZ1D5gpo9tuy?=
+ =?us-ascii?Q?Gp96a764cQopq/VgvyEl4hC1BW6Mpju0WVFQEJ3krD9I4WlZKweVDfdUJG5f?=
+ =?us-ascii?Q?xJRaB5yY5wcz0tnELj19tg1iwu6Bbth/zxsaYRtM65tqMqakA4pNPnjZysSK?=
+ =?us-ascii?Q?9c4uHz6iYRCaqcxPRvbl0VvtyEF+OsS3B3w5AO6kr0e644Kh6/cxGZJVkVPa?=
+ =?us-ascii?Q?uY6WlAhqFtx7/mJIAdbzc43MTPrNuCQBtxsiganeM6oRJiqhzfYiZvvYdXm5?=
+ =?us-ascii?Q?jsrMvtWbYz75sVhGDVIWuumo8ep1UPHKU73Qtvfa3n417do3fFr1GvFWUTVW?=
+ =?us-ascii?Q?jXidhigtQyxBIhLPFJt7jYO80kxBjzLcpDozAfR4M2eOOKwGdPO17vV/e1un?=
+ =?us-ascii?Q?qpe67ebl6ZPEYIHisgNqEC+PIrE5z5Oxp83Pvq0eGrgt6U3gkVxrgiF7fFZ1?=
+ =?us-ascii?Q?ixavO8/9giDnmwo++yJffkXYpuyk+XGzyBOtZbc+VyVGtbXHmNvUcpZjZHyM?=
+ =?us-ascii?Q?/FYhEjOophfZsszDmqP5xc/dgPEydGEp4OkL89RwbfqstMJdegKqL2ru+4hQ?=
+ =?us-ascii?Q?+NRElAXjQzgSKLma5xvdYn/VZMGImrJGP8GlU3ZKw9WPC8fN/xBJM9fqEvEw?=
+ =?us-ascii?Q?6Nv24KDUc0Z+c/6wIHAGROsgLRxAak7J2IXF6hDY6qmOrNlacVnKr6YgOQIF?=
+ =?us-ascii?Q?lg6681K1zlHsTFgO0x32BKkFfpFFg6fSpc1Yj/PXCEMGos3H9i/odIFAYAzo?=
+ =?us-ascii?Q?gUcJI8KHJJ9PyoVp1ScfpJA8zUEL/4M82pmibdHPX5VNg7q4v4jzdhSHkWTV?=
+ =?us-ascii?Q?XaWzTAKQd6Uzo/cCdcP4XdlTq/n8m6VBoK38OR0ZN787P9SPzPjqyGxVF+nr?=
+ =?us-ascii?Q?Y6K/b/shDpjpjlUAo+rXp3g9dALFmTAtWIRNehP8TDs1yU9/MHoplJIKH9uK?=
+ =?us-ascii?Q?dWszvoQ8GMFzFyRVFnnj4q9rN/LLTpvwD5OYMNyrFdKsXj6JOUzn1lawd03T?=
+ =?us-ascii?Q?xcx5hSM0E25sdPLfIxTG6uTnOVLLzdTCKLLMD+Omdzv3bySlqPnuDLRV5B+3?=
+ =?us-ascii?Q?fvX97WDz1AtqgZJ+N3bz2W92e/29539v++3DYRWVAaAx8It8HJZW07Wdxlsj?=
+ =?us-ascii?Q?Zq07KKct7zJRlKtXHP2/EDxgBCqKtxAYmLyvolFP8NxRU3647MnkOPWAqDvZ?=
+ =?us-ascii?Q?S+HzoiPnxphYfgJOariqwwNWZ55gEmNv0eIr5X3K9g2oy+39wtlp3J0cMYSt?=
+ =?us-ascii?Q?c0/eOb0xgARSD06v1yq7ss+MfGCNrF61978RhgLv2Za50TtoPpgjs6NY72el?=
+ =?us-ascii?Q?QZkyUigvhGriHUgYumLSvNLPmt1gHlUGQB1coAKfHuwSrHMIfI5wWO2Psj1o?=
+ =?us-ascii?Q?x/UNpSNtzN3jKDz1bnhE4vkW+WkSLNkncB5jBZft2IJ9AZ6+tlUF5psvt/hZ?=
+ =?us-ascii?Q?DoE+2Gbc1T4/MxybTXZEfX1xZxlb/uvBpdoVdRLyABRhYuyZGRnCw2Py2Hhy?=
+ =?us-ascii?Q?TQAKR1J4LE98R2ijN3hBvoJwwu7W9TiEQQIny+68AC+khoBsQL5G8Reuafu2?=
+ =?us-ascii?Q?afkXHmds/mbsbqsWylz7+vfI3oN4lzObFKy+8HDkh3WpO5yLlYHO+3+pQKU9?=
+ =?us-ascii?Q?l+pyFT04OR7KBIW71Ss5IDBC/M4s29NcjsXIVgQ9CFKQHjNqiAeo?=
+Content-Type: multipart/related;
+	boundary="_004_CH2PR02MB6774D6E92F03765582F5DD68F286ACH2PR02MB6774namp_";
+	type="multipart/alternative"
+MIME-Version: 1.0
+X-OriginatorOrg: mtsu.edu
+X-MS-Exchange-CrossTenant-AuthAs: Internal
+X-MS-Exchange-CrossTenant-AuthSource: CH2PR02MB6774.namprd02.prod.outlook.com
+X-MS-Exchange-CrossTenant-Network-Message-Id: dd4ed05a-0197-46ec-23ff-08de4c9e54ac
+X-MS-Exchange-CrossTenant-originalarrivaltime: 05 Jan 2026 21:06:44.1996
+ (UTC)
+X-MS-Exchange-CrossTenant-fromentityheader: Hosted
+X-MS-Exchange-CrossTenant-id: 762ebf40-80b2-40ba-86fe-6dd409acb499
+X-MS-Exchange-CrossTenant-mailboxtype: HOSTED
+X-MS-Exchange-CrossTenant-userprincipalname: i1EqK+/ezY3JbZwhLnoJfsa27hKx0csIOsiKo2EJGP87GcHFuOvZBR97ok5ZjiSC+sW7HSY9ziPS/Imj8Y8pEQ==
+X-MS-Exchange-Transport-CrossTenantHeadersStamped: MN2PR02MB7088
+From: Joey Cochran <Joey.Cochran@mtsu.edu>
+Reply-To: "Tomcat Users List" <users@tomcat.apache.org>
+
+--_004_CH2PR02MB6774D6E92F03765582F5DD68F286ACH2PR02MB6774namp_
+Content-Type: multipart/alternative;
+	boundary="_000_CH2PR02MB6774D6E92F03765582F5DD68F286ACH2PR02MB6774namp_"
+
+--_000_CH2PR02MB6774D6E92F03765582F5DD68F286ACH2PR02MB6774namp_
+Content-Type: text/plain; charset="us-ascii"
+Content-Transfer-Encoding: quoted-printable
+
+test for echo received
+
+
+Thanks!
+
+-Joey
+
+
+
+           [cid:ae8c7c36-c704-4ccd-a5b5-84d00480e8d0]
+
+Joey Cochran
+
+Systems Administrator II
+
+Middleware Developer
+
+Information Technology Division
+
+Middle Tennessee State University
+
+615-898-2714
+
+www.mtsu.edu
+
+
+
+
+
+________________________________
+From: Niranjan Rao <nrao@paymentus.com>
+Sent: Monday, January 5, 2026 2:54 PM
+To: users@tomcat.apache.org <users@tomcat.apache.org>
+Subject: [EXTERNAL] It's too quiet
+
+Happy new year.
+
+
+Wishing a happy new year to all tomcat maintainers and contributors on
+this list. I always learn something new just by monitoring the list.
+
+Noticed that I've not received any emails from this list since mid
+December. Even checked my my spam folder and mail rules to make sure
+nothing is broken. Looks like just quiet holiday period.
+
+
+Regards,
+
+Niranjan
+
+
+
+---------------------------------------------------------------------
+To unsubscribe, e-mail: users-unsubscribe@tomcat.apache.org
+For additional commands, e-mail: users-help@tomcat.apache.org
+
+
+--_000_CH2PR02MB6774D6E92F03765582F5DD68F286ACH2PR02MB6774namp_
+Content-Type: text/html; charset="us-ascii"
+Content-Transfer-Encoding: quoted-printable
+
+<html>
+<head>
+<meta http-equiv=3D"Content-Type" content=3D"text/html; charset=3Dus-ascii"=
+>
+<style type=3D"text/css" style=3D"display:none;"> P {margin-top:0;margin-bo=
+ttom:0;} </style>
+</head>
+<body dir=3D"ltr">
+<div class=3D"elementToProof" style=3D"font-family: Calibri, Helvetica, san=
+s-serif; font-size: 11pt; color: rgb(0, 0, 0);">
+test for echo received</div>
+<div class=3D"elementToProof" id=3D"Signature">
+<div style=3D"font-family: Calibri, Helvetica, sans-serif; font-size: 11pt;=
+ color: rgb(0, 0, 0);">
+<br>
+</div>
+<p style=3D"margin: 0in; font-family: Calibri, sans-serif; font-size: 11pt;=
+">Thanks!</p>
+<p style=3D"margin: 0in; font-family: Calibri, sans-serif; font-size: 11pt;=
+">-Joey</p>
+<p style=3D"margin: 0in; font-family: Calibri, sans-serif; font-size: 11pt;=
+">&nbsp;</p>
+<table style=3D"width: 369pt; box-sizing: border-box; border-collapse: coll=
+apse; border-spacing: 0px;" cellpadding=3D"0" cellspacing=3D"0">
+<tbody>
+<tr>
+<td style=3D"border-right: 1pt solid windowtext; padding: 0in 5.4pt; vertic=
+al-align: top; width: 178.35pt; height: 47pt;">
+<p style=3D"margin: 0in; font-family: Calibri, sans-serif; font-size: 11pt;=
+"><span style=3D"font-size: 12pt;">&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbs=
+p;&nbsp;&nbsp;&nbsp;
+<img style=3D"width: 144px; height: 96px; margin-top: 0px; margin-bottom: 0=
+px;" height=3D"96" width=3D"144" data-outlook-trace=3D"F:1|T:1" src=3D"cid:=
+ae8c7c36-c704-4ccd-a5b5-84d00480e8d0"></span></p>
+</td>
+<td style=3D"padding: 0in 5.4pt; vertical-align: top; width: 190.65pt; heig=
+ht: 47pt;">
+<p style=3D"margin: 0in; font-family: Calibri, sans-serif; font-size: 11pt;=
+"><span style=3D"font-size: 18pt; color: rgb(68, 114, 196);">Joey Cochran</=
+span></p>
+<p style=3D"margin: 0in; font-family: Calibri, sans-serif; font-size: 11pt;=
+"><span style=3D"font-size: 12pt; color: rgb(68, 114, 196);">Systems Admini=
+strator II</span></p>
+<div style=3D"margin: 0in; font-family: Calibri, sans-serif; font-size: 12p=
+t; color: rgb(68, 114, 196);">
+Middleware Developer</div>
+<p style=3D"margin: 0in; font-family: Calibri, sans-serif; font-size: 11pt;=
+"><span style=3D"font-size: 9pt; color: rgb(68, 114, 196);">Information Tec=
+hnology Division</span></p>
+<p style=3D"margin: 0in; font-family: Calibri, sans-serif; font-size: 11pt;=
+"><span style=3D"font-size: 9pt; color: rgb(68, 114, 196);">Middle Tennesse=
+e State University</span></p>
+<p style=3D"margin: 0in; font-family: Calibri, sans-serif; font-size: 11pt;=
+"><span style=3D"font-size: 9pt; color: rgb(68, 114, 196);">615-898-2714</s=
+pan></p>
+<p style=3D"margin: 0in; font-family: Calibri, sans-serif; font-size: 11pt;=
+"><span style=3D"font-family: Arial, sans-serif; font-size: 8pt; color: rgb=
+(47, 84, 150);"><b>www.mtsu.edu</b></span></p>
+</td>
+</tr>
+</tbody>
+</table>
+<p style=3D"margin: 0in; font-family: Calibri, sans-serif; font-size: 11pt;=
+">&nbsp;</p>
+<p style=3D"margin: 0in; font-family: Calibri, sans-serif; font-size: 11pt;=
+">&nbsp;</p>
+</div>
+<div id=3D"appendonsend"></div>
+<hr style=3D"display:inline-block;width:98%" tabindex=3D"-1">
+<div id=3D"divRplyFwdMsg" dir=3D"ltr"><font face=3D"Calibri, sans-serif" st=
+yle=3D"font-size:11pt" color=3D"#000000"><b>From:</b> Niranjan Rao &lt;nrao=
+@paymentus.com&gt;<br>
+<b>Sent:</b> Monday, January 5, 2026 2:54 PM<br>
+<b>To:</b> users@tomcat.apache.org &lt;users@tomcat.apache.org&gt;<br>
+<b>Subject:</b> [EXTERNAL] It's too quiet</font>
+<div>&nbsp;</div>
+</div>
+<div class=3D"BodyFragment"><font size=3D"2"><span style=3D"font-size:11pt;=
+">
+<div class=3D"PlainText">Happy new year.<br>
+<br>
+<br>
+Wishing a happy new year to all tomcat maintainers and contributors on <br>
+this list. I always learn something new just by monitoring the list.<br>
+<br>
+Noticed that I've not received any emails from this list since mid <br>
+December. Even checked my my spam folder and mail rules to make sure <br>
+nothing is broken. Looks like just quiet holiday period.<br>
+<br>
+<br>
+Regards,<br>
+<br>
+Niranjan<br>
+<br>
+<br>
+<br>
+---------------------------------------------------------------------<br>
+To unsubscribe, e-mail: users-unsubscribe@tomcat.apache.org<br>
+For additional commands, e-mail: users-help@tomcat.apache.org<br>
+<br>
+</div>
+</span></font></div>
+</body>
+</html>
+
+--_000_CH2PR02MB6774D6E92F03765582F5DD68F286ACH2PR02MB6774namp_--
+
+--_004_CH2PR02MB6774D6E92F03765582F5DD68F286ACH2PR02MB6774namp_--
+

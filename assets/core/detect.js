@@ -18,9 +18,19 @@ const COMMON_TLDS = new Set(('com net org io dev app ai co me in us uk de fr nl 
   'technology ventures vision ai ml codes code science engineering university college school foundation charity ' +
   'gov.in co.in net.in org.in ac.in nic.in firm.in gen.in ind.in').split(/\s+/));
 
+const HEADER_SIGNS = ['received:', 'dkim-signature:', 'authentication-results:', 'return-path:', 'message-id:', 'received-spf:', 'x-mailer:', 'reply-to:'];
+
 export function detect(input) {
   const raw = String(input == null ? '' : input).trim();
   if (!raw) return { kind: 'empty', value: '' };
+
+  // A pasted header block is recognised before anything else: it contains
+  // line-leading field names, which no other subject kind does.
+  const lower = raw.toLowerCase();
+  const signs = HEADER_SIGNS.filter((s) => lower.includes(`\n${s}`) || lower.startsWith(s));
+  if (signs.length >= 2) {
+    return { kind: 'headers', value: 'email headers', note: `${signs.length} header fields recognised` };
+  }
   const value = raw.replace(/^https?:\/\//i, '').replace(/\/.*$/, '').replace(/^www\./i, '');
 
   if (EMAIL.test(raw)) {
