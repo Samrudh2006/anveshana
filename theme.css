@@ -1,7 +1,7 @@
 /* theme.css - anveshana. The only file that differs between projects.
    Both this project's landing page and its tool console link this file.
    Colour and display face only; structure comes from system.css. */
-:root{ --glow-a:.17; --glow:222,138,43;
+:root{ --band-bg:#141826; --band-ink:#F2EAD9; --glow-a:.17; --glow:222,138,43;
   --paper:#F2EAD9;
   --card:#F9F6EE;
   --ink:#141826;
@@ -22,3 +22,13 @@
   .hero .phone{ display:none; }
   .mods .artband{ display:none; }
 }
+
+/* dark mode: the same paper-and-amber family, inverted to a warm ink ground.
+   Not a grey inversion - the amber stays amber, the paper becomes night paper. */
+html[data-theme="dark"]{ --band-bg:#0E0B09; --band-ink:#F2E9D8; --glow-a:.15; --glow:227,162,76;
+  --paper:#171310; --card:#211B16; --ink:#F2E9D8; --soft:#EDE4D2; --muted:#BEB3A0;
+  --line:#332C25; --line2:#463C31; --accent:#E3A24C; --accent-ink:#F0C583;
+  --ok:#8FC7A6; --bad:#E8A08E; }
+html[data-theme="dark"] .sys-btn{ background:#F2E9D8; color:#171310; border-color:#F2E9D8; }
+html[data-theme="dark"] .sys-btn--secondary{ background:transparent; color:#F2E9D8; border-color:#463C31; }
+html[data-theme="dark"] .sys-card--art .shot{ background:#211B16; }
