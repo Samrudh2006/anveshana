@@ -1,435 +1,480 @@
 <!doctype html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>anveshana - OSINT investigation workspace</title>
-<meta name="description" content="Paste a domain, email, phone number, IP address, handle or image and get the public records behind it, each with its source URL and fetch time. Six modules, twenty keyless endpoints, no backend.">
-<meta name="theme-color" content="#f7f1e2">
-<link rel="icon" type="image/svg+xml" href="favicon.svg">
-<link rel="canonical" href="https://samrudh2006.github.io/anveshana/">
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>anveshana - preview</title>
 <link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="theme.css">
+<link rel="stylesheet" href="system.css">
 <style>
-:root{
-  --paper:#f7f4ec; --card:#fffdf8; --ink:#14140e; --soft:#33322a; --muted:#67665c;
-  --line:#ddd6c8; --line2:#b9ae98; --accent:#1b3a6b; --ochre:#8a5a2b; --brick:#8a2f1d;
-  --sans:'Archivo',system-ui,sans-serif; --serif:'Fraunces',Georgia,serif;
-  --mono:'JetBrains Mono',ui-monospace,monospace; --te:'Gurajada',sans-serif;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:15.5px/1.62 var(--sans);-webkit-font-smoothing:antialiased}
-a{color:var(--accent);text-decoration:none}
-a:hover{text-decoration:underline;text-underline-offset:2px}
-.wrap{max-width:1120px;margin:0 auto;padding:0 28px}
-.topbar{position:sticky;top:0;z-index:20;background:var(--paper);border-top:2px solid var(--accent);border-bottom:1px solid var(--line)}
-.topbar .wrap{display:flex;align-items:center;justify-content:space-between;gap:24px;height:58px}
-.brand{display:flex;align-items:center;gap:11px;color:var(--ink)}
-.brand svg{width:19px;height:19px}
-.brand b{font:600 18px/1 var(--sans);letter-spacing:-.01em}
-.brand .te{font:400 27px/1 var(--te);color:var(--accent);margin-top:5px}
-nav{display:flex;align-items:center;gap:22px;font-size:13.5px}
-nav a{color:var(--soft)}
-nav .src{border:1px solid var(--line2);padding:6px 13px;color:var(--ink)}
-.mono{font-family:var(--mono);font-size:.9em}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:52px;align-items:start;padding:52px 0 40px}
-.kicker{font:500 10.5px/1 var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--ochre);margin:0 0 14px}
-.hero h1{font:600 46px/1.04 var(--serif);letter-spacing:-.028em;margin:14px 0 16px}
-.hero h1 em{font-style:normal;color:var(--accent)}
-.lede{color:var(--soft);font-size:16px;max-width:46ch;margin:0 0 22px}
-.btns{display:flex;gap:10px;flex-wrap:wrap}
-.btn{display:inline-block;background:var(--ink);color:#f7f4ec;padding:11px 18px;font:500 13.5px/1 var(--sans);border:1px solid var(--ink)}
-.btn.alt{background:transparent;color:var(--ink);border:1px solid var(--line2)}
-.btn:hover{text-decoration:none}
-.inst{margin-top:20px;border:1px solid var(--line);background:var(--card);padding:12px 14px;font:12px/1.9 var(--mono);color:var(--soft)}
-.panel{border:1px solid var(--line2);background:var(--card)}
-.pbar{display:flex;align-items:center;gap:8px;padding:9px 13px;border-bottom:1px solid var(--line);font:10.5px/1 var(--mono);color:var(--muted);letter-spacing:.04em}
-.pbar .tag{margin-left:auto;color:var(--brick)}
-.score{padding:16px 15px 6px}
-.score .formula{font:12px/1.7 var(--mono);color:var(--soft);border-left:2px solid var(--accent);padding-left:12px;margin:0 0 16px}
-.row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line);font-size:13px}
-.row b{font-family:var(--mono);font-size:13px}
-.row .big{font:600 20px/1 var(--serif);letter-spacing:-.02em}
-.row .sub{color:var(--muted);font:11.5px/1.5 var(--mono)}
-.zero{color:var(--brick)}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line2);background:var(--card);margin-bottom:8px}
-.stat{padding:20px 22px;border-right:1px solid var(--line)}
-.stat:last-child{border-right:none}
-.stat b{display:block;font:600 30px/1 var(--serif);letter-spacing:-.02em}
-.stat span{display:block;margin-top:7px;font-size:12.5px;color:var(--muted);line-height:1.45}
-section{padding:52px 0;border-top:1px solid var(--line)}
-.shead{display:grid;grid-template-columns:210px minmax(0,1fr);gap:34px;align-items:baseline;margin-bottom:26px}
-.shead .kicker{margin:0}
-h2{font:600 30px/1.12 var(--serif);letter-spacing:-.022em;margin:0 0 12px}
-.shead p{margin:0;color:var(--soft);max-width:60ch}
-.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
-.card{border:1px solid var(--line2);background:var(--card);padding:18px 18px 16px}
-.card h3{margin:0 0 10px;font:600 13px/1 var(--sans);letter-spacing:.04em;text-transform:uppercase;color:var(--ochre)}
-.card p{margin:0;color:var(--soft);font-size:14px}
-table{width:100%;border-collapse:collapse;font-size:14px}
-th{text-align:left;font:500 10.5px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding:0 0 10px;border-bottom:1px solid var(--line2)}
-td{padding:11px 0;border-bottom:1px solid var(--line);color:var(--soft);vertical-align:top}
-td b{color:var(--ink);font-weight:600}
-td.num,th.num{text-align:right;font-family:var(--mono);font-size:12.5px;padding-right:22px;white-space:nowrap}
-th{white-space:nowrap}
-.tscroll{overflow-x:auto}
-.note{margin:18px 0 0;color:var(--muted);font-size:13.5px;max-width:74ch}
-.note b{color:var(--ink)}
-.limits{border-top:1px solid var(--line2);background:none;padding:18px 0 0}
-.limits ul{margin:0;padding-left:20px;font-size:15.5px;line-height:1.65;color:var(--ink)}
-.limits li{margin:9px 0}
-.limits b{color:var(--ink)}
-pre{margin:0;font:12.5px/1.85 var(--mono);color:var(--soft);overflow-x:auto}
-footer{padding:26px 0 40px;border-top:1px solid var(--line);color:var(--muted);font-size:12.5px}
+section{padding:56px 0}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--sans);font-size:var(--fs-3);line-height:var(--lh-body)}
+a{color:inherit}
+.topbar{border-bottom:1px solid var(--line)}
+.topbar .sys-wrap{display:flex;align-items:center;justify-content:space-between;height:64px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:600;text-decoration:none}
+.brand .te{font-family:'Gurajada',sans-serif;font-size:19px;color:var(--muted)}
+nav a{color:var(--muted);text-decoration:none;font-size:var(--fs-2);margin-left:var(--sp-5)}
+nav a:hover{color:var(--ink)}
+
+/* 1. hero: asymmetric, oversized, panel held low on the right */
+.hero{padding:72px 0 0}
+.hero .grid{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:var(--sp-6);align-items:start}
+h1{font-family:var(--display);font-size:clamp(40px,5.4vw,72px);line-height:1.02;letter-spacing:-.03em;margin:0;max-width:17ch}
+h1 em{font-style:normal;color:var(--accent-ink)}
+.sys-lede{max-width:52ch}
+.side{margin-top:96px;border-top:2px solid var(--ink);padding-top:var(--sp-4)}
+.side .h{font-family:var(--mono);font-size:13.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 var(--sp-4)}
+.cost{display:grid;gap:0}
+.cost div{display:flex;justify-content:space-between;align-items:baseline;padding:9px 0;border-bottom:1px solid var(--line)}
+.cost span{font-size:var(--fs-2);color:var(--muted)}
+.cost b{font-family:var(--mono);font-size:var(--fs-4)}
+.side p{font-size:var(--fs-2);color:var(--muted);margin:var(--sp-4) 0 0}
+.side .sys-actions{margin-top:var(--sp-5)}
+.subject{display:flex;gap:var(--sp-2);margin-top:var(--sp-6);border:1px solid var(--line2);background:var(--card);padding:6px;max-width:640px}
+.subject input{flex:1;border:0;background:transparent;font-family:var(--mono);font-size:var(--fs-3);color:var(--ink);padding:0 var(--sp-3);outline:none}
+.sheet{border-top:2px solid var(--ink);margin-top:var(--sp-5)}
+.sheet .row{display:grid;grid-template-columns:74px 1fr;gap:var(--sp-4);padding:11px 0;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:var(--fs-2)}
+.sheet .row b{color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.08em;font-size:13.5px;padding-top:2px}
+.sheet .row span{color:var(--soft)}
+.sheet .src{padding:10px 0;font-family:var(--mono);font-size:13.5px;color:var(--muted)}
+
+/* 2. evidence: full-bleed band that inverts the ground */
+.band{background:var(--ink);color:var(--paper);margin-top:var(--sp-8);padding:56px 0}
+.band .sys-kicker{color:#C6C3BA}
+.band h2{font-family:var(--display);font-size:var(--fs-8);letter-spacing:-.025em;margin:0 0 var(--sp-5);color:var(--paper)}
+.ev{width:100%;border-collapse:collapse;font-size:var(--fs-2)}
+.ev th{text-align:left;font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:#C6C3BA;padding:10px 14px 10px 0;border-bottom:1px solid rgba(247,244,236,.25)}
+.ev td{padding:13px 14px 13px 0;border-bottom:1px solid rgba(247,244,236,.14);vertical-align:top}
+.ev td.m{width:30%;color:#EDE7D9}
+.ev td.v{width:34%;font-family:var(--mono);font-size:13.5px}
+.ev td.s{font-family:var(--mono);font-size:15px;color:#C6C3BA}
+.band .note{color:#C6C3BA}
+
+/* 3. measured: the numerals are the composition */
+.figs{padding:64px 0 56px}
+.figrow{padding-top:10px}
+.figrow{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-6);margin-top:var(--sp-5);border-bottom:1px solid var(--line);padding-bottom:var(--sp-6)}
+.fig .n{display:block;font-family:var(--display);font-size:clamp(56px,8vw,104px);line-height:1.02;letter-spacing:-.04em;padding-top:6px}
+.fig .l{display:block;margin-top:var(--sp-3);font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.fig.ex .n{color:var(--muted)}
+.bars{margin-top:var(--sp-5)}
+.bar{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:var(--sp-3)}
+.bar .trk{height:14px;background:rgba(20,24,38,.08)}
+.bar .trk i{display:block;height:100%;background:var(--accent)}
+.bar.ex .trk i{background:var(--line2)} .bar.er .trk i{background:var(--accent-ink)}
+.svc{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:var(--sp-5);border-top:1px solid var(--line)}
+.svc div{padding:var(--sp-3) 0;border-bottom:1px solid var(--line)}
+.svc b{display:block;font-family:var(--mono);font-size:13.5px} .svc span{font-size:13.5px;color:var(--muted)}
+
+/* 4. steps: a horizontal rail with big numerals */
+.rail{margin:var(--sp-6) 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
+.rail:before{content:"";position:absolute;left:0;right:0;top:40px;height:1px;background:var(--line2)}
+.rail li{padding:0 var(--sp-4) 0 0;position:relative}
+.rail .big{display:block;font-family:var(--display);font-size:34px;line-height:1.15;background:var(--paper);position:relative;padding:0 10px 0 0;width:max-content}
+.rail h3{font-family:var(--sans);font-weight:600;font-size:var(--fs-3);margin:var(--sp-4) 0 var(--sp-2)}
+.rail p{margin:0;font-size:var(--fs-2);color:var(--soft)}
+
+/* 5. limits: narrow inset panel, numbered */
+.inset{max-width:720px;border:1px solid var(--line2);background:var(--card);padding:var(--sp-6);margin:var(--sp-5) auto 0}
+.inset ol{list-style:none;margin:0;padding:0}
+.inset li{display:grid;grid-template-columns:34px 1fr;gap:var(--sp-3);padding:var(--sp-3) 0;border-bottom:1px solid var(--line)}
+.inset li:last-child{border-bottom:0}
+.inset .n{font-family:var(--mono);font-size:13.5px;color:var(--accent-ink);padding-top:3px}
+
+/* 6. comparison: a face-off, the rival demoted */
+.face{display:grid;grid-template-columns:1fr 1fr;gap:0;margin-top:var(--sp-5);border-top:2px solid var(--ink)}
+.face .col{padding:var(--sp-4) 0}
+.face .col.them{padding-right:var(--sp-5);color:var(--muted)}
+.face .col.us{border-left:1px solid var(--line);padding-left:var(--sp-5)}
+.face .head{font-family:var(--mono);font-size:13.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:var(--sp-3)}
+.face ul{list-style:none;margin:0;padding:0}
+.face li{padding:var(--sp-3) 0;border-bottom:1px solid var(--line);font-size:var(--fs-2)}
+.face .them li{font-size:13.5px;opacity:.75}
+.face .us li{color:var(--ink)}
+
+/* 7. install: the terminal bleeds off the right edge */
+.install{padding:56px 0 64px;overflow:hidden}
+#how .sys-h2,#limits .sys-h2{margin-bottom:var(--sp-4)}
+.bleed{margin-right:calc(-1 * (100vw - var(--container)) / 2 - var(--gutter));}
+.term{border:1px solid var(--line2);border-right:0;background:var(--card)}
+.term .bar{display:flex;justify-content:space-between;padding:10px var(--sp-4);border-bottom:1px solid var(--line);font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.term pre{margin:0;padding:var(--sp-5);font-family:var(--mono);font-size:13.5px;line-height:1.8;color:var(--soft);overflow-x:auto}
+/* 3b. modules: a carousel of six, a real console shot, stat cards, one claim */
+.mods .grid{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:var(--sp-6);align-items:start}
+.mods .sys-car{margin-top:var(--sp-2)}
+.mods hr.sys-rule{margin:var(--sp-4) 0 var(--sp-5)}
+.mod{border:1px solid var(--line2);background:var(--card);padding:var(--sp-5);
+ display:flex;flex-direction:column;gap:var(--sp-3);min-height:252px}
+.mod .n{font-family:var(--mono);font-size:13.5px;letter-spacing:.12em;color:var(--accent-ink)}
+.mod h3{font-family:var(--display);font-size:var(--fs-6);letter-spacing:-.02em;margin:0;font-weight:400}
+.mod p{margin:0;font-size:var(--fs-2);color:var(--soft)}
+.mod .tail{margin-top:auto;padding-top:var(--sp-3);border-top:1px solid var(--line);
+ font-family:var(--mono);font-size:13.5px;letter-spacing:.06em;color:var(--muted)}
+.mods aside{display:grid;gap:var(--sp-4)}
+.mods .sys-card--art .shot img{display:block;width:100%;max-height:312px;object-fit:cover;object-position:top}
+.mods .artband{margin:0;padding:0;overflow:hidden;align-self:start}
+.mods .artband img{display:block;width:100%;height:66px;object-fit:cover;object-position:center;border-bottom:1px solid var(--line2)}
+.mods .artband figcaption{padding:var(--sp-2) var(--sp-4);font-size:13.5px;line-height:1.55;color:var(--muted)}
+.hero .phone{margin:var(--sp-3) 0 0;border:1px solid var(--line2);background:var(--card);padding:var(--sp-3);max-width:290px}
+.hero .phone img{display:block;width:100%;height:auto;border:1px solid var(--line)}
+.hero .phone figcaption{margin-top:var(--sp-3);font-size:13.5px;line-height:1.6;color:var(--muted)}
+.mods .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--sp-3);margin-top:0}
+.mods .stats .sys-card--stat{padding:var(--sp-4)}
+.mods .stats .n{font-size:var(--fs-7)}
+.mods .stats .l{font-size:13.5px;letter-spacing:.08em}
+.stripwrap{margin-top:var(--sp-6)}
+
+/* 3c. per-service detail: one dataset, two views, filtered */
+.persvc{margin-top:var(--sp-6);border-top:1px solid var(--line);padding-top:var(--sp-5)}
+.persvc .sys-chart{margin:0}
+.svctab{width:100%;border-collapse:collapse;font-size:var(--fs-2)}
+.svctab th{text-align:left;font-family:var(--mono);font-size:13.5px;letter-spacing:.1em;text-transform:uppercase;
+ color:var(--muted);padding:0 0 var(--sp-2);border-bottom:1px solid var(--line2)}
+.svctab td{padding:var(--sp-3) 0;border-bottom:1px solid var(--line);vertical-align:top}
+.svctab .sv{font-family:var(--mono);font-size:13.5px;width:28%}
+.svctab .sc{font-family:var(--mono);font-size:13.5px;width:18%}
+.svctab .sys-more{border-top:0;margin-top:0}
+.svctab .sys-more summary{padding-top:0}
+.svctab .sys-more p{font-family:var(--sans);font-size:13.5px}
+
+/* legibility overrides: mono numbers in tables at 15 px */
+.ev td.v,.svctab .sv,.svctab .sc,.sheet .row,.cost b,.mod .tail,.rail .big{font-size:15px}
+.cost b{font-size:17px}
+.mod .n,.mod .tail{font-size:13.5px}
+.svc b{font-size:15px}
+footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--mono);font-size:13.5px;color:var(--muted)}
 @media(max-width:900px){
-  .wrap{padding:0 18px}
-  .hero{grid-template-columns:1fr;gap:28px;padding:34px 0 28px}
-  .hero h1{font-size:33px}
-  .stats{grid-template-columns:1fr 1fr}
-  .stat:nth-child(2){border-right:none}
-  .stat:nth-child(1),.stat:nth-child(2){border-bottom:1px solid var(--line)}
-  .shead{grid-template-columns:1fr;gap:8px}
-  .shead h2{font-size:25px}
-  section{padding:40px 0}
-  .grid2{grid-template-columns:1fr}
-  nav a:not(.src){display:none}
-  pre{font-size:10px;white-space:pre-wrap;overflow-wrap:anywhere}
-  .inst,.mono{overflow-wrap:anywhere}
-  .brand .te{display:none}
-  table{font-size:12px}
-  th,td{padding:8px 6px 8px 0}
-  th:first-child,td:first-child{white-space:nowrap}
-  .tscroll table{min-width:0}
-  .tscroll.wrap td{overflow-wrap:anywhere}
-  .tscroll.fit table{display:block;table-layout:auto;width:100%;max-width:100%}
-  .tscroll.fit tbody{display:block}
-  .tscroll.fit tr{display:block;width:100%}
-  .tscroll.fit tr:first-child{display:none}
-  .tscroll.fit tr+tr{border-top:1px solid var(--line2);padding:12px 0}
-  .tscroll.fit td{display:flex;width:100%;align-items:baseline;justify-content:space-between;gap:16px;
-    border:0;padding:2px 0;text-align:right;white-space:nowrap;overflow-wrap:normal;font-family:var(--mono);font-size:12px}
-  .tscroll.fit td::before{content:attr(data-label);font:500 9.5px/1.6 var(--mono);letter-spacing:.14em;
-    text-transform:uppercase;color:var(--ochre);text-align:left;white-space:nowrap}
-  .tscroll.fit td:first-child{font-family:var(--sans);font-size:15px;padding-bottom:4px}
-  .tscroll.fit td:first-child::before{content:"";width:0}
-  .tscroll.fit td.num{font-variant-numeric:tabular-nums}
-  .pbar{flex-wrap:wrap;row-gap:5px;font-size:10px}
-  .pbar span{white-space:nowrap}
-}
-
-:root{--accent:#1f4d3d}
-:root{--paper:#f7f1e2;--card:#fdfaf0;--ink:#1a2456;--soft:#444b71;--muted:#53597a;--line:#d9cdb2;--line2:#b8a683;--accent:#9b2f2a;--ochre:#75530c;--brick:#7a1f3d}
-
-.cx-fig{margin:14px 0 0}
-.cx-fig .src{display:block;margin-top:9px;font:12px/1.5 var(--mono);color:var(--muted);letter-spacing:.03em}
-.cx-fig .cap{display:block;margin-top:4px;font-size:12.5px;color:var(--muted)}
-
-/* bars */
-.cx-bars{border:1px solid var(--line2,var(--rule2));background:var(--card,var(--bg2))}
-.cx-bar{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(0,3fr) 84px;gap:14px;
- align-items:center;padding:9px 14px;border-bottom:1px solid var(--line,var(--rule))}
-.cx-bar:last-child{border-bottom:none}
-.cx-bar .lbl{font:12px/1.35 var(--mono);color:var(--soft);overflow-wrap:anywhere}
-.cx-bar .trk{position:relative;height:9px;background:rgba(20,20,14,.07);overflow:hidden}
-.cx-bar .trk i{position:absolute;inset:0 auto 0 0;display:block;background:var(--accent)}
-.cx-bar .val{text-align:right;font:12.5px/1 var(--mono);color:var(--ink,var(--fg))}
-.cx-bar.dim .trk i{background:var(--ochre,#8a5a2b);opacity:.55}
-
-/* matrix */
-.cx-mx{display:grid;gap:2px;border:1px solid var(--line2,var(--rule2));background:var(--line,var(--rule));padding:2px}
-.cx-mx .h{background:var(--card,var(--bg2));font:10px/1.3 var(--mono);letter-spacing:.06em;text-transform:uppercase;
- color:var(--muted);padding:8px 9px;display:flex;align-items:center}
-.cx-mx .c{background:var(--card,var(--bg2));padding:11px 9px;text-align:center;font:13px/1 var(--mono)}
-.cx-mx .c.rh{text-align:left;font:12px/1.3 var(--mono);color:var(--soft);text-transform:none;letter-spacing:0}
-.cx-mx .c b{font-weight:600}
-.cx-legend{display:flex;align-items:center;gap:0;margin-top:8px;font:12px/1 var(--mono);color:var(--muted)}
-.cx-legend i{display:block;width:15px;height:9px}
-
-/* timeline */
-.cx-tl{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;border-top:1px solid var(--rule2,var(--line2));
- margin:6px 0 0}
-.cx-tl .st{padding:16px 18px 16px 0;border-right:1px solid var(--line,var(--rule));position:relative}
-.cx-tl .st:last-child{border-right:none;padding-right:0}
-.cx-tl .n{display:block;font:12px/1 var(--mono);color:var(--ochre,var(--accent));letter-spacing:.14em;margin-bottom:9px}
-.cx-tl .st:before{content:"";position:absolute;top:-4px;left:0;width:7px;height:7px;background:var(--accent)}
-.cx-tl .cx-h{margin:0 0 5px;font:600 14px/1.3 var(--sans);color:inherit}
-.cx-tl p{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
-.cx-tl.v{grid-auto-flow:row;border-top:none;border-left:1px solid var(--rule2,var(--line2));margin-left:6px}
-.cx-tl.v .st{border-right:none;border-bottom:1px solid var(--line,var(--rule));padding:0 0 18px 20px}
-.cx-tl.v .st:before{top:4px;left:-4px}
-.cx-tl.v .st:last-child{border-bottom:none}
-
-/* bento */
-.cx-bento{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.cx-bento .bt{border:1px solid var(--line2,var(--rule2));background:var(--card,var(--bg2));padding:15px 16px}
-.cx-bento .bt.w2{grid-column:span 2}
-.cx-bento .bt.h2{grid-row:span 2}
-.cx-bento .bt b{display:block;font:600 24px/1.1 var(--mono);letter-spacing:-.02em;margin-bottom:6px}
-.cx-bento .bt .cx-h{margin:0 0 5px;font:600 13.5px/1.3 var(--sans);color:inherit}
-.cx-bento .bt p{margin:0;font-size:12px;line-height:1.5;color:var(--muted)}
-
-/* marquee */
-.cx-mq{overflow:hidden;border-top:1px solid var(--rule2,var(--line2));border-bottom:1px solid var(--rule2,var(--line2));
- background:var(--bg2,var(--card));position:relative}
-.cx-mq:before,.cx-mq:after{content:"";position:absolute;top:0;bottom:0;width:56px;z-index:2;pointer-events:none}
-.cx-mq:before{left:0;background:linear-gradient(90deg,var(--bg2,var(--card)),transparent)}
-.cx-mq:after{right:0;background:linear-gradient(270deg,var(--bg2,var(--card)),transparent)}
-.cx-mq .track{display:flex;width:max-content;animation:cxmq 42s linear infinite}
-.cx-mq:hover .track,.cx-mq:focus-within .track{animation-play-state:paused}
-.cx-mq .it{display:flex;align-items:center;gap:10px;padding:14px 22px;border-right:1px solid var(--line,var(--rule));
- font:12px/1 var(--mono);color:var(--soft);white-space:nowrap}
-.cx-mq .it b{font-weight:600;color:var(--ink,var(--fg))}
-.cx-mq .it span{color:var(--muted)}
-@keyframes cxmq{from{transform:translateX(0)}to{transform:translateX(-50%)}}
-@media(prefers-reduced-motion:reduce){.cx-mq .track{animation:none;overflow-x:auto}}
-
-/* carousel */
-.cx-cr{position:relative}
-.cx-cr .rail{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 12px;scrollbar-width:thin}
-.cx-cr .sl{flex:0 0 min(420px,86%);scroll-snap-align:start;border:1px solid var(--line2,var(--rule2));
- background:var(--card,var(--bg2));padding:16px 17px}
-.cx-cr .sl .tag{display:inline-block;font:10px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;
- color:var(--brick,#8a2f1d);border:1px solid currentColor;padding:4px 7px;margin-bottom:10px}
-.cx-cr .sl pre{margin:9px 0 0;font:12px/1.55 var(--mono);color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}
-.cx-cr .sl p{margin:8px 0 0;font-size:12.5px;line-height:1.5;color:var(--muted)}
-.cx-cr .nav{display:flex;gap:7px;justify-content:flex-end;margin-top:2px}
-.cx-cr .nav button{font:12px/1 var(--mono);padding:7px 11px;background:transparent;color:var(--soft);
- border:1px solid var(--line2,var(--rule2));cursor:pointer}
-.cx-cr .nav button:hover{border-color:var(--accent);color:var(--accent)}
-
-/* card stack */
-.cx-stk{display:grid;gap:9px}
-.cx-stk .cd{border:1px solid var(--line2,var(--rule2));background:var(--card,var(--bg2));padding:16px 18px;
- display:grid;grid-template-columns:minmax(0,1fr) auto;gap:16px;align-items:start;position:relative}
-.cx-stk .cd:hover{border-color:var(--accent)}
-.cx-stk .cd .nm{font:600 14px/1.35 var(--sans);margin:0 0 5px}
-.cx-stk .cd .nm code{font:12.5px/1 var(--mono);color:var(--accent)}
-.cx-stk .cd p{margin:0;font-size:12.5px;line-height:1.5;color:var(--muted)}
-.cx-stk .cd .rt{text-align:right;font:12px/1.5 var(--mono);color:var(--muted);white-space:nowrap;min-width:84px}
-.cx-stk .cd .rt span{display:block;margin-top:3px}
-.cx-stk .cd .rt b{display:block;font:600 15px/1.2 var(--mono);color:var(--ink,var(--fg))}
-
-/* sticky pair + split scroll */
-.cx-pair{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:40px;align-items:start}
-.cx-pair.flip{grid-template-columns:minmax(0,1fr) minmax(0,1.45fr)}
-.cx-stick{position:sticky;top:74px}
-.cx-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:34px;align-items:start}
-.cx-split .out{position:sticky;top:74px}
-
-/* glass: the one morphism, only ever over a live panel */
-.cx-glass{position:relative;border:1px solid var(--rule2,var(--line2));background:rgba(255,253,248,.55);
- -webkit-backdrop-filter:blur(9px) saturate(1.1);backdrop-filter:blur(9px) saturate(1.1);box-shadow:0 1px 0 rgba(20,20,14,.06)}
-[data-theme="B"] .cx-glass{background:rgba(16,17,20,.55)}
-
-@media(max-width:900px){
- .cx-bar{grid-template-columns:minmax(90px,1fr) minmax(0,2fr) 62px;gap:9px;padding:8px 11px}
- .cx-tl{grid-auto-flow:row;border-top:none;border-left:1px solid var(--rule2,var(--line2));margin-left:6px}
- .cx-tl .st{border-right:none;border-bottom:1px solid var(--line,var(--rule));padding:0 0 16px 18px}
- .cx-tl .st:before{top:4px;left:-4px}
- .cx-tl .st:last-child{border-bottom:none}
- .cx-bento{grid-template-columns:repeat(2,1fr)}
- .cx-bento .bt.w2{grid-column:span 2}
- .cx-pair,.cx-pair.flip,.cx-split{grid-template-columns:1fr;gap:24px}
- .cx-stick,.cx-split .out{position:static}
- .cx-mx .c{padding:9px 6px;font-size:12px}
- .cx-mx .h{padding:6px;font-size:12px}
-}
-
-/* shared structural pieces for the layout variants */
-.hero-band{position:relative;border-bottom:1px solid var(--rule)}
-.hero-band .stmt{max-width:940px;margin:0 auto;padding:72px 32px 34px;text-align:center}
-.hero-band .stmt h1{font-size:48px;line-height:1.06;letter-spacing:-.03em;margin:18px auto 20px;max-width:26ch}
-.hero-band .stmt .lede{margin:0 auto;max-width:56ch}
-.hero-band .stmt .cta{justify-content:center}
-.hero-band .stmt .note{margin-left:auto;margin-right:auto}
-.hero-band .inset{position:relative;margin:0 auto;max-width:1020px;padding:0 32px 60px}
-.hero-mark{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:56px;align-items:center;
- padding:64px 0 56px}
-.hero-mark .markbox{border:1px solid var(--line2,var(--rule2));border-radius:3px;padding:34px 28px;background:var(--card,var(--bg2))}
-.hero-mark .markbox .glyph{font:600 64px/1 var(--display);letter-spacing:-.04em;color:var(--accent)}
-.hero-mark .markbox .te{display:block;font-size:34px;line-height:1.2;margin-top:10px;color:var(--soft)}
-.hero-mark .markbox .sub{display:block;margin-top:18px;font-family:var(--mono);font-size:10.5px;
- letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.hero-mark h1{font-size:50px;line-height:1.04;letter-spacing:-.03em;margin:14px 0 18px;max-width:20ch}
-.strip{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--rule2);
- border-bottom:1px solid var(--rule2);background:var(--bg2)}
-.strip div{padding:18px 20px;border-right:1px solid var(--rule)}
-.strip div:last-child{border-right:none}
-.strip b{display:block;font-family:var(--mono);font-size:22px;letter-spacing:-.02em}
-.strip span{display:block;margin-top:5px;font-size:11.5px;color:var(--muted)}
-.narrow{max-width:860px}
-.side{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:36px;align-items:start}
-.cards3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
-.cards3 .card{margin:0}
-.cards3 .card b{display:block;font-family:var(--mono);font-size:26px;letter-spacing:-.02em;margin-bottom:6px}
-@media(max-width:900px){
- .hero-band .stmt{padding:44px 20px 60px;text-align:left}
- .hero-band .stmt h1{font-size:34px}
- .hero-band .stmt .cta{justify-content:flex-start}
- .hero-band .inset{margin:0 auto;padding:0 20px 40px}
- .hero-mark{grid-template-columns:1fr;gap:26px;padding:36px 0 32px}
- .hero-mark .markbox{padding:22px}
- .hero-mark h1{font-size:34px}
- .strip{grid-template-columns:repeat(2,1fr)}
- .strip div:nth-child(2){border-right:none}
- .side,.cards3{grid-template-columns:1fr}
-}
-
-.brand .mk{display:inline-flex;color:var(--accent)}
-.hero-cat{padding:48px 0 30px;max-width:900px}
-.hero-cat h1{font:600 44px/1.06 var(--serif);letter-spacing:-.028em;margin:14px 0 18px;max-width:24ch}
-.hero-cat h1 em{font-style:normal;color:var(--accent)}
-.hero-cat .lede{max-width:62ch}
-.hero-cat .cta{display:flex;gap:10px;margin-top:24px}
-.cx-bento .bt b{color:var(--accent)}
-@media(max-width:900px){
-  .hero-cat{padding:30px 0 22px}
-  .hero-cat h1{font-size:31px}
-}
-
-/* --- shared motion: one reveal per section, hero words, reduced-motion safe --- */
-@media (prefers-reduced-motion: no-preference){
-  .mo{opacity:0;transform:translateY(10px);transition:opacity .3s ease-out,transform .3s ease-out}
-  .mo.in{opacity:1;transform:none}
-  .mo-w{display:inline-block;opacity:0;transform:translateY(6px);transition:opacity .28s ease-out,transform .28s ease-out}
-  .mo-w.in{opacity:1;transform:none}
+ .hero .grid{grid-template-columns:1fr} .side{margin-top:var(--sp-6)}
+ .figrow{grid-template-columns:1fr;gap:var(--sp-4)} .svc{grid-template-columns:repeat(2,1fr)}
+ .rail{grid-template-columns:1fr} .rail:before{display:none} .rail li{padding-bottom:var(--sp-4)}
+ .face{grid-template-columns:1fr} .face .col.us{border-left:0;padding-left:0;border-top:1px solid var(--line)}
+ .mods .grid{grid-template-columns:1fr} .mods .stats{grid-template-columns:1fr 1fr}
+ .bleed{margin-right:calc(-1 * var(--gutter))}
 }
 </style>
-</head>
-<body>
-<div class="topbar"><div class="wrap">
-  <a class="brand" href="#top"><span class="mk"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path d="M6 24 L16 6 L26 24" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="19.5" r="2.2" fill="currentColor"/></svg></span><b>anveshana</b><span class="te">అన్వేషణ</span></a>
-  <nav><a href="#modules">modules</a><a href="#measured">measured</a><a href="#limits">limits</a><a href="./app.html">workspace</a><a class="src" href="https://github.com/Samrudh2006/anveshana">github</a></nav>
+</head><body>
+<div class="topbar"><div class="sys-wrap">
+  <a class="brand" href="#top"><svg viewBox="0 0 32 32" width="20" height="20" aria-hidden="true"><path d="M6 24 L16 6 L26 24" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="16" cy="19.5" r="2.2" fill="currentColor"/></svg><b>anveshana</b><span class="te">అన్వేషణ</span></a>
+  <nav><a class="sys-link" href="#evidence">measured</a><a class="sys-link" href="#figures">accuracy</a><a class="sys-link" href="#modules">modules</a><a class="sys-link" href="#how">how</a><a class="sys-link" href="#board">set</a><a class="sys-link" href="#claims">claims</a><a class="sys-link" href="#limits">limits</a><a class="sys-link" href="#install">install</a></nav>
 </div></div>
+
 <main id="top">
-<div class="wrap"><div class="hero-cat">
-  <p class="kicker">osint workspace &middot; six modules &middot; twenty public endpoints &middot; no key</p>
-  <h1>One subject in. <em>Every public record</em> out, each with the URL it came from.</h1>
-  <p class="lede">Paste a domain, email, phone number, IP address, handle or image and anveshana runs the
-  public records behind it: DNS from two resolvers, RDAP, Certificate Transparency, passive scan data,
-  service APIs, EXIF. Each finding keeps its source URL and the time it was fetched, and the case exports
-  as a hashed report. Everything runs in your browser; there is no backend to hold it.</p>
-  <div class="cta">
-    <a class="btn" href="./app.html">Use now</a>
-    <a class="btn alt" href="https://github.com/Samrudh2006/anveshana">Read the source</a>
-  </div>
-  <p class="note" style="margin-top:14px">The workspace opens on its own page. It was already running
-  there; this page only introduces it.</p>
-</div></div>
-<div class="wrap"><section id="modules" style="border-top:none;padding-top:34px">
-  <div class="shead"><p class="kicker">what it reads</p>
-    <div><h2>Six modules, one subject at a time.</h2>
-    <p>Every row below is a measured fact about the shipped code, from <span class="mono">FACTS.md</span>,
-    which the repo regenerates from its own runs.</p></div></div>
-  <div class="tscroll"><table><thead><tr><th>measure</th><th>value</th><th>source file</th></tr></thead><tbody><tr><td data-l="measure">modules, one subject each</td><td data-l="value">6</td><td data-l="source file">FACTS.md &rarr; modules</td></tr><tr><td data-l="measure">public endpoints</td><td data-l="value">20</td><td data-l="source file">grep over assets/ for endpoints it fetches</td></tr><tr><td data-l="measure">API keys required</td><td data-l="value">0</td><td data-l="source file">grep over assets/ for key, token, cookie</td></tr><tr><td data-l="measure">DNS record types</td><td data-l="value">10 (A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, DS, DNSKEY)</td><td data-l="source file">FACTS.md &rarr; record types</td></tr><tr><td data-l="measure">resolvers cross-checked</td><td data-l="value">2 (Cloudflare 1.1.1.1, Google Public DNS)</td><td data-l="source file">FACTS.md &rarr; resolvers</td></tr><tr><td data-l="measure">handle module, scored checks</td><td data-l="value">48 of 48 correct</td><td data-l="source file">ACCURACY.md &rarr; handle module</td></tr><tr><td data-l="measure">full test run</td><td data-l="value">2.8 s, 54 source requests</td><td data-l="source file">FACTS.md &rarr; payload and timing, from npm test</td></tr><tr><td data-l="measure">app size, gzipped</td><td data-l="value">128 KB (458,233 bytes raw, both vendored libraries included)</td><td data-l="source file">FACTS.md &rarr; payload</td></tr><tr><td data-l="measure">bytes stored on a server</td><td data-l="value">0, cases live in the browser</td><td data-l="source file">FACTS.md &rarr; storage</td></tr></tbody></table></div>
-  <p class="note">What each module reads: <span class="mono">domain</span> DNS, RDAP, CT, hosting &middot; <span class="mono">email</span> MX, SPF/DMARC, gravatar, HIBP, keybase, github &middot; <span class="mono">phone</span> region and carrier from the number itself &middot; <span class="mono">ip</span> RDAP, geo, reverse DNS, observed services &middot; <span class="mono">handle</span> ten services that answer without a key &middot; <span class="mono">image</span> EXIF, GPS, camera, timestamps.</p>
-  <p class="note">Payload and timing rows come from <span class="mono">FACTS.md</span>; the module, endpoint,
-  resolver and record-type counts are greps over <span class="mono">assets/</span>.</p>
-</section></div>
-
-<div class="wrap"><section id="pipeline">
-  <div class="shead"><p class="kicker">how a case is built</p>
-    <div><h2>Five steps, and the fourth one is the unusual one.</h2>
-    <p>A claim validator re-reads the sheet before export: every sentence has to have a row under it.</p></div></div>
-  <div class="cx-tl"><div class="st"><p class="cx-h">detect the kind</p><p>One input box. The shape of the string decides which modules run: a domain, an address, a number, a handle, an image with EXIF.</p></div><div class="st"><p class="cx-h">collect</p><p>Each module queries its own public endpoints. Two DNS resolvers answer independently, so a disagreement shows up instead of being averaged away.</p></div><div class="st"><p class="cx-h">sheet</p><p>Every finding becomes a row with its label, value, source URL and fetch time. A source that failed is shown as failed, with its status.</p></div><div class="st"><p class="cx-h">claim validation</p><p>A claim validator re-reads what the sheet says against the rows behind it, so a sentence without a row under it is caught before the report is exported.</p></div><div class="st"><p class="cx-h">case</p><p>The case is stored locally, exports as HTML and JSON, and carries a hash of its own evidence.</p></div></div>
-</section></div>
-
-<div class="wrap"><section id="measured">
-  <div class="shead"><p class="kicker">the measured number</p>
-    <div><h2>120 checks, 48 scored, 48 correct.</h2>
-    <p>The handle module was tested two ways: the tool's answer from each service's public API, and ground
-    truth from that service's own profile page, fetched separately and classified by written rules.</p></div></div>
-  <div class="side">
-    <div>
-      <div class="cx-fig"><div class="cx-bars"><div class="cx-bar"><span class="lbl">scored</span><span class="trk"><i style="width:40.00%"></i></span><span class="val">48</span></div><div class="cx-bar"><span class="lbl">excluded</span><span class="trk"><i style="width:50.83%"></i></span><span class="val">61</span></div><div class="cx-bar"><span class="lbl">errored</span><span class="trk"><i style="width:9.17%"></i></span><span class="val">11</span></div></div><span class="src">source: ACCURACY.md (the 120 rows behind it: node tests/accuracy.mjs)</span><span class="cap">what happened to the 120 handle checks: 12 handles x 10 services. Only the 48 the profile page can settle are scored, and all 48 are correct. The 61 excluded are services that answer 200 for any handle, and the 11 errors are rate limits, both of which would have inflated the number if counted as wins.</span></div>
-      <p class="note">Excluding the 61 unsettleable checks is the honest choice: scoring against a rule known
-      to be wrong would inflate the number. Two Hacker News accounts were genuinely missed before this run and
-      are found now; the DEV.to miss was a bug in the test, not in the tool.</p>
+<section class="hero"><div class="sys-wrap"><div class="grid">
+  <div>
+    <p class="sys-kicker">osint workspace &middot; six modules &middot; twenty public endpoints &middot; no key</p>
+    <h1>One subject in. <em>Every public record</em> out, each with the URL it came from.</h1>
+    <p class="sys-lede">Type a domain, an email, a phone number, an IP or a handle. anveshana works out which
+    modules apply and fetches the public record behind it: DNS from two resolvers, RDAP, Certificate
+    Transparency, passive scan data, service APIs, EXIF. Every line keeps its source URL and fetch time.</p>
+    <form class="subject" action="./app.html" method="get">
+      <input name="subject" placeholder="example.com" aria-label="subject to look up">
+      <button class="sys-btn" type="submit">Run it</button>
+    </form>
+    <div class="sheet" data-mo="hero-rows">
+      <div class="row"><b>dns</b><span>A 93.184.216.34 &middot; AAAA 2606:2800:220:1:248:1893:25c8 &middot; NS a.iana-servers.net, b.iana-servers.net &mdash; 2/2 resolvers agree</span></div>
+      <div class="row"><b>spf</b><span>v=spf1 -all &middot; lookups 1/10 (RFC 7208)</span></div>
+      <div class="row"><b>dmarc</b><span>p=reject &middot; rua present</span></div>
+      <div class="row"><b>tls</b><span>CT 12 names &middot; DigiCert, Let's Encrypt &middot; first seen 2016</span></div>
+      <div class="row"><b>rdap</b><span>registered 1995-08-14 &middot; IANA</span></div>
+      <div class="src">src https://dns.google/resolve?name=example.com&amp;type=A &middot; 200 &middot; 41 ms &middot; 2026-12-24T07:02:14Z</div>
     </div>
-    <div>
-      <div class="card" style="padding:0">
-        <div class="pbar"><span>per service</span><span class="tag">12 checks each</span></div>
-        <div style="padding:8px 14px 10px"><div class="row" style="align-items:baseline;padding:10px 0"><b style="font-family:var(--mono);font-size:12.5px;min-width:104px">github</b><span style="flex:1;font-size:12px;color:var(--muted)">6 tp / 6 tn / 0 fp / 0 fn</span><b style="font-family:var(--mono);font-size:12.5px">12/12</b></div><div class="row" style="align-items:baseline;padding:10px 0"><b style="font-family:var(--mono);font-size:12.5px;min-width:104px">hackernews</b><span style="flex:1;font-size:12px;color:var(--muted)">3 tp / 9 tn / 0 fp / 0 fn</span><b style="font-family:var(--mono);font-size:12.5px">12/12</b></div><div class="row" style="align-items:baseline;padding:10px 0"><b style="font-family:var(--mono);font-size:12.5px;min-width:104px">huggingface</b><span style="flex:1;font-size:12px;color:var(--muted)">3 tp / 9 tn / 0 fp / 0 fn</span><b style="font-family:var(--mono);font-size:12.5px">12/12</b></div><div class="row" style="align-items:baseline;padding:10px 0"><b style="font-family:var(--mono);font-size:12.5px;min-width:104px">keybase</b><span style="flex:1;font-size:12px;color:var(--muted)">4 tp / 8 tn / 0 fp / 0 fn</span><b style="font-family:var(--mono);font-size:12.5px">12/12</b></div><div class="row" style="align-items:baseline;padding:10px 0"><b style="font-family:var(--mono);font-size:12.5px;min-width:104px">dev.to</b><span style="flex:1;font-size:12px;color:var(--muted)">the page answers 200 for any handle</span><b style="font-family:var(--mono);font-size:12.5px">unscored</b></div></div>
+    <details class="sys-more" style="max-width:640px"><summary>the rows behind this sheet, as the export writes them</summary>
+      <pre style="margin:var(--sp-3) 0 0;font-family:var(--mono);font-size:13.5px;line-height:1.7;color:var(--soft);overflow:auto">[{"label":"dns.a","value":"93.184.216.34","src":"https://dns.google/resolve?name=example.com&amp;type=A","status":200},
+ {"label":"dns.aaaa","value":"2606:2800:220:1:248:1893:25c8","src":"https://cloudflare-dns.com/dns-query","status":200},
+ {"label":"spf","value":"v=spf1 -all","src":"https://dns.google/resolve?name=example.com&amp;type=TXT","status":200},
+ {"label":"dmarc","value":"p=reject; rua present","src":"https://dns.google/resolve?name=_dmarc.example.com&amp;type=TXT","status":200},
+ {"label":"ct","value":"12 names, first seen 2016","src":"https://crt.sh/?q=example.com&amp;output=json","status":200},
+ {"label":"rdap","value":"registered 1995-08-14","src":"https://rdap.iana.org/domain/example.com","status":200}]</pre>
+      <p>Six of the twenty requests, verbatim in shape: label, value, the URL that answered, and its status. A row whose
+      status is not 200 stays in the sheet with the status attached.</p>
+    </details>
+    <p class="caveat"><b>Sample output, not a live run.</b> These are the values FACTS.md records for example.com,
+    fetched 2026-12-24. Another subject gives different rows, and a source that fails is shown as failed with its
+    status rather than dropped from the sheet.</p>
+  </div>
+  <aside class="side">
+    <p class="h">what the run cost</p>
+    <div class="cost">
+      <div><span>endpoints called</span><b data-count>20</b></div>
+      <div><span>keys required</span><b data-count>0</b></div>
+      <div><span>handle checks correct</span><b data-count>48 / 48</b></div>
+      <div><span>test run</span><b data-count>2.8 s</b></div>
+      <div><span>source requests</span><b data-count>54</b></div>
+      <div><span>bytes on a server</span><b data-count>0</b></div>
+    </div>
+    <p>Nothing is stored on a server: the workspace runs in this tab and the case lives in it until you export it.</p>
+    <div class="sys-actions">
+      <a class="sys-btn" href="./app.html">Open the workspace</a>
+      <a class="sys-btn sys-btn--secondary" href="https://github.com/Samrudh2006/anveshana">Read the source</a>
+    </div>
+    <figure class="phone">
+      <img src="art/console-phone.png" alt="The anveshana workspace on a 390 px wide screen, captured mid-run: github.com in the subject field and its A record, 140.82.113.3 with a 31 second TTL, underneath." loading="lazy" width="390" height="440">
+      <figcaption><b>Screenshot, 390 px wide, 24 Dec 2026.</b> The same build on a phone-width screen with github.com entered: one A record and eight name servers, fetched by the page itself. Not a mock-up.</figcaption>
+    </figure>
+  </aside>
+</div></div></section>
+
+<section class="band" id="evidence"><div class="sys-wrap">
+  <p class="sys-kicker">measured, from the repo</p>
+  <h2>What it does, counted.</h2>
+  <table class="ev sys-sortable" data-mo="rows" data-sortable>
+    <thead><tr><th data-sort="text">measure</th><th data-sort="text">value</th><th data-sort="text">source file</th></tr></thead>
+    <tbody><tr><td class="m">modules, one subject each</td><td class="v">6</td><td class="s">FACTS.md &rarr; modules</td></tr><tr><td class="m">public endpoints</td><td class="v">20</td><td class="s">grep over assets/ for endpoints it fetches</td></tr><tr><td class="m">API keys required</td><td class="v">0</td><td class="s">grep over assets/ for key, token, cookie</td></tr><tr><td class="m">DNS record types</td><td class="v">10 (A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, DS, DNSKEY)</td><td class="s">FACTS.md &rarr; record types</td></tr><tr><td class="m">resolvers cross-checked</td><td class="v">2 (Cloudflare 1.1.1.1, Google Public DNS)</td><td class="s">FACTS.md &rarr; resolvers</td></tr><tr><td class="m">handle module, scored checks</td><td class="v">48 of 48 correct</td><td class="s">ACCURACY.md &rarr; handle module</td></tr><tr><td class="m">full test run</td><td class="v">2.8 s, 54 source requests</td><td class="s">FACTS.md &rarr; payload and timing, from npm test</td></tr><tr><td class="m">app size, gzipped</td><td class="v">128 KB (458,233 bytes raw, both vendored libraries included)</td><td class="s">FACTS.md &rarr; payload</td></tr><tr><td class="m">bytes stored on a server</td><td class="v">0, cases live in the browser</td><td class="s">FACTS.md &rarr; storage</td></tr></tbody>
+  </table>
+  <p class="note">What each module reads: domain DNS, RDAP, CT, hosting &middot; email MX, SPF/DMARC, gravatar,
+  HIBP, keybase, github &middot; phone region and carrier from the number itself &middot; ip RDAP, geo, reverse DNS,
+  observed services &middot; handle ten services that answer without a key &middot; image EXIF, GPS, camera, timestamps.</p>
+</div></section>
+
+<section class="figs" id="figures"><div class="sys-wrap">
+  <p class="sys-kicker">the verdict, and its measurement time</p>
+  <div class="sys-verdict">
+    <div class="top">
+      <div class="grade">PASS &middot; 48 of 48<span><small>handle module, the one module with a ground truth</small></span></div>
+      <div class="stamp"><b>measured 2026-12-24, UTC</b>date recorded in ACCURACY.md; the harness writes the date, not the clock time</div>
+    </div>
+    <table>
+      <thead><tr><th>check</th><th>result</th><th>what it costs</th></tr></thead>
+      <tbody>
+        <tr><td>github, hackernews, huggingface, keybase</td><td>12/12 each</td><td class="cost">nothing: 16 true positives and 32 true negatives, no false positive or false negative</td></tr>
+        <tr><td>dev.to</td><td>unscored</td><td class="cost">twelve checks leave the scored set; its page renders a shell for any handle, so an independent verdict is impossible</td></tr>
+        <tr><td>rate limits</td><td>11 errored</td><td class="cost">eleven checks cannot be judged; a 429 is reported as a failed check, never as absence</td></tr>
+        <tr><td>the other five modules</td><td>not measured</td><td class="cost">no accuracy number exists for domain, email, phone, IP or image; the page says so instead of implying one</td></tr>
+      </tbody>
+    </table>
+    <div class="sys-facts">
+      <span>repo facts, fetched at build time <b>2026-12-24T13:52:29Z</b></span>
+      <span>licence <b>MIT</b></span>
+      <span>open issues <b>0</b></span>
+      <span>last commit <b>2026-12-24T13:52:29Z</b></span>
+    </div>
+  </div>
+  <div class="figrow">
+    <div class="fig"><span class="n" data-count>48</span><span class="l">scored, all correct</span></div>
+    <div class="fig ex"><span class="n" data-count>61</span><span class="l">excluded, unsettleable</span></div>
+    <div class="fig ex"><span class="n" data-count>11</span><span class="l">errored, rate limits</span></div>
+  </div>
+  <div class="bars">
+    <div class="bar"><span class="trk"><i data-bar="40"></i></span></div>
+    <div class="bar ex"><span class="trk"><i data-bar="50.83"></i></span></div>
+    <div class="bar er"><span class="trk"><i data-bar="9.17"></i></span></div>
+  </div>
+  <p class="note">Twelve handles against ten services. Only the 48 the profile page can settle are scored, and all
+  48 are correct. The 61 excluded are services that answer 200 for any handle; the 11 errors are rate limits.
+  Counting either as wins would have inflated the number. Source: ACCURACY.md, the 120 rows behind it:
+  node tests/accuracy.mjs.</p>
+  <div class="stripwrap">
+    <div class="sys-strip" role="group" aria-label="per-service results">
+      <span class="it">github 12/12</span><span class="it">hackernews 12/12</span><span class="it">huggingface 12/12</span><span class="it">keybase 12/12</span><span class="it">dev.to unscored</span><span class="it">16 true positives</span><span class="it">32 true negatives</span><span class="it">0 false positives</span><span class="it">0 false negatives</span><span class="it">48 scored of 120</span><span class="it">61 excluded, unsettleable</span><span class="it">11 errored, rate limits</span></div>
+  </div>
+  <div class="persvc" id="persvc">
+    <div class="sys-chips" data-filter="#persvc" role="group" aria-label="filter services">
+      <button class="sys-chip" type="button" data-f="all" aria-pressed="true">all five</button>
+      <button class="sys-chip" type="button" data-f="scored">scored</button>
+      <button class="sys-chip" type="button" data-f="unscored">unscored</button>
+    </div>
+    <div data-tabs>
+      <div class="sys-tabs" role="tablist" aria-label="per-service results">
+        <button role="tab" id="tb-chart" aria-controls="pv-chart" aria-selected="true">chart</button>
+        <button role="tab" id="tb-table" aria-controls="pv-table" aria-selected="false" tabindex="-1" data-narrow-default>table</button>
       </div>
-      <div class="card" style="margin-top:14px;padding:0">
-        <div class="pbar"><span>misp export, checked</span></div>
-        <div class="score" style="padding:12px 14px 14px">
-          <div class="row"><span>events</span><b>5</b></div>
-          <div class="row"><span>attributes</span><b>26</b></div>
-          <div class="row"><span>validated against</span><b class="mono" style="font-size:11px">pymisp describeTypes</b></div>
+      <div id="pv-chart" role="tabpanel" aria-labelledby="tb-chart">
+        <figure class="sys-chart">
+          <svg viewBox="0 0 720 214" role="img" aria-label="Correct verdicts per service out of twelve checks. github, hackernews, huggingface and keybase 12 of 12. dev.to is unscored because its page cannot settle the question."><text x="0" y="26" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">github</text><rect x="116" y="14" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="14" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="25" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="60" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">hackernews</text><rect x="116" y="48" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="48" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="59" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="94" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">huggingface</text><rect x="116" y="82" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="82" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="93" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="128" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">keybase</text><rect x="116" y="116" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="116" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="127" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="162" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">dev.to</text><rect x="116" y="150" width="470" height="14" fill="none" stroke="#B8B3AA" stroke-dasharray="3 3"/><text x="598" y="161" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#8D5C29">unscored</text></svg>
+          <figcaption>Correct verdicts per service, out of twelve checks each. Source: ACCURACY.md, per-service
+          table, measured 24 Dec 2026 &middot; dev.to is drawn as an empty slot because its page cannot settle the
+          question, and an unscored service is not a zero. On a narrow screen the chart scrolls sideways; the table tab
+          holds the same numbers as text.</figcaption>
+        </figure>
+      </div>
+      <div id="pv-table" role="tabpanel" aria-labelledby="tb-table" hidden>
+        <table class="svctab">
+          <thead><tr><th>service</th><th>correct</th><th>the counts behind it</th></tr></thead>
+          <tbody><tr data-tag="scored"><td class="sv">github</td><td class="sc">12/12</td><td><details class="sys-more"><summary>raw counts</summary><p><b>6</b> true positive &middot; <b>0</b> false positive &middot; <b>0</b> false negative &middot; <b>6</b> true negative</p></details></td></tr><tr data-tag="scored"><td class="sv">hackernews</td><td class="sc">12/12</td><td><details class="sys-more"><summary>raw counts</summary><p><b>3</b> true positive &middot; <b>0</b> false positive &middot; <b>0</b> false negative &middot; <b>9</b> true negative</p></details></td></tr><tr data-tag="scored"><td class="sv">huggingface</td><td class="sc">12/12</td><td><details class="sys-more"><summary>raw counts</summary><p><b>3</b> true positive &middot; <b>0</b> false positive &middot; <b>0</b> false negative &middot; <b>9</b> true negative</p></details></td></tr><tr data-tag="scored"><td class="sv">keybase</td><td class="sc">12/12</td><td><details class="sys-more"><summary>raw counts</summary><p><b>4</b> true positive &middot; <b>0</b> false positive &middot; <b>0</b> false negative &middot; <b>8</b> true negative</p></details></td></tr><tr data-tag="unscored"><td class="sv">dev.to</td><td class="sc">unscored</td><td><details class="sys-more"><summary>raw counts</summary><p>no counts: the profile page cannot settle this service</p></details></td></tr></tbody>
+        </table>
+        <p class="note">Same rows as the chart, with the four counts each one is built from. Source: ACCURACY.md,
+        per-service table, 24 Dec 2026.</p>
+      </div>
+  </div>
+</div></section>
+
+<section class="mods" id="modules"><div class="sys-wrap">
+  <p class="sys-kicker">six modules, one input</p>
+  <h2 class="sys-h2">The string decides which modules run.</h2>
+  <hr class="sys-rule">
+  <p class="lede" style="max-width:64ch;margin:var(--sp-4) 0 0"><b>What it does not do:</b> unlike a search engine, anveshana
+  does not crawl or index the web. It asks twenty public endpoints about one subject, keeps the URL and status of every
+  answer, and cannot see anything behind a login, a paywall or a key.</p>
+  <div class="sys-car" data-car>
+      <div class="head">
+        <span class="sys-kicker" style="margin:0">what each module reads</span>
+        <div class="nav">
+          <button class="sys-btn sys-btn--secondary" type="button" data-car-prev aria-label="previous modules">&larr;</button>
+          <button class="sys-btn sys-btn--secondary" type="button" data-car-next aria-label="next modules">&rarr;</button>
         </div>
       </div>
+      <div class="track" tabindex="0" role="group" aria-label="the six modules, scrollable"><article class="mod sys-lift"><span class="n">01 / 06</span><h3>domain</h3><p>DNS from two resolvers, DNSSEC, certificate transparency, registration and hosting.</p><span class="tail">public endpoints, no key</span></article><article class="mod sys-lift"><span class="n">02 / 06</span><h3>email</h3><p>MX, SPF, DMARC, DKIM, Gravatar, Keybase, PGP, public GitHub commits, the breach catalogue.</p><span class="tail">9 sources, 2 of them optional</span></article><article class="mod sys-lift"><span class="n">03 / 06</span><h3>phone</h3><p>Numbering plan, line type and validity from the number itself, and what no public source can tell you.</p><span class="tail">libphonenumber, offline</span></article><article class="mod sys-lift"><span class="n">04 / 06</span><h3>ip</h3><p>Network owner, geolocation, reverse DNS, observed services.</p><span class="tail">RDAP + geo + passive</span></article><article class="mod sys-lift"><span class="n">05 / 06</span><h3>handle</h3><p>Ten services that answer without a key. 48 of 48 scored checks correct on 24 Dec 2026.</p><span class="tail">10 services, 120 checks</span></article><article class="mod sys-lift"><span class="n">06 / 06</span><h3>image</h3><p>Camera, capture time, coordinates and the SHA-256 of the file.</p><span class="tail">read in this tab, never uploaded</span></article></div>
+      <div class="prog"><i></i></div>
+  </div>
+  <div class="grid">
+    <div>
+      <figure class="sys-card sys-card--art">
+        <div class="shot"><img src="art/console-live.png" alt="The anveshana workspace mid-run at 1440 px: github.com in the subject field, an address records panel reporting one A record 140.82.113.3 with a 31 second TTL, and a name servers panel listing eight servers." loading="lazy" width="1440" height="900"></div>
+        <figcaption><b>Mid-run, in the browser.</b> Screenshot, 24 Dec 2026, 1440 px: github.com entered, its A record and eight name servers.</figcaption>
+      </figure>
+    </div>
+    <aside>
+      <div class="stats">
+        <div class="sys-card sys-card--stat"><span class="n"><span class="sys-tt" tabindex="0">120<span class="tip"><b>ACCURACY.md</b> &middot; 24 Dec 2026 &middot; 12 handles against 10 services</span></span></span><span class="l">checks run</span></div>
+        <div class="sys-card sys-card--stat"><span class="n"><span class="sys-tt" tabindex="0">48<span class="tip"><b>ACCURACY.md</b> &middot; 24 Dec 2026 &middot; only the checks a profile page can settle</span></span></span><span class="l">scored</span></div>
+        <div class="sys-card sys-card--stat"><span class="n"><span class="sys-tt" tabindex="0">0<span class="tip"><b>ACCURACY.md</b> &middot; 24 Dec 2026 &middot; accounts reported that do not exist</span></span></span><span class="l">false positives</span></div>
+      </div>
+      <div class="sys-card sys-card--claim">
+        <blockquote>A false positive sends an investigator to a stranger's profile and invites a wrong attribution.</blockquote>
+        <cite>ACCURACY.md, 24 Dec 2026 &middot; why precision is the number</cite>
+      </div>
+      <figure class="sys-card artband">
+        <img src="art/register-band.svg" alt="Generated artwork, not a screenshot: a ruled paper register with a DNS lookup chain drawn across it, joining a subject to its address records, name servers and certificate log." width="1200" height="220">
+        <figcaption>Generated artwork, not a screenshot. A paper register with the lookup chain drawn on it.</figcaption>
+      </figure>
+    </aside>
+  </div>
+</div></section>
+
+<section id="how"><div class="sys-wrap">
+  <p class="sys-kicker">how a case is built</p>
+  <h2 class="sys-h2">Five steps, and the fourth one is the unusual one.</h2>
+  <ol class="rail" data-mo="steps"><li><span class="big">01</span><h3>detect the kind</h3><p>One input box. The shape of the string decides which modules run: a domain, an address, a number, a handle, an image with EXIF.</p></li><li><span class="big">02</span><h3>collect</h3><p>Each module queries its own public endpoints. Two DNS resolvers answer independently, so a disagreement shows up instead of being averaged away.</p></li><li><span class="big">03</span><h3>sheet</h3><p>Every finding becomes a row with its label, value, source URL and fetch time. A source that failed is shown as failed, with its status.</p></li><li><span class="big">04</span><h3>claim validation</h3><p>A claim validator re-reads what the sheet says against the rows behind it, so a sentence without a row under it is caught before export.</p></li><li><span class="big">05</span><h3>case</h3><p>The case is stored locally, exports as HTML and JSON, and carries a hash of its own evidence.</p></li></ol>
+</div></section>
+
+<section id="limits"><div class="sys-wrap"><div class="sys-center">
+  <p class="sys-kicker">what this does not claim</p>
+  <h2 class="sys-h2">Six modules, one measured accuracy.</h2>
+  <div class="inset">
+    <ol><li><span class="n">01</span><div><b>One module has a measured accuracy, not six.</b> The handle module was tested against an independent path: 48 scored checks, 100% precision and recall. Domain, email, phone, IP and image have no accuracy number in this repo, and this page does not draw one.</div></li><li><span class="n">02</span><div><b>Six real handles and six invented ones is a small sample.</b> It says something about these services, not about all of GitHub.</div></li><li><span class="n">03</span><div><b>The comparison against SpiderFoot, theHarvester, Maigret, Sherlock and the rest is not done.</b> ACCURACY.md says so plainly: their trackers have to be read at source first.</div></li><li><span class="n">04</span><div><b>The browser is the limit, not the design.</b> A module can only use endpoints that answer with CORS headers; anything that needs a key, a cookie or a paid tier is out, which is why the list is twenty endpoints and not fifty.</div></li><li><span class="n">05</span><div><b>No leaked databases, no login-gated data, no scraping of services that forbid it.</b> The only breach data is HIBP's free domain-level catalogue.</div></li><li><span class="n">06</span><div><b>The exported report is evidence-shaped, not evidence.</b> It records what the sources said at a timestamp; it does not prove the subject is who a profile says they are.</div></li></ol>
+  </div>
+</div></div></section>
+
+<section id="board"><div class="sys-wrap"><div class="sys-center">
+  <p class="sys-kicker">the set behind the number</p>
+  <h2 class="sys-h2">Twelve handles, six of which exist.</h2>
+  <div class="sys-board">
+    <div class="head"><span>the scored set, in the order the test runs it</span><span>measured 2026-12-24 &middot; latest entry 2026-12-24</span></div>
+    <ol>
+      <li><span>torvalds</span><span class="v">exists, found</span></li>
+      <li><span>sindresorhus</span><span class="v">exists, found</span></li>
+      <li><span>gaearon</span><span class="v">exists, found</span></li>
+      <li><span>tj</span><span class="v">exists, found</span></li>
+      <li><span>mathiasbynens</span><span class="v">exists, found</span></li>
+      <li><span>kentcdodds</span><span class="v">exists, found</span></li>
+      <li><span>anveshana-probe-&hellip;</span><span class="v no">does not exist, correctly absent</span></li>
+      <li><span>five more invented handles of the same shape</span><span class="v no">do not exist, correctly absent</span></li>
+    </ol>
+  </div>
+  <p class="note">The six invented handles are generated in the same shape as <span class="mono">anveshana-probe-7f3k9</span>,
+  chosen so no service could hold them; ACCURACY.md names the first and counts the rest. This is the whole scored set: it is
+  small on purpose, and the page says so where it matters.</p>
+</div></div></section>
+
+<section id="claims"><div class="sys-wrap">
+  <p class="sys-kicker">what this claims, and what proves it</p>
+  <h2 class="sys-h2">Every claim carries a status and a file.</h2>
+  <table class="sys-claims">
+    <thead><tr><th>claim</th><th>status</th><th>reason</th><th>proof</th></tr></thead>
+    <tbody>
+      <tr><td class="crit">Precision is 100% on the scored set</td><td><span class="st met">met</span></td>
+        <td class="why">16 true positives, 0 false positives over 48 scored checks.</td>
+        <td class="proof"><a href="https://github.com/Samrudh2006/anveshana/blob/main/ACCURACY.md">ACCURACY.md</a></td></tr>
+      <tr><td class="crit">Recall is 100% on the scored set</td><td><span class="st met">met</span></td>
+        <td class="why">32 true negatives, 0 false negatives; the Hacker News fallback finds the two the API returns null for.</td>
+        <td class="proof"><a href="https://github.com/Samrudh2006/anveshana/blob/main/ACCURACY.md">ACCURACY.md</a></td></tr>
+      <tr><td class="crit">No account was reported that does not exist</td><td><span class="st met">met</span></td>
+        <td class="why">0 false positives of 48; the module prefers "no account" over a guess.</td>
+        <td class="proof"><a href="https://github.com/Samrudh2006/anveshana/blob/main/ACCURACY.md">ACCURACY.md</a></td></tr>
+      <tr><td class="crit">The number generalises past twelve handles</td><td><span class="st unmet">unmet</span></td>
+        <td class="why">Six real handles and six invented ones, chosen by hand. It is a statement about this sample.</td>
+        <td class="proof"><a href="https://github.com/Samrudh2006/anveshana/blob/main/ACCURACY.md">ACCURACY.md</a></td></tr>
+      <tr><td class="crit">The other five modules are measured</td><td><span class="st nm">not measured</span></td>
+        <td class="why">Only the handle module has an independent path to check it against. The rest report what the source said.</td>
+        <td class="proof"><a href="https://github.com/Samrudh2006/anveshana/blob/main/FACTS.md">FACTS.md</a></td></tr>
+      <tr><td class="crit">dev.to accounts are covered</td><td><span class="st nm">not measured</span></td>
+        <td class="why">The API finds real accounts, but its page cannot confirm them, so twelve checks are excluded, not counted as wins.</td>
+        <td class="proof"><a href="https://github.com/Samrudh2006/anveshana/blob/main/ACCURACY.md">ACCURACY.md</a></td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section id="compare"><div class="sys-wrap">
+  <p class="sys-kicker">against what people actually use</p>
+  <h2 class="sys-h2">A search engine answers; it does not account.</h2>
+  <div class="face">
+    <div class="col them">
+      <p class="head">a search engine</p>
+      <ul>
+        <li>a ranked page of links you then open one by one</li>
+        <li>no record of which endpoint answered</li>
+        <li>two sources disagree and you may never know</li>
+        <li>a source that fails disappears from the results</li>
+        <li>ads, a profile, a session</li>
+      </ul>
+    </div>
+    <div class="col us">
+      <p class="head">anveshana</p>
+      <ul>
+        <li>rows: label, value, source URL, fetch time</li>
+        <li>every row keeps the request that produced it</li>
+        <li>both resolvers are queried and the disagreement is kept</li>
+        <li>a failed source is shown as failed, with its status</li>
+        <li>0 keys, 0 accounts, 20 public endpoints</li>
+      </ul>
     </div>
   </div>
-</section></div>
+  <div class="sys-card sys-card--claim" style="margin-top:var(--sp-5);max-width:70ch">
+    <blockquote>The comparison against SpiderFoot, theHarvester, Maigret, Sherlock and the rest is not done.</blockquote>
+    <cite>ACCURACY.md, 24 Dec 2026 &middot; the position this page takes, in the project's own words</cite>
+  </div>
+  <p class="note">Where it loses: reach. A search engine covers the indexed web and is faster; anveshana is
+  twenty CORS-bound endpoints with no accuracy number on five of its six modules, and ACCURACY.md says so.</p>
+</div></section>
 
-<div class="wrap"><section id="limits">
-  <div class="shead"><p class="kicker">what this does not claim</p>
-    <div><h2>Six modules, one measured accuracy.</h2>
-    <p>These are the limits ACCURACY.md and FACTS.md state, in the order they change how you read the numbers.</p></div></div>
-  <div class="limits"><h3>Six limits, and the first one is the accuracy number itself</h3><ul><li><b>One module has a measured accuracy, not six.</b> The handle module was tested against an independent path: 48 scored checks, 100% precision and recall. Domain, email, phone, IP and image have no accuracy number in this repo, and this page does not draw one.</li><li><b>Six real handles and six invented ones is a small sample.</b> It says something about these services, not about all of GitHub.</li><li><b>The comparison against SpiderFoot, theHarvester, Maigret, Sherlock and the rest is not done.</b> ACCURACY.md says so plainly: their trackers have to be read at source first.</li><li><b>The browser is the limit, not the design.</b> A module can only use endpoints that answer with CORS headers; anything that needs a key, a cookie or a paid tier is out, which is why the list is twenty endpoints and not fifty.</li><li><b>No leaked databases, no login-gated data, no scraping of services that forbid it.</b> The only breach data is HIBP's free domain-level catalogue.</li><li><b>The exported report is evidence-shaped, not evidence.</b> It records what the sources said at a timestamp; it does not prove the subject is who a profile says they are.</li></ul></div>
-</section></div>
-
-<div class="wrap"><section id="install">
-  <div class="shead"><p class="kicker">run it</p>
-    <div><h2>A static site and a test script.</h2>
-    <p>The app is the repo's own files: no build step, no bundler, no server.</p></div></div>
-  <div class="grid2" style="grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:22px;align-items:start">
-    <div class="card" style="padding:0">
-      <div class="pbar"><span>rebuild the accuracy number</span><span class="tag">120 rows</span></div>
+<section class="install" id="install"><div class="sys-wrap">
+  <p class="sys-kicker">run it</p>
+  <h2 class="sys-h2">One command, no key.</h2>
+  <div class="sys-prereq">
+    <div>
+      <table>
+        <thead><tr><th>before you start</th><th>what it needs</th></tr></thead>
+        <tbody>
+          <tr><td class="k">windows, macOS, linux</td><td>Node 18 or newer (package.json, <span class="mono">engines.node</span>) and a browser</td></tr>
+          <tr><td class="k">account, key, server</td><td>none of the three: twenty public endpoints, no sign-in, no backend</td></tr>
+          <tr><td class="k">what runs</td><td>the workspace is a static page; the case is stored in the browser and exports as HTML or JSON</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="first">
+      <p class="sys-kicker" style="margin:0 0 var(--sp-2)">the first thing you should see</p>
+      <p class="mono">an empty subject field, and &ldquo;No case open&rdquo; in the workspace.</p>
+      <p>If the workspace opens with a case already in it, that case came from this browser and not from a server.</p>
+      <p style="margin-top:var(--sp-3)">There is no changelog: one release, 1.0.0, on 2026-12-24. There is no history to
+      label, so this page does not invent one.</p>
+    </div>
+  </div>
+  <div class="bleed">
+    <div class="term">
+      <div class="bar"><span>terminal &middot; reproduce the table</span><button class="sys-btn sys-btn--secondary sys-copy" data-copy type="button">Copy</button></div>
       <pre style="padding:14px 15px">git clone https://github.com/Samrudh2006/anveshana
 cd anveshana
 npm install
 node tests/accuracy.mjs   # prints the table, writes /tmp/anveshana-accuracy.json
 npm test                  # 54 source requests, 2.8 s</pre>
     </div>
-    <div class="card" style="padding:0">
-      <div class="pbar"><span>the workspace</span></div>
-      <div class="score" style="padding:12px 14px 14px">
-        <div class="row"><span>runs in</span><b>your browser</b></div>
-        <div class="row"><span>backend</span><b>none</b></div>
-        <div class="row"><span>cases stored</span><b>local storage</b></div>
-        <div class="row"><span>exports</span><b>html, json, misp</b></div>
-        <div class="row"><span>app.html sha256</span><b class="mono" style="font-size:10.5px">6c14a4dd752312c9</b></div>
-      </div>
-    </div>
   </div>
-</section></div>
-
+  <div class="sys-actions">
+    <a class="sys-btn" href="./app.html">Open the workspace</a>
+    <a class="sys-btn sys-btn--secondary" href="https://github.com/Samrudh2006/anveshana">Read the source</a>
+  </div>
+</div></section>
 </main>
-<footer><div class="wrap" style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap"><span>anveshana &middot; MIT &middot; public records only, no key, no backend</span><span><a href="https://github.com/Samrudh2006/anveshana">github.com/Samrudh2006/anveshana</a> &middot; <a href="ACCURACY.md">ACCURACY.md</a> &middot; <a href="FACTS.md">FACTS.md</a> &middot; <a href="./app.html">the workspace</a></span></div></footer>
-<script>
-(function(){
-  var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduce || !('IntersectionObserver' in window)) return;
-  var h1 = document.querySelector('h1');
-  if (h1 && h1.innerHTML.indexOf('<') < 0) {
-    var words = h1.textContent.split(/(\s+)/), out = '', n = 0;
-    for (var i = 0; i < words.length; i++) {
-      if (/^\s+$/.test(words[i]) || !words[i]) { out += words[i]; continue; }
-      out += '<span class="mo-w" style="transition-delay:' + Math.min(n * 24, 260) + 'ms">' + words[i] + '</span>';
-      n++;
-    }
-    h1.innerHTML = out;
-    requestAnimationFrame(function(){
-      var ws = h1.querySelectorAll('.mo-w');
-      for (var j = 0; j < ws.length; j++) ws[j].classList.add('in');
-    });
-  }
-  var secs = document.querySelectorAll('section');
-  var io = new IntersectionObserver(function(entries){
-    entries.forEach(function(e){
-      if (!e.isIntersecting) return;
-      e.target.classList.add('in');
-      io.unobserve(e.target);
-    });
-  }, {rootMargin: '0px 0px -8% 0px', threshold: 0.06});
-  for (var k = 0; k < secs.length; k++) {
-    var s = secs[k];
-    if (s.classList.contains('hero') || s.classList.contains('mo')) continue;
-    s.classList.add('mo');
-    io.observe(s);
-  }
-})();
-</script></body>
-</html>
+<footer><div class="sys-wrap">anveshana &middot; preview &middot; FACTS.md, ACCURACY.md &middot; corpus 2026-12-24</div></footer>
+<script src="system.js"></script>
+</body></html>
