@@ -12,6 +12,7 @@ Numbers here were produced by running the tool on 24 December 2026, not estimate
 | Resolvers cross-checked per domain | 2 | Cloudflare 1.1.1.1 and Google Public DNS |
 | Handle services checked per run | 10 | the services whose public APIs answer without a key |
 | Source requests in a full test run | 54 | `npm test`, summed across domain, email, phone, handle and IP subjects |
+| Case workspace browser checks | 8 of 8 | `node tests/browser.mjs`, real Chrome: lookup, add to case, open, verify chain, download the report |
 | Header analyser checks | 19 of 19 | `node tests/headers.mjs` against four real messages stored in the repo: a 2002 corpus message and three January 2026 Apache list messages (pass, fail, none) |
 | Wall time for that run | 2.8 s | `npm test`, same run |
 | First-party code | 130,853 bytes | `cat index.html assets/style.css assets/app.js assets/core/*.js \| wc -c` |

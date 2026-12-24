@@ -131,6 +131,18 @@ These are scope decisions, not disclaimers:
 - **No paid API.** If a source wants a key or a card, it is out.
 - **No invented values.** Where a source does not answer, the sheet says so and names the reason.
 
+## Tests
+
+| Command | What it runs | Last result |
+| --- | --- | --- |
+| `npm test` | every module against live sources | 54 requests, 0 sections in error |
+| `node tests/headers.mjs` | the header analyser against four real stored messages | 19 of 19 |
+| `node tests/accuracy.mjs` | the handle module against independent page verification | see [ACCURACY.md](ACCURACY.md) |
+| `node tests/browser.mjs` | the case workspace end to end in Chrome: lookup, add to case, open, verify the chain, download the report | 8 of 8 |
+
+`tests/browser.mjs` drives the real page through playwright-core and the Chrome already on the machine, so CI needs no
+browser download. `.github/workflows/browser.yml` runs it, plus the header checks, on every push.
+
 ## Sources
 
 Twenty public endpoints, all free and keyless:

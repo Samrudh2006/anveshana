@@ -2,6 +2,13 @@
 import { canonical, chainHash } from './hash.js';
 
 const KEY = 'anveshana.cases.v1';
+
+// Hash the shape the item will have after a round trip through storage.
+// JSON drops undefined fields, so hashing the in-memory object and then
+// verifying the stored copy produced a different digest for the same item.
+function normalize(value) {
+  return JSON.parse(JSON.stringify(value));
+}
 let memoryFallback = null;
 
 function read() {
@@ -94,7 +101,7 @@ export async function addItem(caseId, { query, kind, section }) {
     addedAt: new Date().toISOString()
   };
   const prevHash = c.head || null;
-  const hash = await chainHash(prevHash, body);
+  const hash = await chainHash(prevHash, normalize(body));
   const item = { id: `item-${Date.now().toString(36)}-${body.seq}`, ...body, prevHash, hash };
   c.items.push(item);
   c.head = hash;
@@ -125,7 +132,7 @@ export async function rehash(caseId) {
       summary: item.summary, rows: item.rows, data: item.data, sources: item.sources,
       query: item.query, kind: item.kind, addedAt: item.addedAt
     };
-    const hash = await chainHash(prev, body);
+    const hash = await chainHash(prev, normalize(body));
     item.seq = i + 1;
     item.prevHash = prev;
     item.hash = hash;
@@ -146,7 +153,7 @@ export async function verifyChain(c) {
       summary: item.summary, rows: item.rows, data: item.data, sources: item.sources,
       query: item.query, kind: item.kind, addedAt: item.addedAt
     };
-    const expected = await chainHash(prev, body);
+    const expected = await chainHash(prev, normalize(body));
     if (expected !== item.hash || item.prevHash !== prev) {
       return { ok: false, checked: item.seq, broken: item.id, expected };
     }
