@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Anveshana CLI. Same modules as the web app, no browser, no build step.
 import { writeFileSync, existsSync, readFileSync, mkdirSync } from 'node:fs';
+import { toMisp, dumps } from '../assets/core/misp.js';
 import { dirname } from 'node:path';
 
 const argv = process.argv.slice(2);
@@ -14,11 +15,11 @@ const flag = (name, fallback) => {
 function usage() {
   console.log(`anveshana - public-record reconnaissance
 
-  anveshana handle <name>   [--json out.json] [--csv out.csv] [--resume] [--concurrency 2]
-  anveshana domain <domain> [--json out.json]
-  anveshana email  <email>  [--json out.json]
-  anveshana phone  <number> [--json out.json]
-  anveshana ip     <address> [--json out.json]
+  anveshana handle <name>   [--json out.json] [--csv out.csv] [--misp out.json] [--resume] [--concurrency 2]
+  anveshana domain <domain> [--json out.json] [--misp out.json]
+  anveshana email  <email>  [--json out.json] [--misp out.json]
+  anveshana phone  <number> [--json out.json] [--misp out.json]
+  anveshana ip     <address> [--json out.json] [--misp out.json]
 
 Every finding carries the URL it came from and the time it was read.`);
 }
@@ -59,10 +60,22 @@ if (runner && typeof runner.then === 'function') await runner;
 
 // ---- output -------------------------------------------------------------
 
+const caseData = { tool: 'anveshana', subject, kind: cmd, generatedAt: new Date().toISOString(), sections };
+
 const outJSON = flag('json');
 if (outJSON && typeof outJSON === 'string') {
   mkdirSync(dirname(outJSON), { recursive: true });
-  writeFileSync(outJSON, JSON.stringify({ tool: 'anveshana', subject, kind: cmd, generatedAt: new Date().toISOString(), sections }, null, 2));
+  writeFileSync(outJSON, JSON.stringify(caseData, null, 2));
+}
+
+// --misp writes the same run as one MISP event: the subject, every profile a
+// service confirmed, and the records that name something the subject controls.
+// Unconfirmed checks are counted in the event comment, not exported.
+const outMisp = flag('misp');
+if (outMisp && typeof outMisp === 'string') {
+  mkdirSync(dirname(outMisp), { recursive: true });
+  writeFileSync(outMisp, dumps(caseData));
+  console.log(`wrote ${outMisp} (${toMisp(caseData).Event.Attribute.length} attributes)`);
 }
 
 for (const s of sections) {

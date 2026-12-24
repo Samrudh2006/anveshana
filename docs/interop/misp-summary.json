@@ -1,0 +1,6 @@
+{
+  "attributes": 26,
+  "events": 5,
+  "events_from": "docs/interop/misp-events.jsonl",
+  "validated_against": "pymisp data/describeTypes.json category_type_mappings"
+}

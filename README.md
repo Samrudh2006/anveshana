@@ -79,6 +79,43 @@ Edit any field of any item and every hash after it changes, which is what the ve
 as a self-contained HTML report (readable, printable, every source listed under its item) or as JSON. The report
 embeds its own case data and explains how to recompute the chain.
 
+## MISP export
+
+One run becomes one MISP event, so what a source confirmed can go where an analyst already keeps indicators:
+
+```bash
+anveshana handle torvalds --misp event.json
+```
+
+- An attribute per confirmed profile URL (`link`, External analysis), the GitHub handle the API confirmed
+  (`github-username`, Social network), the subject itself (`text`/`email-src`/`phone-number`/`ip-dst`/`domain`
+  by kind), and the records that name something the subject controls: A and AAAA addresses (`ip-dst`), NS, MX
+  and PTR names (`hostname`).
+- A service that answered "no account" is a fact about the check, not an indicator, so it is counted in the
+  event's comment and never exported. Nothing is pushed to IDS (`to_ids` false everywhere) and the threat level
+  is 4, undefined: Anveshana reports what a source said, and does not decide whether a subject is malicious.
+- Every (type, category) pair is from MISP's own vocabulary, and the event carries the run's date and a stable
+  UUID derived from the case, so re-exporting the same run produces the same event.
+
+**Measured, not claimed.** `docs/interop/cases/` holds five real recorded runs (two handles, a domain, an IP and
+an address), `node tests/misp.mjs` rebuilds the events from them and fails when the committed
+`docs/interop/misp-events.jsonl` is stale, and `python scripts/check_misp_export.py --require` asks PyMISP to
+parse each event, read every attribute back with type, category and value intact, and check each pair against
+MISP's `describeTypes.json` matrix: **5 events, 26 attributes, zero failures**. `--require` exits 2 when PyMISP is
+absent rather than passing unmeasured.
+
+This is validation against MISP's library and type matrix, not an import into a live MISP instance: MISP needs a
+server and none runs here. When one is available the import is the next step and this paragraph changes with it.
+
+## Where this sits beside the incumbents
+
+theHarvester, SpiderFoot and Maltego already do OSINT collection, and this does not replace them. Anveshana sits
+beside them for the case where someone wants an answer in a browser tab with no install, no key and no account:
+one input, twenty keyless sources, and every line carrying the URL, HTTP status, round-trip time and timestamp it
+came from, so a finding can be checked instead of believed. What it publishes that they do not: username recall
+82.4% -> 100% and accuracy 95.0% -> 100% over 120 checks, 48 of them scoreable, after the profile-page fallback (ACCURACY.md), a
+hash-chained case report, and a MISP event per run that PyMISP parses.
+
 ## What it will not do
 
 These are scope decisions, not disclaimers:

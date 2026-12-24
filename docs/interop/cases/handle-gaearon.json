@@ -1,0 +1,414 @@
+{
+  "tool": "anveshana",
+  "subject": "gaearon",
+  "kind": "handle",
+  "generatedAt": "2026-12-24T07:40:55.160Z",
+  "sections": [
+    {
+      "id": "username-accounts",
+      "title": "Accounts found",
+      "verdict": "ok",
+      "summary": "4 of 10 services answered that @gaearon exists. Only services with a public, keyless API are checked here.",
+      "rows": [
+        {
+          "label": "GitHub",
+          "value": "account found",
+          "note": "Name: dan | Repos: 303 | Followers: 93093 | Joined: 2011-05-25 | Blog: danabra.mov",
+          "link": "https://github.com/gaearon",
+          "verdict": "ok"
+        },
+        {
+          "label": "GitLab",
+          "value": "account found",
+          "note": "Name: Yael Wells | State: active",
+          "link": "https://gitlab.com/gaearon",
+          "verdict": "ok"
+        },
+        {
+          "label": "Keybase",
+          "value": "no account",
+          "note": "HTTP 200",
+          "link": null,
+          "verdict": "note"
+        },
+        {
+          "label": "DEV.to",
+          "value": "no account",
+          "note": "HTTP 404",
+          "link": null,
+          "verdict": "note"
+        },
+        {
+          "label": "Hugging Face",
+          "value": "no account",
+          "note": "HTTP 404",
+          "link": null,
+          "verdict": "note"
+        },
+        {
+          "label": "Bluesky",
+          "value": "account found",
+          "note": "DID: did:plc:l35qcr4etuilh4rydz73fk5b | Handle: did:plc:l35qcr4etuilh4rydz73fk5b",
+          "link": "https://bsky.app/profile/gaearon.bsky.social",
+          "verdict": "ok"
+        },
+        {
+          "label": "Codeforces",
+          "value": "check failed (HTTP 400)",
+          "note": "HTTP 400",
+          "link": null,
+          "verdict": "error"
+        },
+        {
+          "label": "Stack Overflow",
+          "value": "no account",
+          "note": "HTTP 200",
+          "link": null,
+          "verdict": "note"
+        },
+        {
+          "label": "Hacker News",
+          "value": "no account",
+          "note": "HTTP 200",
+          "link": null,
+          "verdict": "note"
+        },
+        {
+          "label": "npm",
+          "value": "account found",
+          "note": "Packages maintained: 95",
+          "link": "https://www.npmjs.com/~gaearon",
+          "verdict": "ok"
+        }
+      ],
+      "data": {
+        "handle": "gaearon",
+        "found": [
+          {
+            "site": "GitHub",
+            "url": "https://github.com/gaearon",
+            "fields": [
+              [
+                "Name",
+                "dan"
+              ],
+              [
+                "Repos",
+                303
+              ],
+              [
+                "Followers",
+                93093
+              ],
+              [
+                "Joined",
+                "2011-05-25"
+              ],
+              [
+                "Company",
+                null
+              ],
+              [
+                "Location",
+                null
+              ],
+              [
+                "Blog",
+                "danabra.mov"
+              ]
+            ]
+          },
+          {
+            "site": "GitLab",
+            "url": "https://gitlab.com/gaearon",
+            "fields": [
+              [
+                "Name",
+                "Yael Wells"
+              ],
+              [
+                "State",
+                "active"
+              ],
+              [
+                "Joined",
+                null
+              ]
+            ]
+          },
+          {
+            "site": "Bluesky",
+            "url": "https://bsky.app/profile/gaearon.bsky.social",
+            "fields": [
+              [
+                "DID",
+                "did:plc:l35qcr4etuilh4rydz73fk5b"
+              ],
+              [
+                "Handle",
+                "did:plc:l35qcr4etuilh4rydz73fk5b"
+              ]
+            ]
+          },
+          {
+            "site": "npm",
+            "url": "https://www.npmjs.com/~gaearon",
+            "fields": [
+              [
+                "Packages maintained",
+                95
+              ]
+            ]
+          }
+        ],
+        "checked": [
+          "GitHub",
+          "GitLab",
+          "Keybase",
+          "DEV.to",
+          "Hugging Face",
+          "Bluesky",
+          "Codeforces",
+          "Stack Overflow",
+          "Hacker News",
+          "npm"
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://api.github.com/users/gaearon",
+          "status": 200,
+          "ms": 367,
+          "at": "2026-12-24T07:40:54.791Z",
+          "note": "GitHub"
+        },
+        {
+          "url": "https://gitlab.com/api/v4/users?username=gaearon",
+          "status": 200,
+          "ms": 203,
+          "at": "2026-12-24T07:40:54.822Z",
+          "note": "GitLab"
+        },
+        {
+          "url": "https://keybase.io/_/api/1.0/user/lookup.json?username=gaearon",
+          "status": 200,
+          "ms": 239,
+          "at": "2026-12-24T07:40:54.823Z",
+          "note": "Keybase"
+        },
+        {
+          "url": "https://dev.to/api/users/by_username?url=gaearon",
+          "status": 404,
+          "ms": 29,
+          "at": "2026-12-24T07:40:54.824Z",
+          "note": "DEV.to"
+        },
+        {
+          "url": "https://huggingface.co/api/users/gaearon/overview",
+          "status": 404,
+          "ms": 83,
+          "at": "2026-12-24T07:40:54.825Z",
+          "note": "Hugging Face"
+        },
+        {
+          "url": "https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=gaearon.bsky.social",
+          "status": 200,
+          "ms": 276,
+          "at": "2026-12-24T07:40:54.826Z",
+          "note": "Bluesky"
+        },
+        {
+          "url": "https://codeforces.com/api/user.info?handles=gaearon",
+          "status": 400,
+          "ms": 272,
+          "at": "2026-12-24T07:40:54.827Z",
+          "note": "Codeforces"
+        },
+        {
+          "url": "https://api.stackexchange.com/2.3/users?inname=gaearon&site=stackoverflow&pagesize=5",
+          "status": 200,
+          "ms": 176,
+          "at": "2026-12-24T07:40:54.827Z",
+          "note": "Stack Overflow"
+        },
+        {
+          "url": "https://hacker-news.firebaseio.com/v0/user/gaearon.json",
+          "status": 200,
+          "ms": 95,
+          "at": "2026-12-24T07:40:54.828Z",
+          "note": "Hacker News"
+        },
+        {
+          "url": "https://registry.npmjs.org/-/v1/search?text=maintainer:gaearon&size=1",
+          "status": 200,
+          "ms": 146,
+          "at": "2026-12-24T07:40:54.829Z",
+          "note": "npm"
+        }
+      ]
+    },
+    {
+      "id": "username-links",
+      "title": "Manual checks",
+      "verdict": "note",
+      "summary": "These services do not answer a keyless cross-origin request, so the tool links to them and does not claim a result either way.",
+      "rows": [
+        {
+          "label": "X",
+          "value": "https://x.com/gaearon",
+          "mono": true,
+          "link": "https://x.com/gaearon"
+        },
+        {
+          "label": "Instagram",
+          "value": "https://instagram.com/gaearon",
+          "mono": true,
+          "link": "https://instagram.com/gaearon"
+        },
+        {
+          "label": "Reddit",
+          "value": "https://reddit.com/user/gaearon",
+          "mono": true,
+          "link": "https://reddit.com/user/gaearon"
+        },
+        {
+          "label": "Telegram",
+          "value": "https://t.me/gaearon",
+          "mono": true,
+          "link": "https://t.me/gaearon"
+        },
+        {
+          "label": "Medium",
+          "value": "https://medium.com/@gaearon",
+          "mono": true,
+          "link": "https://medium.com/@gaearon"
+        },
+        {
+          "label": "YouTube",
+          "value": "https://youtube.com/@gaearon",
+          "mono": true,
+          "link": "https://youtube.com/@gaearon"
+        },
+        {
+          "label": "Pinterest",
+          "value": "https://pinterest.com/gaearon",
+          "mono": true,
+          "link": "https://pinterest.com/gaearon"
+        },
+        {
+          "label": "TikTok",
+          "value": "https://tiktok.com/@gaearon",
+          "mono": true,
+          "link": "https://tiktok.com/@gaearon"
+        },
+        {
+          "label": "Twitch",
+          "value": "https://twitch.tv/gaearon",
+          "mono": true,
+          "link": "https://twitch.tv/gaearon"
+        },
+        {
+          "label": "Kaggle",
+          "value": "https://kaggle.com/gaearon",
+          "mono": true,
+          "link": "https://kaggle.com/gaearon"
+        },
+        {
+          "label": "PyPI",
+          "value": "https://pypi.org/user/gaearon/",
+          "mono": true,
+          "link": "https://pypi.org/user/gaearon/"
+        },
+        {
+          "label": "Docker Hub",
+          "value": "https://hub.docker.com/u/gaearon",
+          "mono": true,
+          "link": "https://hub.docker.com/u/gaearon"
+        },
+        {
+          "label": "LeetCode",
+          "value": "https://leetcode.com/gaearon",
+          "mono": true,
+          "link": "https://leetcode.com/gaearon"
+        },
+        {
+          "label": "HackerRank",
+          "value": "https://hackerrank.com/profile/gaearon",
+          "mono": true,
+          "link": "https://hackerrank.com/profile/gaearon"
+        },
+        {
+          "label": "Behance",
+          "value": "https://behance.net/gaearon",
+          "mono": true,
+          "link": "https://behance.net/gaearon"
+        }
+      ],
+      "data": {
+        "links": [
+          {
+            "label": "X",
+            "url": "https://x.com/gaearon"
+          },
+          {
+            "label": "Instagram",
+            "url": "https://instagram.com/gaearon"
+          },
+          {
+            "label": "Reddit",
+            "url": "https://reddit.com/user/gaearon"
+          },
+          {
+            "label": "Telegram",
+            "url": "https://t.me/gaearon"
+          },
+          {
+            "label": "Medium",
+            "url": "https://medium.com/@gaearon"
+          },
+          {
+            "label": "YouTube",
+            "url": "https://youtube.com/@gaearon"
+          },
+          {
+            "label": "Pinterest",
+            "url": "https://pinterest.com/gaearon"
+          },
+          {
+            "label": "TikTok",
+            "url": "https://tiktok.com/@gaearon"
+          },
+          {
+            "label": "Twitch",
+            "url": "https://twitch.tv/gaearon"
+          },
+          {
+            "label": "Kaggle",
+            "url": "https://kaggle.com/gaearon"
+          },
+          {
+            "label": "PyPI",
+            "url": "https://pypi.org/user/gaearon/"
+          },
+          {
+            "label": "Docker Hub",
+            "url": "https://hub.docker.com/u/gaearon"
+          },
+          {
+            "label": "LeetCode",
+            "url": "https://leetcode.com/gaearon"
+          },
+          {
+            "label": "HackerRank",
+            "url": "https://hackerrank.com/profile/gaearon"
+          },
+          {
+            "label": "Behance",
+            "url": "https://behance.net/gaearon"
+          }
+        ]
+      },
+      "sources": []
+    }
+  ]
+}

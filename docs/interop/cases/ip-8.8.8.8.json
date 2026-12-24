@@ -1,0 +1,211 @@
+{
+  "tool": "anveshana",
+  "subject": "8.8.8.8",
+  "kind": "ip",
+  "generatedAt": "2026-12-24T07:40:56.399Z",
+  "sections": [
+    {
+      "id": "ip-geo",
+      "title": "Address and network",
+      "verdict": "ok",
+      "summary": "Google LLC - San Jose, United States",
+      "rows": [
+        {
+          "label": "Location",
+          "value": "San Jose, California, United States",
+          "note": "postal 95025"
+        },
+        {
+          "label": "Coordinates",
+          "value": "37.3393939, -121.8949553",
+          "mono": true,
+          "link": "https://www.openstreetmap.org/?mlat=37.3393939&mlon=-121.8949553#map=12/37.3393939/-121.8949553"
+        },
+        {
+          "label": "ASN",
+          "value": "AS15169",
+          "mono": true
+        },
+        {
+          "label": "Organisation",
+          "value": "Google LLC"
+        },
+        {
+          "label": "ISP",
+          "value": "Google LLC"
+        },
+        {
+          "label": "Network domain",
+          "value": "google.com",
+          "mono": true
+        },
+        {
+          "label": "Timezone",
+          "value": "America/Los_Angeles (UTC-08:00)"
+        },
+        {
+          "label": "Address type",
+          "value": "IPv4"
+        }
+      ],
+      "data": {
+        "city": "San Jose",
+        "region": "California",
+        "country": "United States",
+        "country_code": "US",
+        "lat": 37.3393939,
+        "lon": -121.8949553,
+        "asn": 15169,
+        "org": "Google LLC",
+        "isp": "Google LLC",
+        "domain": "google.com",
+        "type": "IPv4",
+        "timezone": {
+          "id": "America/Los_Angeles",
+          "abbr": "PST",
+          "is_dst": false,
+          "offset": -28800,
+          "utc": "-08:00"
+        }
+      },
+      "sources": [
+        {
+          "url": "https://ipwho.is/8.8.8.8",
+          "status": 200,
+          "ms": 102,
+          "at": "2026-12-24T07:40:56.230Z",
+          "note": "ipwho.is geolocation and ASN"
+        }
+      ]
+    },
+    {
+      "id": "ip-ptr",
+      "title": "Reverse DNS",
+      "verdict": "ok",
+      "summary": "dns.google",
+      "rows": [
+        {
+          "label": "PTR",
+          "value": "dns.google",
+          "mono": true,
+          "note": "TTL 76677s"
+        }
+      ],
+      "data": {
+        "names": [
+          "dns.google"
+        ]
+      },
+      "sources": [
+        {
+          "url": "https://cloudflare-dns.com/dns-query?name=8.8.8.8.in-addr.arpa&type=PTR",
+          "status": 200,
+          "ms": 52,
+          "at": "2026-12-24T07:40:56.262Z",
+          "note": "PTR for 8.8.8.8.in-addr.arpa"
+        }
+      ]
+    },
+    {
+      "id": "ip-ports",
+      "title": "Observed services",
+      "verdict": "ok",
+      "summary": "2 ports seen by Shodan. Passive data, not a live scan.",
+      "rows": [
+        {
+          "label": "Open ports",
+          "value": "53, 443",
+          "mono": true,
+          "note": "2 observed"
+        },
+        {
+          "label": "Hostnames",
+          "value": "attention-london.emarketer.com, dns.google",
+          "mono": true
+        },
+        {
+          "label": "Tags",
+          "value": "pqc, http3"
+        }
+      ],
+      "data": {
+        "ports": [
+          53,
+          443
+        ],
+        "hostnames": [
+          "attention-london.emarketer.com",
+          "dns.google"
+        ],
+        "tags": [
+          "pqc",
+          "http3"
+        ],
+        "cpes": [],
+        "vulns": []
+      },
+      "sources": [
+        {
+          "url": "https://internetdb.shodan.io/8.8.8.8",
+          "status": 200,
+          "ms": 80,
+          "at": "2026-12-24T07:40:56.264Z",
+          "note": "Shodan InternetDB (passive observation, no scan performed)"
+        }
+      ]
+    },
+    {
+      "id": "rdap-ip",
+      "title": "Network registration",
+      "verdict": "ok",
+      "summary": "Allocated to GOGL.",
+      "rows": [
+        {
+          "label": "Network",
+          "value": "GOGL",
+          "mono": true
+        },
+        {
+          "label": "Handle",
+          "value": "NET-8-8-8-0-2",
+          "mono": true
+        },
+        {
+          "label": "Range",
+          "value": "8.8.8.0 - 8.8.8.255",
+          "mono": true
+        },
+        {
+          "label": "Holder",
+          "value": "Google LLC"
+        },
+        {
+          "label": "Abuse contact",
+          "value": "network-abuse@google.com",
+          "mono": true
+        },
+        {
+          "label": "Allocated",
+          "value": "2023-12-28"
+        }
+      ],
+      "data": {
+        "name": "GOGL",
+        "handle": "NET-8-8-8-0-2",
+        "start": "8.8.8.0",
+        "end": "8.8.8.255",
+        "holder": "Google LLC",
+        "abuse": "network-abuse@google.com"
+      },
+      "sources": [
+        {
+          "url": "https://rdap.arin.net/registry/ip/8.8.8.8",
+          "status": 200,
+          "ms": 68,
+          "at": "2026-12-24T07:40:56.330Z",
+          "note": "RDAP at https://rdap.arin.net/registry/"
+        }
+      ]
+    }
+  ]
+}
