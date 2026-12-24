@@ -323,6 +323,9 @@ function renderFacts() {
           <tr><td>Requests per domain run</td><td class="mono" id="fact-requests">-</td><td>counted live below</td></tr>
           <tr><td>Data stored on a server</td><td class="mono">0 bytes</td><td>every lookup runs in your browser; there is no backend</td></tr>
           <tr><td>Paid APIs used</td><td class="mono">0</td><td>no key, no account, no billing</td></tr>
+          <tr><td>EXIF accuracy</td><td class="mono">not measured</td><td>the parser reads real files, but there is no fixture set with known-correct metadata</td></tr>
+          <tr><td>Phone carrier and circle</td><td class="mono">not measured</td><td>no free public source after mobile number portability; the tool does not claim either</td></tr>
+          <tr><td>Fingerprint accuracy</td><td class="mono">not measured</td><td>every detection shows the record it came from, but there is no ground-truth corpus to score it against</td></tr>
         </tbody>
       </table>
       <p class="rail-note">Last measured domain run: <span class="mono" id="fact-last">no run in this session</span></p>
