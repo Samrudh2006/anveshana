@@ -1,0 +1,46 @@
+# Facts
+
+Numbers here were produced by running the tool on 24 December 2026, not estimated. Each row says how it was measured.
+
+| Fact | Value | How it was measured |
+| --- | --- | --- |
+| Modules | 6 | domain, email, phone, IP, handle, image |
+| Public endpoints queried | 20 | `grep -rhoE 'https://[a-z0-9.-]+' assets/` and keeping only endpoints the tool fetches from |
+| API keys required | 0 | no request carries a key, a token or a cookie |
+| Paid services used | 0 | every endpoint is free and keyless |
+| DNS record types read | 10 | A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, DS, DNSKEY |
+| Resolvers cross-checked per domain | 2 | Cloudflare 1.1.1.1 and Google Public DNS |
+| Handle services checked per run | 10 | the services whose public APIs answer without a key |
+| Source requests in a full test run | 54 | `npm test`, summed across domain, email, phone, handle and IP subjects |
+| Wall time for that run | 2.8 s | `npm test`, same run |
+| First-party code | 130,853 bytes | `cat index.html assets/style.css assets/app.js assets/core/*.js \| wc -c` |
+| First-party JavaScript | 2,631 lines | `wc -l assets/core/*.js assets/app.js` |
+| Total payload including vendored libraries | 458,233 bytes | adds `vendor/libphonenumber.min.js` (251,532) and `vendor/exifr.umd.js` (75,848) |
+| Total payload gzipped | 128,363 bytes | `gzip -9` over the same set |
+| Server-side storage | 0 bytes | there is no backend; cases live in the browser's local storage |
+| Paid APIs, leaked databases, scraped services | 0 | see "What it will not do" in the README |
+
+## Reproduce
+
+```bash
+npm install
+npm test
+```
+
+The run prints every section with its verdict and summary, every failed request, the request count and the elapsed
+time, and writes the full result to `/tmp/anveshana-live.json`.
+
+## What the live run showed on 24 December 2026
+
+- `example.com`: 4 address records, 2 name servers, a null MX, `v=spf1 -all`, DMARC `p=reject`, zone signed, both
+  resolvers in agreement, 16 certificates covering 2 names, RDAP registrar IANA, 13 ports observed by Shodan.
+- `github.com`: 8 name servers, DMARC `p=quarantine`, SPF at 10 of its 10 allowed lookups, 75 certificates covering
+  52 names (32 subdomains), registrar MarkMonitor, RDAP through the Verisign server.
+- One email address: 4,389 GitHub commits authored with it, a Gravatar profile, no Keybase account, no published
+  PGP key, 1,064 breaches in the HIBP catalogue checked for the domain.
+- One Indian mobile number: valid, mobile, `+91 70137 78538`, national number `7013778538`, block `7013`.
+- `8.8.8.8`: Google LLC, AS15169, `dns.google` as reverse name, 2 ports observed, network `NET-8-8-8-0-2` allocated
+  28 December 2023.
+
+Two modules hit rate limits during repeated runs (Cert Spotter allows 100 searches an hour per address, and GitHub's
+unauthenticated commit search allows 10 requests a minute). Both say so in the sheet rather than returning nothing.

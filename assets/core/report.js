@@ -1,0 +1,150 @@
+// The report: one self-contained HTML file with the whole case, every source
+// URL and timestamp, and the hash chain that proves nothing was edited after
+// the fact.
+
+function esc(value) {
+  return String(value == null ? '' : value)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;');
+}
+
+function rowsTable(rows) {
+  if (!rows || !rows.length) return '<p class="empty">No rows.</p>';
+  return `<table class="rows">${rows.map((r) => `
+    <tr>
+      <th>${esc(r.label)}</th>
+      <td class="${r.mono ? 'mono' : ''}">${r.link ? `<a href="${esc(r.link)}" rel="noreferrer noopener" target="_blank">${esc(r.value)}</a>` : esc(r.value).replace(/\n/g, '<br>')}${r.note ? `<span class="note">${esc(r.note)}</span>` : ''}</td>
+    </tr>`).join('')}</table>`;
+}
+
+function sourcesTable(sources) {
+  if (!sources || !sources.length) return '<p class="empty">No external requests for this item.</p>';
+  return `<table class="sources">
+    <thead><tr><th>Source</th><th>Status</th><th>Round trip</th><th>At</th></tr></thead>
+    <tbody>${sources.map((s) => `
+      <tr>
+        <td class="mono"><a href="${esc(s.url)}" rel="noreferrer noopener" target="_blank">${esc(s.url)}</a>${s.note ? `<span class="note">${esc(s.note)}</span>` : ''}${s.error ? `<span class="note err">${esc(s.error)}</span>` : ''}</td>
+        <td class="mono">${esc(s.status)}</td>
+        <td class="mono">${esc(s.ms)} ms</td>
+        <td class="mono">${esc(s.at)}</td>
+      </tr>`).join('')}</tbody>
+  </table>`;
+}
+
+export function buildReportHTML(c, verification) {
+  const generated = new Date().toISOString();
+  const counts = c.items.reduce((acc, i) => {
+    acc[i.verdict] = (acc[i.verdict] || 0) + 1;
+    return acc;
+  }, {});
+  const body = c.items.map((item) => `
+    <section class="item">
+      <div class="item-head">
+        <h3>${esc(item.seq)}. ${esc(item.title)}</h3>
+        <span class="tag ${esc(item.verdict)}">${esc(item.verdict)}</span>
+      </div>
+      <p class="summary">${esc(item.summary)}</p>
+      <p class="meta">Query <span class="mono">${esc(item.query)}</span> (${esc(item.kind)}) &middot; module <span class="mono">${esc(item.module)}</span> &middot; recorded ${esc(item.addedAt)}</p>
+      ${rowsTable(item.rows)}
+      <details><summary>Sources and raw data</summary>
+        ${sourcesTable(item.sources)}
+        <pre>${esc(JSON.stringify(item.data, null, 2))}</pre>
+      </details>
+      <p class="hash">item hash <span class="mono">${esc(item.hash)}</span><br>previous <span class="mono">${esc(item.prevHash || 'genesis')}</span></p>
+    </section>`).join('');
+
+  return `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(c.name)} - Anveshana evidence report</title>
+<style>
+  :root { color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 48px 24px; background: #f6f4ef; color: #17170f;
+         font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 900px; margin: 0 auto; background: #fffdf9; border: 1px solid #e2ddd2; padding: 40px; }
+  h1 { font: 400 30px/1.15 ui-serif, Georgia, serif; margin: 0 0 4px; letter-spacing: -0.01em; }
+  h2 { font: 600 12px/1 ui-sans-serif, system-ui; letter-spacing: 0.12em; text-transform: uppercase; color: #6b6a63; margin: 36px 0 12px; }
+  h3 { font: 600 17px/1.3 ui-sans-serif, system-ui; margin: 0; }
+  .kicker { font: 500 12px/1 ui-monospace, monospace; letter-spacing: 0.18em; text-transform: uppercase; color: #8a5a2b; }
+  .meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; margin-top: 18px; }
+  .meta-grid div { border-top: 1px solid #ece8de; padding-top: 8px; }
+  .meta-grid dt { font: 500 11px/1 ui-sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6a63; margin-bottom: 4px; }
+  .meta-grid dd { margin: 0; font-size: 14px; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
+  .item { border-top: 1px solid #d9d3c6; padding-top: 22px; margin-top: 26px; }
+  .item-head { display: flex; align-items: baseline; gap: 12px; justify-content: space-between; }
+  .tag { font: 600 10px/1 ui-sans-serif; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 7px; border: 1px solid currentColor; }
+  .tag.ok { color: #1f6b45; } .tag.note { color: #6b6a63; } .tag.warn { color: #8a5a2b; } .tag.risk, .tag.error { color: #9b2c1c; }
+  .summary { margin: 8px 0 6px; }
+  .meta { color: #6b6a63; font-size: 13px; margin: 0 0 14px; }
+  table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-bottom: 1px solid #ece8de; font-size: 13.5px; }
+  th { font-weight: 500; color: #6b6a63; width: 32%; }
+  .note { display: block; color: #6b6a63; font-size: 12px; margin-top: 2px; }
+  .err { color: #9b2c1c; }
+  details { margin-top: 10px; }
+  summary { cursor: pointer; font-size: 13px; color: #6b6a63; }
+  pre { background: #f3f0e9; border: 1px solid #e2ddd2; padding: 12px; overflow: auto; font-size: 12px; max-height: 320px; }
+  .hash { font-size: 11.5px; color: #6b6a63; margin-top: 12px; }
+  a { color: #1b3a6b; }
+  .foot { margin-top: 40px; border-top: 1px solid #d9d3c6; padding-top: 16px; font-size: 12px; color: #6b6a63; }
+  @media print { body { background: #fff; padding: 0; } main { border: 0; padding: 0; } details { display: block; } }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">Anveshana &middot; evidence report</p>
+  <h1>${esc(c.name)}</h1>
+  <p class="summary">${c.subject ? esc(c.subject) : 'No subject recorded.'}</p>
+
+  <div class="meta-grid">
+    <div><dt>Case</dt><dd class="mono">${esc(c.id)}</dd></div>
+    <div><dt>Generated</dt><dd class="mono">${esc(generated)}</dd></div>
+    <div><dt>Case opened</dt><dd class="mono">${esc(c.createdAt)}</dd></div>
+    <div><dt>Last change</dt><dd class="mono">${esc(c.updatedAt)}</dd></div>
+    <div><dt>Evidence items</dt><dd>${c.items.length}</dd></div>
+    <div><dt>Verdicts</dt><dd>${Object.entries(counts).map(([k, v]) => `${esc(k)} ${v}`).join(' &middot; ') || 'none'}</dd></div>
+    <div><dt>Chain head</dt><dd class="mono">${esc(c.head || 'empty')}</dd></div>
+    <div><dt>Chain check</dt><dd>${verification && verification.ok ? `intact over ${verification.checked} items` : 'BROKEN'}</dd></div>
+  </div>
+
+  <h2>How to check this report</h2>
+  <p>Each item stores a SHA-256 hash of its own content chained to the hash before it. To verify, recompute
+  <span class="mono">sha256(previousHash + "|" + canonicalJSON(item))</span> in order, starting from
+  <span class="mono">genesis</span>. Any edit to any field changes every hash after it. The same case as JSON is
+  embedded at the end of this file, and the tool recomputes the chain on demand.</p>
+
+  <h2>Evidence</h2>
+  ${body || '<p class="empty">This case has no items.</p>'}
+
+  <div class="foot">
+    <p>Collected with Anveshana from public sources only: DNS over HTTPS, RDAP registries, Certificate Transparency,
+    public service APIs and passive scan data. No leaked database, no login-gated data, no paid API was used.
+    Every request the tool made is listed under its item with its URL, HTTP status, round-trip time and timestamp.</p>
+  </div>
+</main>
+<script type="application/json" id="anveshana-case">${esc(JSON.stringify({ tool: 'anveshana', version: 1, exportedAt: generated, case: c }))}</script>
+</body>
+</html>`;
+}
+
+export function buildReportJSON(c) {
+  return JSON.stringify({ tool: 'anveshana', version: 1, exportedAt: new Date().toISOString(), case: c }, null, 2);
+}
+
+export function download(filename, text, type) {
+  const blob = new Blob([text], { type: type || 'text/plain;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 4000);
+}
