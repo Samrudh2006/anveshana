@@ -44,3 +44,8 @@ time, and writes the full result to `/tmp/anveshana-live.json`.
 
 Two modules hit rate limits during repeated runs (Cert Spotter allows 100 searches an hour per address, and GitHub's
 unauthenticated commit search allows 10 requests a minute). Both say so in the sheet rather than returning nothing.
+
+## Interoperability status
+
+- **MISP export: measured, enforced in CI.** `--misp` writes one event per run; five real recorded runs are committed under `docs/interop/cases`, the events under `docs/interop/misp-events.jsonl`, and the `.github/workflows/interop.yml` job re-builds them and asks PyMISP to parse each one and check every attribute against MISP's `describeTypes.json` matrix: 5 events, 26 attributes, zero failures.
+- **Not done:** an import into a live MISP instance. MISP needs a server, none runs in this environment, and no claim here says otherwise.
