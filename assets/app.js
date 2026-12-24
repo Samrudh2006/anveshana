@@ -158,7 +158,7 @@ async function runLookup(raw) {
   } else if (d.kind === 'asn') {
     jobs.push((async () => { emit(await rdapAsn(d.value)); })());
   } else if (d.kind === 'username') {
-    jobs.push(runUsername(d.value, { emit }));
+    jobs.push(runUsername(d.value, { emit }).then((result) => (result || []).forEach(emit)));
   } else {
     $('#hint').textContent = 'That does not look like a domain, email, phone number, IP or handle. Drop an image, or check the spelling.';
     app.running = false;
