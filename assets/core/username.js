@@ -4,7 +4,7 @@ import { fetchJSON, source } from './http.js';
 
 const enc = encodeURIComponent;
 
-const SITES = [
+export const SITES = [
   {
     id: 'github',
     label: 'GitHub',
@@ -39,7 +39,9 @@ const SITES = [
     label: 'DEV.to',
     url: (u) => `https://dev.to/api/users/by_username?url=${enc(u)}`,
     profile: (u) => `https://dev.to/${u}`,
-    read: (j) => j && j.username ? [['Name', j.name], ['Joined', j.joined_at], ['Summary', j.summary]] : null,
+    // by_username answers for near-matches, so the returned handle must match exactly.
+    read: (j, handle) => (j && j.username && j.username.toLowerCase() === String(handle || '').toLowerCase())
+      ? [['Name', j.name], ['Joined', j.joined_at], ['Summary', j.summary]] : null,
     missing: (r) => r.status === 404
   },
   {
@@ -55,7 +57,10 @@ const SITES = [
     label: 'Bluesky',
     url: (u) => `https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=${enc(`${u}.bsky.social`)}`,
     profile: (u) => `https://bsky.app/profile/${u}.bsky.social`,
-    read: (j) => j && j.did ? [['DID', j.did]] : null,
+    read: (j) => j && j.did ? [['DID', j.did], ['Handle', j.handle || `${j.did}`]] : null,
+    // A handle on a custom domain cannot be guessed from the name, so a miss
+    // here only means there is no <name>.bsky.social account.
+    absentLabel: 'no .bsky.social handle',
     missing: (r) => r.status === 400 || r.status === 404
   },
   {
@@ -110,7 +115,7 @@ export async function runUsername(handle, ctx = {}) {
         const exact = res.json.find((x) => (x.username || '').toLowerCase() === clean.toLowerCase());
         if (exact) { found = true; fields = [['Name', exact.name], ['State', exact.state], ['Joined', exact.created_at && exact.created_at.slice(0, 10)]]; }
       } else {
-        fields = site.read(res.json);
+        fields = site.read(res.json, clean);
         found = !!fields;
       }
     }
@@ -121,7 +126,7 @@ export async function runUsername(handle, ctx = {}) {
     const err = res.error || (res.status >= 500 ? `HTTP ${res.status}` : null);
     return {
       label: site.label,
-      value: found ? 'account found' : (err ? `check failed (${err})` : 'no account'),
+      value: found ? 'account found' : (err ? `check failed (${err})` : (site.absentLabel || 'no account')),
       note: fields ? fields.filter(([, v]) => v !== null && v !== undefined && v !== '').map(([k, v]) => `${k}: ${v}`).join(' | ') : (res.status ? `HTTP ${res.status}` : ''),
       link: found ? site.profile(clean) : null,
       verdict: found ? 'ok' : (err ? 'error' : 'note')

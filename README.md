@@ -35,6 +35,17 @@ with the operator and are released only under legal process; numerology is not a
 Anveshana prints that list for the input you gave it, field by field, with the reason each one is unsupportable,
 and then shows what a real source can establish. It is the one thing a fabricated report cannot survive.
 
+## Measured accuracy
+
+The handle module is the one place where a tool like this usually asks to be trusted. It is measured instead:
+
+**Precision 100%, recall 82.4%, accuracy 95.0%** over 60 scored checks (12 handles, 10 services, 24 December 2026), where
+the tool's answer comes from each service's API and the ground truth comes from that service's own profile page, fetched
+separately and classified by written rules. Checks the page cannot settle are excluded rather than guessed.
+
+The sample, the method, the per-service table and every mismatch are in [ACCURACY.md](ACCURACY.md), and
+`node tests/accuracy.mjs` reproduces it and dumps all 120 rows.
+
 ## Evidence, not screenshots
 
 Each sheet can be added to a case. A case lives in this browser, and every item is hashed with SHA-256 and chained
