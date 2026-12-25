@@ -1,6 +1,6 @@
 # Accuracy
 
-The username module's own accuracy, measured on 2026-12-24. Sample, method and raw data are below, so the number can be
+The username module's own accuracy, measured on 2026-12-25. Sample, method and raw data are below, so the number can be
 checked or re-run rather than believed.
 
 ## The number
@@ -11,14 +11,16 @@ checked or re-run rather than believed.
 | Precision | **100.0%** | of the accounts the tool reported, how many the profile page confirmed |
 | Recall | **100.0%** | of the accounts that exist, how many the tool found |
 | False positive rate | **0.0%** | accounts reported that do not exist |
-| Scored checks | 48 of 120 | the rest were unverifiable or the service errored |
+| Scored checks | 59 of 144 | the rest were unverifiable or the service errored |
+| True positives / true negatives | 19 / 40 | accounts the tool found that exist, and absences it reported that are absent |
+| Unverifiable | 74 | the profile page could not settle the question either way |
 
 ## Sample
 
 - 12 handles: 6 real accounts (`torvalds`, `sindresorhus`, `gaearon`, `tj`, `mathiasbynens`,
   `kentcdodds`) and 6 invented ones (`anveshana-probe-7f3k9` and similar, chosen so no service could hold them).
-- 10 services, 120 checks in total.
-- Date: 2026-12-24. Every check ran live.
+- 12 services, 144 checks in total.
+- Date: 2026-12-25. Every check ran live.
 
 ## Method
 
@@ -82,7 +84,7 @@ npm install
 node tests/accuracy.mjs
 ```
 
-It prints the summary, the per-service table, every mismatch, and writes `/tmp/anveshana-accuracy.json` with all 120
+It prints the summary, the per-service table, every mismatch, and writes `/tmp/anveshana-accuracy.json` with all 144
 rows so each one can be re-examined.
 
 ## What is not measured yet
