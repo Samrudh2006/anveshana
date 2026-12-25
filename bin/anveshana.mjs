@@ -2,6 +2,7 @@
 // Anveshana CLI. Same modules as the web app, no browser, no build step.
 import { writeFileSync, existsSync, readFileSync, mkdirSync } from 'node:fs';
 import { toMisp, dumps } from '../assets/core/misp.js';
+import { analyse } from '../assets/core/findings.js';
 import { dirname } from 'node:path';
 
 const argv = process.argv.slice(2);
@@ -65,7 +66,9 @@ if (runner && typeof runner.then === 'function') await runner;
 
 // ---- output -------------------------------------------------------------
 
-const caseData = { tool: 'anveshana', subject, kind: cmd, generatedAt: new Date().toISOString(), sections };
+// What the sections mean, decided by named rules over the collected rows.
+const findings = analyse({ subject, sections });
+const caseData = { tool: 'anveshana', subject, kind: cmd, generatedAt: new Date().toISOString(), findings, sections };
 
 const outJSON = flag('json');
 if (outJSON && typeof outJSON === 'string') {
@@ -88,6 +91,14 @@ for (const s of sections) {
   for (const r of (s.rows || [])) {
     const value = String(r.value).replace(/\n/g, ' | ');
     console.log(`    ${r.label}: ${value}${r.note ? `  (${r.note})` : ''}`);
+  }
+}
+
+if (findings.length) {
+  console.log(`\n${findings.length} finding(s):`);
+  for (const f of findings) {
+    console.log(`    [${f.severity}] ${f.id}  ${f.title}`);
+    console.log(`              why: ${f.why}`);
   }
 }
 
