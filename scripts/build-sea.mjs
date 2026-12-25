@@ -50,7 +50,8 @@ if (process.platform === 'darwin') {
 const inject = ['postject', out, 'NODE_SEA_BLOB', 'dist/sea-prep.blob',
   '--sentinel-fuse', 'NODE_SEA_FUSE_fce680ab2cc467b6e072b8b5df1996b2'];
 if (process.platform === 'darwin') inject.push('--macho-segment-name', 'NODE_SEA');
-execFileSync('npx', inject, { stdio: 'inherit' });
+// On Windows npx is npx.cmd, and execFileSync cannot run a .cmd without a shell.
+execFileSync('npx', inject, { stdio: 'inherit', shell: process.platform === 'win32' });
 
 if (process.platform === 'darwin') {
   execFileSync('codesign', ['--sign', '-', out], { stdio: 'inherit' });
