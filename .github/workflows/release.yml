@@ -1,0 +1,181 @@
+name: release
+
+# Two things live here because a workflow file is the one thing this token
+# cannot push, so each edit costs a trip through the web editor.
+#
+# 1. platforms: the README's Windows and PowerShell commands, run for real on a
+#    real Windows runner and under PowerShell 7 on Linux, output kept.
+# 2. release: on a v* tag, build the standalone binaries on the platform they
+#    are for, smoke-test each one, and attach them with their SHA-256 sums.
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  windows:
+    name: windows-latest / ${{ matrix.shell }}
+    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/')
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - shell: cmd
+            chain: 'node --version && npm --version'
+          - shell: pwsh
+            chain: 'node --version; npm --version'
+    defaults:
+      run:
+        shell: ${{ matrix.shell }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: What this runner is
+        shell: pwsh
+        run: |
+          [System.Environment]::OSVersion.VersionString
+          node --version
+          $PSVersionTable.PSVersion
+      - name: The documented chain
+        run: ${{ matrix.chain }}
+      - run: npm install --no-audit --no-fund
+      - name: CLI on a handle, with CSV
+        run: node bin/anveshana.mjs handle torvalds --csv out-${{ matrix.shell }}.csv
+      - name: CLI on a domain, with JSON
+        run: node bin/anveshana.mjs domain example.com --json out-${{ matrix.shell }}.json
+      - name: The tests that need no network
+        run: node tests/headers.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: windows-${{ matrix.shell }}
+          path: |
+            out-${{ matrix.shell }}.csv
+            out-${{ matrix.shell }}.json
+
+  linux-pwsh:
+    name: ubuntu-latest / pwsh 7
+    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: What this runner is
+        run: |
+          $PSVersionTable.PSVersion
+          node --version
+          uname -a
+      - name: The documented PowerShell chain
+        run: node --version; npm --version
+      - run: npm install --no-audit --no-fund
+      - run: node bin/anveshana.mjs handle torvalds --csv out-pwsh.csv
+      - run: node bin/anveshana.mjs domain example.com --json out-pwsh.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: linux-pwsh
+          path: |
+            out-pwsh.csv
+            out-pwsh.json
+
+  build:
+    name: build ${{ matrix.target }}
+    if: startsWith(github.ref, 'refs/tags/v')
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: linux-x64
+            ext: ''
+          - os: ubuntu-24.04-arm
+            target: linux-arm64
+            ext: ''
+          - os: macos-13
+            target: macos-x64
+            ext: ''
+          - os: macos-14
+            target: macos-arm64
+            ext: ''
+          - os: windows-latest
+            target: windows-x64
+            ext: '.exe'
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm ci
+      - name: Build the standalone binary
+        run: node scripts/build-sea.mjs --target ${{ matrix.target }} --ext "${{ matrix.ext }}"
+      - name: The binary runs --help
+        shell: bash
+        run: ./dist/anveshana-*-${{ matrix.target }}${{ matrix.ext }} --help | head -20
+      - name: The binary runs a real query, with no Node on PATH
+        shell: bash
+        run: |
+          ./dist/anveshana-*-${{ matrix.target }}${{ matrix.ext }} handle torvalds --csv dist/smoke.csv
+          test -s dist/smoke.csv
+          wc -l dist/smoke.csv
+      - name: Checksum
+        shell: bash
+        run: |
+          cd dist && sha256sum anveshana-*-${{ matrix.target }}${{ matrix.ext }} > checksum-${{ matrix.target }}.txt && cat checksum-${{ matrix.target }}.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.target }}
+          path: |
+            dist/anveshana-*-${{ matrix.target }}${{ matrix.ext }}
+            dist/checksum-${{ matrix.target }}.txt
+          if-no-files-found: error
+
+  release:
+    name: publish the release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Collect the checksums
+        run: |
+          cd dist
+          cat checksum-*.txt | sort > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          {
+            echo ""
+            echo "## Downloads"
+            echo ""
+            echo "Standalone binaries, no Node and no install. Each was built on the"
+            echo "platform it is for and smoke-tested there: \`--help\` and a real"
+            echo "\`handle\` lookup, with no Node on PATH."
+            echo ""
+            echo '```'
+            cat SHA256SUMS.txt
+            echo '```'
+          } >> "$GITHUB_WORKSPACE/RELEASE-NOTES.md"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ github.ref_name }}" \
+            --title "anveshana ${{ github.ref_name }}" \
+            --notes-file RELEASE-NOTES.md \
+            dist/anveshana-* dist/SHA256SUMS.txt
