@@ -92,6 +92,24 @@ try {
   check('and its chain verifies inside the workspace', /Chain intact/.test(verifyOut), verifyOut.trim());
   await importContext.close();
 
+  // A pasted list runs the same way the CLI's bulk command does.
+  const bulkPage = await context.newPage();
+  await bulkPage.goto(`http://localhost:${PORT}/app.html`, { waitUntil: 'domcontentloaded' });
+  // A list arrives by paste; the box is one line, so the paste is what carries it.
+  await bulkPage.evaluate(() => {
+    const box = document.querySelector('#q');
+    box.focus();
+    const dt = new DataTransfer();
+    dt.setData('text/plain', 'torvalds\n8.8.8.8');
+    box.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+  });
+  await bulkPage.waitForSelector('[data-section="bulk-summary"]', { timeout: 45000 }).catch(() => {});
+  const summary = await bulkPage.locator('[data-section="bulk-summary"]').innerText().catch(() => '');
+  const ran = await bulkPage.locator('[data-section="bulk-summary"] tbody tr, [data-section="bulk-summary"] .row').count().catch(() => 0);
+  check('a pasted list runs every subject in the browser', /List summary/.test(summary) && ran >= 2,
+    `${ran} rows: ${summary.split('\n').slice(0, 2).join(' ')}`);
+  await bulkPage.close();
+
   const ids = await page.locator('[data-section]').evaluateAll((els) => els.map((e) => e.dataset.section));
   check('no duplicate sheets', new Set(ids).size === ids.length, ids.join(','));
 
