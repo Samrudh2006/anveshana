@@ -48,6 +48,11 @@ try {
   const ids = await page.locator('[data-section]').evaluateAll((els) => els.map((e) => e.dataset.section));
   check('no duplicate sheets', new Set(ids).size === ids.length, ids.join(','));
 
+  // What the rows mean, stated on the page itself.
+  await page.waitForFunction(() => /findings/i.test(document.body.innerText), null, { timeout: 20000 }).catch(() => {});
+  check('the page states its findings', /findings/i.test(await page.locator('body').innerText()),
+    (await page.locator('[data-section="findings"]').innerText().catch(() => '')).split('\n')[0]);
+
   // Name the case, then add the first sheet.
   await page.fill('#new-case-name', 'CI case');
   await page.click('[data-add]');
@@ -72,6 +77,7 @@ try {
   const html = readFileSync(path, 'utf8');
   check('the report downloads', html.length > 5000, `${html.length} bytes`);
   check('the report carries the chain head', /Chain head/.test(html) && /sha256\(previousHash/.test(html));
+
   check('the report embeds its own case data', /id="anveshana-case"/.test(html));
 
   // The report has to verify itself, for a reader who does not have the tool.

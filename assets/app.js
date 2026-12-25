@@ -11,6 +11,7 @@ import { claimValidation } from './core/claims.js';
 import { runHeaders } from './core/headers.js';
 import * as store from './core/case.js';
 import { buildReportHTML, buildReportJSON, download } from './core/report.js?v=9';
+import { analyse } from './core/findings.js?v=10';
 import { shortHash } from './core/hash.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -182,6 +183,20 @@ async function runLookup(raw) {
     emit({ id: 'error', title: 'Run failed', verdict: 'error', summary: String(err && err.message || err), rows: [], data: null, sources: [] });
   }
   if (myRun !== runToken) return;
+  // What the collected rows mean, by named rules, before the raw sheets.
+  const findings = analyse({ subject: d.value, sections: app.sections });
+  if (findings.length) {
+    const worst = findings.some((f) => f.severity === 'high') ? 'warn' : 'ok';
+    emit({
+      id: 'findings',
+      title: 'Findings',
+      verdict: worst,
+      summary: `${findings.length} finding(s) from ${app.sections.length} section(s)`,
+      rows: findings.map((f) => ({ label: f.severity, value: f.title, note: `${f.id} - ${f.why}` })),
+      data: findings,
+      sources: []
+    });
+  }
   const claims = claimValidation(d.kind);
   if (claims) emit(claims);
   app.running = false;
