@@ -15,7 +15,8 @@
     "build:sea": "node scripts/build-sea.mjs",
     "test:findings": "node tests/findings.mjs",
     "test:bulk": "node tests/bulk.mjs",
-    "test:cache": "node tests/cache.mjs"
+    "test:cache": "node tests/cache.mjs",
+    "test:bulk-case": "node tests/bulk-case.mjs"
   },
   "bin": {
     "anveshana": "bin/anveshana.mjs"

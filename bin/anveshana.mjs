@@ -4,6 +4,7 @@ import { writeFileSync, existsSync, readFileSync, mkdirSync } from 'node:fs';
 import { toMisp, dumps } from '../assets/core/misp.js';
 import { analyse } from '../assets/core/findings.js';
 import { useCache, cacheStats } from '../assets/core/http.js';
+import { chainHash } from '../assets/core/hash.js';
 import { dirname } from 'node:path';
 
 const argv = process.argv.slice(2);
@@ -22,7 +23,8 @@ function usage() {
   anveshana email  <email>  [--json out.json] [--misp out.json]
   anveshana phone  <number> [--json out.json] [--misp out.json]
   anveshana ip     <address> [--json out.json] [--misp out.json]
-  anveshana bulk   <file>    [--out dir] [--concurrency 2] [--no-cache] [--ttl 900]
+  anveshana case   <file>    [--html out.html]                render a case file as the report
+  anveshana bulk   <file>    [--out dir] [--concurrency 2] [--case case.json] [--no-cache] [--ttl 900]
                                                    one subject per line; answers are
                                                    cached in .anveshana-cache for 15 minutes
 
@@ -124,6 +126,49 @@ async function runBulk(file, opts) {
     while (queue.length) await one(queue.shift());
   }));
 
+  // --case writes the whole run as one case file with the same SHA-256 chain
+  // the browser workspace keeps: every section of every subject, in order, each
+  // hash covering the one before it. A list is one piece of work, so its
+  // evidence should be one chain and not a folder of loose files.
+  if (opts.case) {
+    const now = new Date().toISOString();
+    const c = {
+      id: `case-${Date.now().toString(36)}`,
+      name: opts.name || `${file.split(/[\\/]/).pop()} (${now.slice(0, 10)})`,
+      subject: `${rows.filter((r) => r.file).length} subjects from ${file}`,
+      createdAt: now,
+      updatedAt: now,
+      items: [],
+      head: null
+    };
+    for (const row of rows) {
+      if (!row.file) continue;
+      const payload = JSON.parse(readFileSync(row.file, 'utf8'));
+      for (const section of payload.sections) {
+        const body = {
+          seq: c.items.length + 1,
+          module: section.id,
+          title: section.title,
+          verdict: section.verdict,
+          summary: section.summary,
+          rows: section.rows || [],
+          data: section.data || null,
+          sources: section.sources || [],
+          query: row.subject,
+          kind: row.kind,
+          addedAt: payload.generatedAt
+        };
+        const prevHash = c.head || null;
+        const hash = await chainHash(prevHash, JSON.parse(JSON.stringify(body)));
+        c.items.push({ id: `item-${c.items.length + 1}`, ...body, prevHash, hash });
+        c.head = hash;
+      }
+    }
+    const out = { tool: 'anveshana', version: 1, exportedAt: now, case: c };
+    writeFileSync(opts.case, JSON.stringify(out, null, 2));
+    console.log(`case: ${c.items.length} item(s) from ${rows.filter((r) => r.file).length} subject(s), head ${c.head.slice(0, 16)} -> ${opts.case}`);
+  }
+
   const header = 'subject,kind,sections,errors,rate_limited,findings,worst,file';
   const csv = [header, ...rows.map((r) => [r.subject, r.kind, r.sections, r.errors, r.limited, r.findings, r.worst, r.file]
     .map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))].join('\n');
@@ -140,11 +185,35 @@ async function runBulk(file, opts) {
 // One entry function, no top-level await: a standalone binary (Node SEA) takes a
 // single CommonJS file, and top-level await cannot be bundled into one.
 async function main() {
+// Render a case file into the same self-verifying HTML report the browser
+// exports, so a run made on the command line can be handed to someone who does
+// not have the tool either.
+async function runCase(file, opts) {
+  const { buildReportHTML, buildReportJSON } = await import('../assets/core/report.js');
+  const raw = JSON.parse(readFileSync(file, 'utf8'));
+  const c = raw.case || raw;
+  if (!c || !Array.isArray(c.items)) {
+    console.error(`${file} is not a case file: it has no case.items.`);
+    process.exit(1);
+  }
+  const htmlPath = opts.html || file.replace(/\.json$/i, '') + '.html';
+  writeFileSync(htmlPath, buildReportHTML(c, { ok: true, head: c.head, count: c.items.length }));
+  writeFileSync(htmlPath.replace(/\.html$/, '') + '.json', JSON.stringify(buildReportJSON(c), null, 2));
+  console.log(`${c.items.length} item(s), head ${(c.head || '').slice(0, 16)} -> ${htmlPath}`);
+}
+
 // A list is its own command: it decides the kind of each line itself.
+if (cmd === 'case') {
+  await runCase(subject, { html: typeof flag('html') === 'string' ? flag('html') : undefined });
+  return;
+}
+
 if (cmd === 'bulk') {
   await runBulk(subject, {
     out: flag('out'),
     concurrency: flag('concurrency'),
+    case: typeof flag('case') === 'string' ? flag('case') : undefined,
+    name: typeof flag('name') === 'string' ? flag('name') : undefined,
     cache: typeof flag('cache') === 'string' ? flag('cache') : undefined,
     ttl: flag('ttl'),
     noCache: flag('no-cache') === true
