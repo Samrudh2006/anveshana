@@ -38,9 +38,9 @@ async function collectFor(kind, value, emit) {
   if (kind === 'domain') return (await import('../assets/core/domain.js')).runDomain(value, { emit });
   if (kind === 'email') return (await import('../assets/core/email.js')).runEmail(value, { emit });
   if (kind === 'ip') {
-    const { ipGeo, reverseDns, shodanObserved } = await import('../assets/core/ip.js');
+    const { ipGeo, reverseDns, shodanObserved, prefixOverview } = await import('../assets/core/ip.js');
     const { rdapIp } = await import('../assets/core/rdap.js');
-    const results = await Promise.all([ipGeo(value), reverseDns(value), shodanObserved(value), rdapIp(value)]);
+    const results = await Promise.all([ipGeo(value), prefixOverview(value), reverseDns(value), shodanObserved(value), rdapIp(value)]);
     results.forEach(emit);
     return;
   }

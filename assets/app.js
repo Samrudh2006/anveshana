@@ -5,7 +5,7 @@ import { runEmail } from './core/email.js';
 import { runPhone } from './core/phone.js';
 import { runUsername } from './core/username.js';
 import { runImage } from './core/exif.js';
-import { ipGeo, reverseDns, shodanObserved } from './core/ip.js';
+import { ipGeo, reverseDns, shodanObserved, prefixOverview } from './core/ip.js';
 import { rdapIp, rdapAsn } from './core/rdap.js';
 import { claimValidation } from './core/claims.js';
 import { runHeaders } from './core/headers.js';
@@ -161,8 +161,8 @@ async function runLookup(raw) {
     jobs.push(Promise.resolve().then(() => runPhone(d.value, { emit })));
   } else if (d.kind === 'ip') {
     jobs.push((async () => {
-      const [geo, ptr, ports, reg] = await Promise.all([ipGeo(d.value), reverseDns(d.value), shodanObserved(d.value), rdapIp(d.value)]);
-      emit(geo); emit(ptr); emit(ports); emit(reg);
+      const [geo, prefix, ptr, ports, reg] = await Promise.all([ipGeo(d.value), prefixOverview(d.value), reverseDns(d.value), shodanObserved(d.value), rdapIp(d.value)]);
+      emit(geo); emit(prefix); emit(ptr); emit(ports); emit(reg);
     })());
   } else if (d.kind === 'asn') {
     jobs.push((async () => { emit(await rdapAsn(d.value)); })());

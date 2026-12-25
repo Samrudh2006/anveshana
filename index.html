@@ -2,13 +2,13 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>anveshana - OSINT investigation workspace</title>
-<meta name="description" content="Paste a domain, email, phone number, IP address, handle or image and get the public records behind it, each with its source URL and fetch time. Six modules, twenty-two keyless endpoints, no backend.">
+<meta name="description" content="Paste a domain, email, phone number, IP address, handle or image and get the public records behind it, each with its source URL and fetch time. Six modules, twenty-four keyless endpoints, no backend.">
 <meta name="theme-color" content="#F2EAD9">
 <link rel="icon" type="image/svg+xml" href="favicon.svg">
 <link rel="canonical" href="https://samrudh2006.github.io/anveshana/">
 <meta property="og:type" content="website">
 <meta property="og:title" content="anveshana - OSINT investigation workspace">
-<meta property="og:description" content="Six modules, twenty-two keyless endpoints, every line with its source URL and fetch time. The accuracy of the one module that has a ground truth is published on the page.">
+<meta property="og:description" content="Six modules, twenty-four keyless endpoints, every line with its source URL and fetch time. The accuracy of the one module that has a ground truth is published on the page.">
 <meta property="og:url" content="https://samrudh2006.github.io/anveshana/">
 <meta property="og:image" content="https://samrudh2006.github.io/anveshana/docs/banner.png">
 <meta name="twitter:card" content="summary_large_image">
@@ -181,7 +181,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
 <main id="main">
 <section class="hero"><div class="sys-wrap"><div class="grid">
   <div>
-    <p class="sys-kicker">osint workspace &middot; six modules &middot; twenty-two public endpoints &middot; no key</p>
+    <p class="sys-kicker">osint workspace &middot; six modules &middot; twenty-four public endpoints &middot; no key</p>
     <h1>One subject in. <em>Every public record</em> out, each with the URL it came from.</h1>
     <p class="sys-lede">Type a domain, an email, a phone number, an IP or a handle. anveshana works out which
     modules apply and fetches the public record behind it: DNS from two resolvers, RDAP, Certificate
@@ -205,7 +205,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
  {"label":"dmarc","value":"p=reject; rua present","src":"https://dns.google/resolve?name=_dmarc.example.com&amp;type=TXT","status":200},
  {"label":"ct","value":"12 names, first seen 2016","src":"https://crt.sh/?q=example.com&amp;output=json","status":200},
  {"label":"rdap","value":"registered 1995-08-14","src":"https://rdap.iana.org/domain/example.com","status":200}]</pre>
-      <p>Six of the twenty-two requests, verbatim in shape: label, value, the URL that answered, and its status. A row whose
+      <p>Six of the twenty-four requests, verbatim in shape: label, value, the URL that answered, and its status. A row whose
       status is not 200 stays in the sheet with the status attached.</p>
     </details>
     <p class="caveat"><b>Sample output, not a live run.</b> These are the values FACTS.md records for example.com,
@@ -215,7 +215,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
   <aside class="side">
     <p class="h">what the run cost</p>
     <div class="cost">
-      <div><span>endpoints called</span><b data-count>22</b></div>
+      <div><span>endpoints called</span><b data-count>24</b></div>
       <div><span>keys required</span><b data-count>0</b></div>
       <div><span>handle checks correct</span><b data-count>48 / 48</b></div>
       <div><span>test run</span><b data-count>2.8 s</b></div>
@@ -239,7 +239,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
   <h2>What it does, counted.</h2>
   <table class="ev sys-sortable" data-mo="rows" data-sortable>
     <thead><tr><th data-sort="text">measure</th><th data-sort="text">value</th><th data-sort="text">source file</th></tr></thead>
-    <tbody><tr><td class="m">modules, one subject each</td><td class="v">6</td><td class="s">FACTS.md &rarr; modules</td></tr><tr><td class="m">public endpoints</td><td class="v">22</td><td class="s">grep over assets/ for endpoints it fetches</td></tr><tr><td class="m">API keys required</td><td class="v">0</td><td class="s">grep over assets/ for key, token, cookie</td></tr><tr><td class="m">DNS record types</td><td class="v">10 (A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, DS, DNSKEY)</td><td class="s">FACTS.md &rarr; record types</td></tr><tr><td class="m">resolvers cross-checked</td><td class="v">2 (Cloudflare 1.1.1.1, Google Public DNS)</td><td class="s">FACTS.md &rarr; resolvers</td></tr><tr><td class="m">handle module, scored checks</td><td class="v">59 of 59 correct</td><td class="s">ACCURACY.md &rarr; handle module</td></tr><tr><td class="m">full test run</td><td class="v">2.8 s, 54 source requests</td><td class="s">FACTS.md &rarr; payload and timing, from npm test</td></tr><tr><td class="m">app size, gzipped</td><td class="v">128 KB (458,233 bytes raw, both vendored libraries included)</td><td class="s">FACTS.md &rarr; payload</td></tr><tr><td class="m">bytes stored on a server</td><td class="v">0, cases live in the browser</td><td class="s">FACTS.md &rarr; storage</td></tr></tbody>
+    <tbody><tr><td class="m">modules, one subject each</td><td class="v">6</td><td class="s">FACTS.md &rarr; modules</td></tr><tr><td class="m">public endpoints</td><td class="v">24</td><td class="s">grep over assets/ for endpoints it fetches</td></tr><tr><td class="m">API keys required</td><td class="v">0</td><td class="s">grep over assets/ for key, token, cookie</td></tr><tr><td class="m">DNS record types</td><td class="v">10 (A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, DS, DNSKEY)</td><td class="s">FACTS.md &rarr; record types</td></tr><tr><td class="m">resolvers cross-checked</td><td class="v">2 (Cloudflare 1.1.1.1, Google Public DNS)</td><td class="s">FACTS.md &rarr; resolvers</td></tr><tr><td class="m">handle module, scored checks</td><td class="v">59 of 59 correct</td><td class="s">ACCURACY.md &rarr; handle module</td></tr><tr><td class="m">full test run</td><td class="v">2.8 s, 54 source requests</td><td class="s">FACTS.md &rarr; payload and timing, from npm test</td></tr><tr><td class="m">app size, gzipped</td><td class="v">128 KB (458,233 bytes raw, both vendored libraries included)</td><td class="s">FACTS.md &rarr; payload</td></tr><tr><td class="m">bytes stored on a server</td><td class="v">0, cases live in the browser</td><td class="s">FACTS.md &rarr; storage</td></tr></tbody>
   </table>
   <p class="note">What each module reads: domain DNS, RDAP, CT, hosting &middot; email MX, SPF/DMARC, gravatar,
   HIBP, keybase, github &middot; phone region and carrier from the number itself &middot; ip RDAP, geo, reverse DNS,
@@ -323,7 +323,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
   <h2 class="sys-h2">The string decides which modules run.</h2>
   <hr class="sys-rule">
   <p class="lede" style="max-width:64ch;margin:var(--sp-4) 0 0"><b>What it does not do:</b> unlike a search engine, anveshana
-  does not crawl or index the web. It asks twenty-two public endpoints about one subject, keeps the URL and status of every
+  does not crawl or index the web. It asks twenty-four public endpoints about one subject, keeps the URL and status of every
   answer, and cannot see anything behind a login, a paywall or a key.</p>
   <div class="sys-car" data-car>
       <div class="head">
@@ -441,7 +441,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
         <li>every row keeps the request that produced it</li>
         <li>both resolvers are queried and the disagreement is kept</li>
         <li>a failed source is shown as failed, with its status</li>
-        <li>0 keys, 0 accounts, 22 public endpoints</li>
+        <li>0 keys, 0 accounts, 24 public endpoints</li>
       </ul>
     </div>
   </div>
@@ -450,7 +450,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
     <cite>ACCURACY.md, 24 Dec 2026 &middot; the position this page takes, in the project's own words</cite>
   </div>
   <p class="note">Where it loses: reach. A search engine covers the indexed web and is faster; anveshana is
-  twenty-two CORS-bound endpoints with no accuracy number on five of its six modules, and ACCURACY.md says so.</p>
+  twenty-four CORS-bound endpoints with no accuracy number on five of its six modules, and ACCURACY.md says so.</p>
 </div></section>
 
 <section class="install" id="install"><div class="sys-wrap">
@@ -462,7 +462,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
         <thead><tr><th>before you start</th><th>what it needs</th></tr></thead>
         <tbody>
           <tr><td class="k">windows, macOS, linux</td><td>Node 18 or newer (package.json, <span class="mono">engines.node</span>) and a browser</td></tr>
-          <tr><td class="k">account, key, server</td><td>none of the three: twenty-two public endpoints, no sign-in, no backend</td></tr>
+          <tr><td class="k">account, key, server</td><td>none of the three: twenty-four public endpoints, no sign-in, no backend</td></tr>
           <tr><td class="k">what runs</td><td>the workspace is a static page; the case is stored in the browser and exports as HTML or JSON</td></tr>
         </tbody>
       </table>
