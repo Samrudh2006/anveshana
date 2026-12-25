@@ -131,7 +131,7 @@ Measured on a two-subject list: 411 ms cold, 182 ms warm, 15 of 16 requests serv
 | **Domain** | A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, DS and DNSKEY from two resolvers; SPF with its lookup budget counted against the RFC 7208 limit of 10; DMARC policy; DNSSEC; resolver agreement; certificate transparency names and issuers; RDAP registration; hosting network; passive port observations; infrastructure fingerprint |
 | **Email** | MX, SPF, DMARC, DKIM selector discovery, Gravatar, Keybase, published PGP key, GitHub commits authored with the address, HIBP catalogue matches for the domain, role and disposable mailbox checks. **Pasted headers**: delivery path with per-hop delays, the originating public IP, the SPF/DKIM/DMARC verdicts the receiving server recorded, From vs Return-Path vs Reply-To mismatches, display-name spoofing, Message-ID domain, sending client, clock skew |
 | **Phone** | Numbering plan: validity, line type, country, every standard format, national block. Plus the claim validator |
-| **IP** | Network owner and ASN, city-level geolocation, reverse DNS, RDAP network record, passive port, CPE and CVE observations |
+| **IP** | Network owner and ASN, the announcing prefix and its holder from RIPEstat, city-level geolocation, reverse DNS, RDAP network record, passive port, CPE and CVE observations |
 | **Handle** | Existence on the twelve services whose public APIs answer without a key, with the profile facts each one publishes |
 | **Image** | EXIF camera, lens, capture time, software, GPS with a map link, and the SHA-256 of the exact bytes |
 
@@ -219,7 +219,7 @@ This is validation against MISP's library and type matrix, not an import into a 
 
 ## Where this sits beside the incumbents
 
-theHarvester, SpiderFoot and Maltego already do OSINT collection, and this does not replace them. Anveshana sits beside them for the case where someone wants an answer in a browser tab with no install, no key and no account: one input, twenty-two keyless sources, and every line carrying the URL, status, round-trip time and timestamp it came from, so a finding can be checked instead of believed.
+theHarvester, SpiderFoot and Maltego already do OSINT collection, and this does not replace them. Anveshana sits beside them for the case where someone wants an answer in a browser tab with no install, no key and no account: one input, twenty-four keyless sources, and every line carrying the URL, status, round-trip time and timestamp it came from, so a finding can be checked instead of believed.
 
 What it publishes that they do not: handle recall 82.4% → 100% and accuracy 95.0% → 100% over 120 checks, 48 of them scoreable, after the profile-page fallback ([ACCURACY.md](ACCURACY.md)); a hash-chained case report; and a MISP event per run that PyMISP parses. [COMPARISON.md](COMPARISON.md) reads the complaint clusters in the existing tools from their issue trackers and says which ones this answers.
 
