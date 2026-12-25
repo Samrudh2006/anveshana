@@ -45,6 +45,20 @@ try {
   const sheets = await page.locator('[data-section]').count();
   check('a lookup renders sheets', sheets > 1, `${sheets} sheets`);
 
+  // The landing page's "Use now" form posts ?subject=, so the app has to run that
+  // too. Without this, the front door opens an empty page and looks broken.
+  const landing = await context.newPage();
+  await landing.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
+  const action = await landing.locator('form.subject').getAttribute('action');
+  const field = await landing.locator('form.subject input').getAttribute('name');
+  await landing.fill('form.subject input', 'example.com');
+  await landing.click('form.subject button[type=submit]');
+  await landing.waitForSelector('[data-section]', { timeout: 45000 }).catch(() => {});
+  const landingSheets = await landing.locator('[data-section]').count();
+  check('the landing page\'s Use now runs a lookup', action === './app.html' && field === 'subject' && landingSheets > 1,
+    `${action}?${field}= -> ${landingSheets} sheets`);
+  await landing.close();
+
   const ids = await page.locator('[data-section]').evaluateAll((els) => els.map((e) => e.dataset.section));
   check('no duplicate sheets', new Set(ids).size === ids.length, ids.join(','));
 

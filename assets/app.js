@@ -474,7 +474,10 @@ async function addAll() {
 
 // A shareable link: ?q=<subject> runs the lookup on load.
 function autoRun() {
-  const q = new URLSearchParams(location.search).get('q');
+  // The landing page's "Use now" form posts ?subject=; the app's own links use
+  // ?q=. Both have to run, or the front door opens an empty page.
+  const params = new URLSearchParams(location.search);
+  const q = params.get('q') || params.get('subject');
   if (!q) return;
   const input = document.getElementById('q');
   if (input) input.value = q;
