@@ -10,7 +10,7 @@ import { rdapIp, rdapAsn } from './core/rdap.js';
 import { claimValidation } from './core/claims.js';
 import { runHeaders } from './core/headers.js';
 import * as store from './core/case.js';
-import { buildReportHTML, buildReportJSON, download } from './core/report.js?v=11';
+import { buildReportHTML, buildReportJSON, download } from './core/report.js?v=12';
 import { analyse } from './core/findings.js?v=10';
 import { shortHash } from './core/hash.js';
 
@@ -128,6 +128,88 @@ function renderResults() {
   host.innerHTML = unique.map(sectionHTML).join('');
 }
 
+
+const KINDS = ['domain', 'email', 'phone', 'ip', 'asn', 'username', 'headers'];
+
+// One place that knows which modules a kind runs, shared by a single lookup and
+// by a pasted list, so the two cannot drift apart.
+async function collectFor(kind, value, raw, emit) {
+  if (kind === 'domain') return runDomain(value, { emit });
+  if (kind === 'email') return runEmail(value, { emit });
+  if (kind === 'phone') return runPhone(value, { emit });
+  if (kind === 'ip') {
+    const [geo, prefix, ptr, ports, reg] = await Promise.all([ipGeo(value), prefixOverview(value), reverseDns(value), shodanObserved(value), rdapIp(value)]);
+    emit(geo); emit(prefix); emit(ptr); emit(ports); emit(reg);
+    return;
+  }
+  if (kind === 'asn') { emit(await rdapAsn(value)); return; }
+  if (kind === 'username') { const result = await runUsername(value, { emit }); (result || []).forEach(emit); return; }
+  if (kind === 'headers') return runHeaders(raw, { emit });
+}
+
+// A pasted list, the same shape the CLI's bulk command takes. One subject at a
+// time in this tab: the browser is doing the work for a person watching, and
+// firing six subjects at once at keyless services is how accounts get flagged.
+async function runMany(values) {
+  const myRun = ++runToken;
+  app.sections = [];
+  app.kind = 'bulk';
+  app.query = `${values.length} subjects`;
+  app.running = true;
+  $('#hint').textContent = `Reading ${values.length} subjects, one at a time`;
+  renderResults();
+  renderRail();
+
+  const rows = [];
+  const all = [];
+  for (const raw of values) {
+    if (myRun !== runToken) return;
+    const d = detect(raw);
+    if (!KINDS.includes(d.kind)) {
+      rows.push({ subject: raw, kind: d.kind || 'unknown', sections: 0, findings: 0, worst: 'skipped' });
+      continue;
+    }
+    const mine = [];
+    try {
+      await collectFor(d.kind, d.value, raw, (section) => { if (myRun === runToken) mine.push(section); });
+    } catch (err) {
+      mine.push({ id: 'error', title: 'Run failed', verdict: 'error', summary: String((err && err.message) || err), rows: [], sources: [] });
+    }
+    const findings = analyse({ subject: d.value, sections: mine });
+    for (const section of mine) {
+      all.push({ ...section, id: `${d.value}:${section.id}`, title: `${d.value} - ${section.title}` });
+    }
+    if (findings.length) {
+      all.push({
+        id: `${d.value}:findings`,
+        title: `${d.value} - Findings`,
+        verdict: findings.some((f) => f.severity === 'high') ? 'warn' : 'ok',
+        summary: `${findings.length} finding(s) from ${mine.length} section(s)`,
+        rows: findings.map((f) => ({ label: f.severity, value: f.title, note: `${f.id} - ${f.why}` })),
+        data: findings,
+        sources: []
+      });
+    }
+    const errors = mine.filter((x) => x.verdict === 'error').length;
+    rows.push({ subject: d.value, kind: d.kind, sections: mine.length, findings: findings.length,
+      worst: findings.length ? findings[0].severity : (errors ? 'error' : '-') });
+  }
+  if (myRun !== runToken) return;
+  app.sections = [{
+    id: 'bulk-summary',
+    title: 'List summary',
+    verdict: rows.some((r) => r.worst === 'high' || r.worst === 'error') ? 'warn' : 'ok',
+    summary: `${rows.filter((r) => r.sections > 0).length} of ${rows.length} subjects run`,
+    rows: rows.map((r) => ({ label: r.subject, value: `${r.kind}, ${r.sections} sections, ${r.findings} finding(s)`, note: r.worst })),
+    data: rows,
+    sources: []
+  }, ...all];
+  app.running = false;
+  $('#hint').textContent = `${rows.filter((r) => r.sections > 0).length} of ${rows.length} subjects run. Add the sheets you want to the case.`;
+  renderResults();
+  renderRail();
+}
+
 let runToken = 0;
 async function runLookup(raw) {
   const myRun = ++runToken;
@@ -152,25 +234,7 @@ async function runLookup(raw) {
     renderResults();
   };
 
-  const jobs = [];
-  if (d.kind === 'domain') {
-    jobs.push(runDomain(d.value, { emit }));
-  } else if (d.kind === 'email') {
-    jobs.push(runEmail(d.value, { emit }));
-  } else if (d.kind === 'phone') {
-    jobs.push(Promise.resolve().then(() => runPhone(d.value, { emit })));
-  } else if (d.kind === 'ip') {
-    jobs.push((async () => {
-      const [geo, prefix, ptr, ports, reg] = await Promise.all([ipGeo(d.value), prefixOverview(d.value), reverseDns(d.value), shodanObserved(d.value), rdapIp(d.value)]);
-      emit(geo); emit(prefix); emit(ptr); emit(ports); emit(reg);
-    })());
-  } else if (d.kind === 'asn') {
-    jobs.push((async () => { emit(await rdapAsn(d.value)); })());
-  } else if (d.kind === 'username') {
-    jobs.push(runUsername(d.value, { emit }).then((result) => (result || []).forEach(emit)));
-  } else if (d.kind === 'headers') {
-    jobs.push(Promise.resolve().then(() => runHeaders(raw, { emit })));
-  } else {
+  if (!KINDS.includes(d.kind)) {
     $('#hint').textContent = 'That does not look like a domain, email, phone number, IP or handle. Drop an image, or check the spelling.';
     app.running = false;
     renderResults();
@@ -178,7 +242,7 @@ async function runLookup(raw) {
   }
 
   try {
-    await Promise.all(jobs);
+    await collectFor(d.kind, d.value, raw, emit);
   } catch (err) {
     emit({ id: 'error', title: 'Run failed', verdict: 'error', summary: String(err && err.message || err), rows: [], data: null, sources: [] });
   }
@@ -426,9 +490,24 @@ function wireTool() {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
       const value = $('#q').value.trim();
-      if (value) runLookup(value);
+      if (!value) return;
+      const lines = value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+      if (lines.length > 1) runMany(lines); else runLookup(value);
     });
   }
+  // The subject box is one line, so a pasted list would arrive flattened. Catch
+  // the paste and run it as a list instead.
+  const qBox = $('#q');
+  if (qBox) qBox.addEventListener('paste', (e) => {
+    const text = (e.clipboardData || window.clipboardData).getData('text') || '';
+    const lines = text.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
+    if (lines.length > 1) {
+      e.preventDefault();
+      qBox.value = `${lines.length} subjects`;
+      runMany(lines);
+    }
+  });
+
   const file = $('#file');
   if (file) file.addEventListener('change', () => {
     const f = file.files[0];

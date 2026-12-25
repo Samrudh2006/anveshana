@@ -110,6 +110,10 @@ workspace verifies the chain before it stores anything: a file that does not ver
 broke, and nothing is written. `tests/browser.mjs` opens the CLI's own case file in Chrome, checks the six rows appear,
 and presses Verify inside the workspace.
 
+**The same list in the browser.** Paste a list into the subject box on the site and it runs the same way the CLI does, one
+subject at a time, ending with a "List summary" sheet: each subject, its kind, how many sections and findings it produced.
+The box is one line, so the paste itself is what carries the list.
+
 **One list, one case.** `--case case.json` writes the whole run as a single case with the same SHA-256 chain the browser
 workspace keeps: every section of every subject, in order, each hash covering the one before it. `anveshana case case.json
 --html report.html` renders that case to the same self-verifying report the browser exports, so a run made on the command
