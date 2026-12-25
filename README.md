@@ -22,6 +22,33 @@ node bin/anveshana.mjs handle torvalds --json out.json --csv out.csv
 
 Or with nothing installed: **[samrudh2006.github.io/anveshana](https://samrudh2006.github.io/anveshana/)** runs the same modules in the browser. No backend, no account, no API key, no paid plan.
 
+### Install a standalone binary
+
+No Node, no npm, no install step. Each binary is built on the platform it is for, and CI runs `--help` and a real
+lookup with it before the release is published, so a binary that cannot run never ships.
+
+| Platform | Download |
+| --- | --- |
+| Linux x64 | [anveshana-1.0.0-linux-x64](https://github.com/Samrudh2006/anveshana/releases/latest/download/anveshana-1.0.0-linux-x64) |
+| Linux arm64 | [anveshana-1.0.0-linux-arm64](https://github.com/Samrudh2006/anveshana/releases/latest/download/anveshana-1.0.0-linux-arm64) |
+| macOS x64 | [anveshana-1.0.0-macos-x64](https://github.com/Samrudh2006/anveshana/releases/latest/download/anveshana-1.0.0-macos-x64) |
+| macOS arm64 | [anveshana-1.0.0-macos-arm64](https://github.com/Samrudh2006/anveshana/releases/latest/download/anveshana-1.0.0-macos-arm64) |
+| Windows x64 | [anveshana-1.0.0-windows-x64.exe](https://github.com/Samrudh2006/anveshana/releases/latest/download/anveshana-1.0.0-windows-x64.exe) |
+
+`SHA256SUMS.txt` sits beside them in the [release](https://github.com/Samrudh2006/anveshana/releases). Check it before
+running:
+
+```bash
+curl -LO https://github.com/Samrudh2006/anveshana/releases/latest/download/anveshana-1.0.0-linux-x64
+curl -LO https://github.com/Samrudh2006/anveshana/releases/latest/download/SHA256SUMS.txt
+sha256sum -c SHA256SUMS.txt --ignore-missing
+chmod +x anveshana-1.0.0-linux-x64
+./anveshana-1.0.0-linux-x64 handle torvalds --csv out.csv
+```
+
+The binaries are large, about 120 MB, because a standalone binary is the Node runtime with the tool inside it. The
+browser version at the top of this file is the small route and needs nothing at all.
+
 ### Windows cmd, PowerShell and Termux
 
 Exact commands below, and **we have not run them on those platforms**. Linux is verified end to end; Windows and Termux are
