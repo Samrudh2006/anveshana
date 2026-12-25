@@ -12,7 +12,8 @@
     "test:accuracy": "node tests/accuracy.mjs",
     "test:browser": "node tests/browser.mjs",
     "test:case": "node tests/case.mjs",
-    "build:sea": "node scripts/build-sea.mjs"
+    "build:sea": "node scripts/build-sea.mjs",
+    "test:findings": "node tests/findings.mjs"
   },
   "bin": {
     "anveshana": "bin/anveshana.mjs"
