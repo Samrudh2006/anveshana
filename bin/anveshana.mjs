@@ -3,6 +3,7 @@
 import { writeFileSync, existsSync, readFileSync, mkdirSync } from 'node:fs';
 import { toMisp, dumps } from '../assets/core/misp.js';
 import { analyse } from '../assets/core/findings.js';
+import { useCache, cacheStats } from '../assets/core/http.js';
 import { dirname } from 'node:path';
 
 const argv = process.argv.slice(2);
@@ -21,7 +22,9 @@ function usage() {
   anveshana email  <email>  [--json out.json] [--misp out.json]
   anveshana phone  <number> [--json out.json] [--misp out.json]
   anveshana ip     <address> [--json out.json] [--misp out.json]
-  anveshana bulk   <file>    [--out dir] [--concurrency 2]   one subject per line
+  anveshana bulk   <file>    [--out dir] [--concurrency 2] [--no-cache] [--ttl 900]
+                                                   one subject per line; answers are
+                                                   cached in .anveshana-cache for 15 minutes
 
 Every finding carries the URL it came from and the time it was read.`);
 }
@@ -71,6 +74,12 @@ async function runBulk(file, opts) {
     console.error(`${file} has no subjects in it: one per line, # starts a comment.`);
     process.exit(1);
   }
+  // The same sources are asked about the same infrastructure across a list, so
+  // a run over a list caches by default; --no-cache turns it off.
+  // A zero TTL is a real request ("do not trust what is on disk"), so it must
+  // not be swallowed by a falsy default.
+  const ttl = opts.ttl === undefined || opts.ttl === true ? 900 : Number(opts.ttl);
+  if (!opts.noCache) useCache(opts.cache || '.anveshana-cache', Number.isFinite(ttl) ? ttl : 900);
   const outDir = opts.out || 'bulk-out';
   mkdirSync(outDir, { recursive: true });
   const concurrency = Math.max(1, Math.min(8, Number(opts.concurrency) || 2));
@@ -80,7 +89,7 @@ async function runBulk(file, opts) {
   const one = async (raw) => {
     const d = detect(raw);
     if (!d.kind || d.kind === 'empty' || d.kind === 'headers' || d.kind === 'unknown') {
-      rows.push({ subject: raw, kind: d.kind || 'unknown', sections: 0, errors: 0, findings: 0, worst: '-', file: '' });
+      rows.push({ subject: raw, kind: d.kind || 'unknown', sections: 0, errors: 0, limited: 0, findings: 0, worst: '-', file: '' });
       console.log(`  ${raw}: skipped (${d.kind || 'not recognised'})`);
       return;
     }
@@ -98,10 +107,15 @@ async function runBulk(file, opts) {
     const path = `${outDir}/${safe}.json`;
     writeFileSync(path, JSON.stringify(payload, null, 2));
     const errors = sections.filter((s) => s.verdict === 'error').length;
+    // A rate limit is not the same as a failure and must not read like one:
+    // it means "ask again later", not "nothing is there".
+    const limited = sections.filter((s) => /rate limit|too many requests|\b429\b/i
+      .test(`${s.summary || ''} ${(s.rows || []).map((r) => `${r.value || ''} ${r.note || ''}`).join(' ')}`)).length;
     const worst = findings.length ? findings[0].severity : '-';
-    rows.push({ subject: d.value, kind: d.kind, sections: sections.length, errors, findings: findings.length, worst, file: path });
+    rows.push({ subject: d.value, kind: d.kind, sections: sections.length, errors, limited, findings: findings.length, worst, file: path });
     done += 1;
-    console.log(`  [${done}/${lines.length}] ${d.value} (${d.kind}): ${sections.length} sections, ${errors} in error, ${findings.length} finding(s)`);
+    const limitedNote = limited ? `, ${limited} rate-limited` : '';
+    console.log(`  [${done}/${lines.length}] ${d.value} (${d.kind}): ${sections.length} sections, ${errors} in error${limitedNote}, ${findings.length} finding(s)`);
   };
 
   console.log(`bulk: ${lines.length} subject(s) from ${file}, ${concurrency} at a time, into ${outDir}/`);
@@ -110,13 +124,17 @@ async function runBulk(file, opts) {
     while (queue.length) await one(queue.shift());
   }));
 
-  const header = 'subject,kind,sections,errors,findings,worst,file';
-  const csv = [header, ...rows.map((r) => [r.subject, r.kind, r.sections, r.errors, r.findings, r.worst, r.file]
+  const header = 'subject,kind,sections,errors,rate_limited,findings,worst,file';
+  const csv = [header, ...rows.map((r) => [r.subject, r.kind, r.sections, r.errors, r.limited, r.findings, r.worst, r.file]
     .map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))].join('\n');
   writeFileSync(`${outDir}/summary.csv`, `${csv}\n`);
   const failed = rows.filter((r) => r.errors > 0).length;
+  const limited = rows.reduce((n, r) => n + (r.limited || 0), 0);
   const recognised = rows.filter((r) => r.file).length;
-  console.log(`\n${recognised}/${rows.length} recognised, ${failed} with a section in error; wrote ${outDir}/summary.csv`);
+  const c = cacheStats();
+  const cachedLine = c.enabled ? `, ${c.hits} request(s) served from cache of ${c.hits + c.misses}` : '';
+  const limitedLine = limited ? `, ${limited} rate-limited (ask again later, not a failure)` : '';
+  console.log(`\n${recognised}/${rows.length} recognised, ${failed} with a section in error${limitedLine}${cachedLine}; wrote ${outDir}/summary.csv`);
 }
 
 // One entry function, no top-level await: a standalone binary (Node SEA) takes a
@@ -124,7 +142,13 @@ async function runBulk(file, opts) {
 async function main() {
 // A list is its own command: it decides the kind of each line itself.
 if (cmd === 'bulk') {
-  await runBulk(subject, { out: flag('out'), concurrency: flag('concurrency') });
+  await runBulk(subject, {
+    out: flag('out'),
+    concurrency: flag('concurrency'),
+    cache: typeof flag('cache') === 'string' ? flag('cache') : undefined,
+    ttl: flag('ttl'),
+    noCache: flag('no-cache') === true
+  });
   return;
 }
 
