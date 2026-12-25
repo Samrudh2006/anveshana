@@ -1,0 +1,53 @@
+// The bulk command: a list of subjects, one per line, each detected and run on
+// its own, written out separately, with one summary row per line.
+import { execFileSync } from 'node:child_process';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const dir = mkdtempSync(join(tmpdir(), 'anveshana-bulk-'));
+const list = join(dir, 'list.txt');
+writeFileSync(list, ['# comment lines are skipped', 'torvalds', '8.8.8.8', 'this is not a subject!!', ''].join('\n'));
+
+let pass = 0, fail = 0;
+const check = (name, ok, detail = '') => {
+  if (ok) { pass++; console.log(`PASS  ${name}${detail ? `  (${detail})` : ''}`); }
+  else { fail++; console.log(`FAIL  ${name}${detail ? `  (${detail})` : ''}`); }
+};
+
+const out = join(dir, 'out');
+let stdout = '';
+try {
+  stdout = execFileSync('node', ['bin/anveshana.mjs', 'bulk', list, '--out', out, '--concurrency', '2'],
+    { encoding: 'utf8', timeout: 180000 });
+} catch (err) {
+  stdout = String(err.stdout || '') + String(err.stderr || '');
+}
+
+check('the bulk run finishes and prints a summary', /recognised/.test(stdout), stdout.trim().split('\n').pop());
+check('a summary file is written', existsSync(join(out, 'summary.csv')));
+const csv = existsSync(join(out, 'summary.csv')) ? readFileSync(join(out, 'summary.csv'), 'utf8').trim().split('\n') : [];
+check('one row per non-comment line', csv.length === 4, `${csv.length - 1} data rows`);
+check('the header names the columns', csv[0] === 'subject,kind,sections,errors,findings,worst,file', csv[0]);
+
+const rows = csv.slice(1).map((line) => line.split('","').map((c) => c.replace(/^"|"$/g, '')));
+const handle = rows.find((r) => r[0] === 'torvalds');
+const ip = rows.find((r) => r[0] === '8.8.8.8');
+const junk = rows.find((r) => r[0] === 'this is not a subject!!');
+
+check('a handle is detected as a handle and run', handle && handle[1] === 'username' && Number(handle[2]) > 0, handle && `${handle[1]}, ${handle[2]} sections`);
+check('an IP is detected as an IP and run', ip && ip[1] === 'ip' && Number(ip[2]) > 0, ip && `${ip[1]}, ${ip[2]} sections`);
+check('a line that is not a subject is skipped, not failed', junk && junk[1] === 'unknown' && junk[6] === '', junk && `${junk[1]} -> ${junk[2]} sections`);
+
+const ipFile = ip ? ip[6] : '';
+check('each subject gets its own JSON', ipFile && existsSync(ipFile), ipFile);
+if (ipFile && existsSync(ipFile)) {
+  const payload = JSON.parse(readFileSync(ipFile, 'utf8'));
+  check('the JSON carries the subject, the sections and the findings',
+    payload.subject === '8.8.8.8' && Array.isArray(payload.sections) && Array.isArray(payload.findings),
+    `${payload.sections.length} sections, ${payload.findings.length} findings`);
+}
+check('one bad line does not stop the rest', rows.filter((r) => Number(r[2]) > 0).length === 2);
+
+console.log(`\n${pass}/${pass + fail} bulk checks passed`);
+process.exit(fail ? 1 : 0);
