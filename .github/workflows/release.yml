@@ -89,6 +89,17 @@ jobs:
             out-pwsh.csv
             out-pwsh.json
 
+  page-numbers:
+    name: the page's numbers are the ones the records state
+    if: github.event_name != 'push' || !startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every figure on the page is one ACCURACY.md or FACTS.md states
+        run: python3 scripts/check_page.py
+      - name: The guard catches a wrong figure, seven ways
+        run: python3 -m unittest tests.test_page_numbers
+
   build:
     name: build ${{ matrix.target }}
     if: startsWith(github.ref, 'refs/tags/v')

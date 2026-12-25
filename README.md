@@ -51,8 +51,9 @@ browser version at the top of this file is the small route and needs nothing at 
 
 ### Windows cmd, PowerShell and Termux
 
-Exact commands below, and **we have not run them on those platforms**. Linux is verified end to end; Windows and Termux are
-written from each environment's documentation, not from a test. This file says that rather than implying otherwise.
+**Windows cmd and PowerShell are run for real on every push**, on `windows-latest`, with the exact commands below, and
+the output is kept as a build artifact: [the release workflow](.github/workflows/release.yml). PowerShell 7 on Linux is
+run the same way. That is a test, not a claim.
 
 Windows cmd:
 
@@ -68,16 +69,16 @@ git clone https://github.com/Samrudh2006/anveshana; cd anveshana; npm install
 node .\bin\anveshana.mjs handle torvalds --csv out.csv
 ```
 
-Termux on Android:
+Termux on Android, **argued rather than tested**: there is no Termux environment in CI and a Linux runner is not Android.
+The reasoning is specific and checkable: the CLI has one runtime dependency and it is pure JavaScript, there are no native
+modules, it makes no shell calls and builds no paths by hand, so nothing in it depends on a desktop Linux layout. If it
+fails there, that is a bug worth an issue.
 
 ```bash
 pkg install nodejs git -y
 git clone https://github.com/Samrudh2006/anveshana && cd anveshana && npm install
 node bin/anveshana.mjs handle torvalds --csv out.csv
 ```
-
-If one of them fails it is worth an issue: the CLI makes no shell calls, builds no paths by hand and needs no native
-modules, so a failure there is a bug rather than a missing dependency.
 
 ## What it reads
 
