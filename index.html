@@ -31,7 +31,7 @@ nav a:hover{color:var(--ink)}
 .hero{padding:72px 0 0}
 .hero .grid{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:var(--sp-6);align-items:start}
 h1{font-family:var(--display);font-size:clamp(40px,5.4vw,72px);line-height:1.02;letter-spacing:-.03em;margin:0;max-width:17ch}
-h1 em{font-style:normal;color:var(--accent-ink)}
+h1 em{font-style:normal;color:var(--ink)}
 .sys-lede{max-width:52ch}
 .side{margin-top:96px;border-top:2px solid var(--ink);padding-top:var(--sp-4)}
 .side .h{font-family:var(--mono);font-size:13.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 var(--sp-4)}
@@ -71,8 +71,8 @@ h1 em{font-style:normal;color:var(--accent-ink)}
 .bars{margin-top:var(--sp-5)}
 .bar{display:grid;grid-template-columns:1fr;gap:6px;margin-bottom:var(--sp-3)}
 .bar .trk{height:14px;background:rgba(20,24,38,.08)}
-.bar .trk i{display:block;height:100%;background:var(--accent)}
-.bar.ex .trk i{background:var(--line2)} .bar.er .trk i{background:var(--accent-ink)}
+.bar .trk i{display:block;height:100%;background:var(--ink)}
+.bar.ex .trk i{background:var(--line2)} .bar.er .trk i{background:var(--muted)}
 .svc{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-top:var(--sp-5);border-top:1px solid var(--line)}
 .svc div{padding:var(--sp-3) 0;border-bottom:1px solid var(--line)}
 .svc b{display:block;font-family:var(--mono);font-size:13.5px} .svc span{font-size:13.5px;color:var(--muted)}
@@ -85,8 +85,16 @@ h1 em{font-style:normal;color:var(--accent-ink)}
 .rail h3{font-family:var(--sans);font-weight:600;font-size:var(--fs-3);margin:var(--sp-4) 0 var(--sp-2)}
 .rail p{margin:0;font-size:var(--fs-2);color:var(--soft)}
 
-/* 5. limits: narrow inset panel, numbered */
-.inset{max-width:720px;border:1px solid var(--line2);background:var(--card);padding:var(--sp-6);margin:var(--sp-5) auto 0}
+/* 5. limits: narrow inset panel, numbered - the one place the accent appears */
+/* the accent appears once on this page, on the limits callout; everything else
+   that inherited it from the shared system sheet is set back to the ink here */
+.sys-card--claim{border-left-color:var(--line)}
+.caveat{border-left-color:var(--line2)}
+.sys-prog{background:var(--ink)}
+.sys-claims td.proof a{color:var(--ink)}
+.sys-more summary:before{color:var(--muted)}
+.sys-tt .tip b{color:var(--ink)}
+.inset{max-width:720px;border:1px solid var(--line2);border-left:3px solid var(--accent);background:var(--card);padding:var(--sp-6);margin:var(--sp-5) auto 0}
 .inset ol{list-style:none;margin:0;padding:0}
 .inset li{display:grid;grid-template-columns:34px 1fr;gap:var(--sp-3);padding:var(--sp-3) 0;border-bottom:1px solid var(--line)}
 .inset li:last-child{border-bottom:0}
@@ -116,7 +124,7 @@ h1 em{font-style:normal;color:var(--accent-ink)}
 .mods hr.sys-rule{margin:var(--sp-4) 0 var(--sp-5)}
 .mod{border:1px solid var(--line2);background:var(--card);padding:var(--sp-5);
  display:flex;flex-direction:column;gap:var(--sp-3);min-height:252px}
-.mod .n{font-family:var(--mono);font-size:13.5px;letter-spacing:.12em;color:var(--accent-ink)}
+.mod .n{font-family:var(--mono);font-size:13.5px;letter-spacing:.12em;color:var(--muted)}
 .mod h3{font-family:var(--display);font-size:var(--fs-6);letter-spacing:-.02em;margin:0;font-weight:400}
 .mod p{margin:0;font-size:var(--fs-2);color:var(--soft)}
 .mod .tail{margin-top:auto;padding-top:var(--sp-3);border-top:1px solid var(--line);
@@ -180,7 +188,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
     Transparency, passive scan data, service APIs, EXIF. Every line keeps its source URL and fetch time.</p>
     <form class="subject" action="./app.html" method="get">
       <input name="subject" placeholder="example.com" aria-label="subject to look up">
-      <button class="sys-btn" type="submit">Run it</button>
+      <button class="sys-btn" type="submit">Use now</button>
     </form>
     <div class="sheet" data-mo="hero-rows">
       <div class="row"><b>dns</b><span>A 93.184.216.34 &middot; AAAA 2606:2800:220:1:248:1893:25c8 &middot; NS a.iana-servers.net, b.iana-servers.net &mdash; 2/2 resolvers agree</span></div>
