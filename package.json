@@ -24,7 +24,7 @@
     "libphonenumber-js": "^1.12.31"
   },
   "devDependencies": {
-    "esbuild": "^0.25.0",
+    "esbuild": "^0.28.2",
     "playwright-core": "^1.66.1",
     "postject": "^1.0.0-alpha.6"
   },
