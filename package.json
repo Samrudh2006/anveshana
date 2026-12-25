@@ -11,7 +11,8 @@
     "test:headers": "node tests/headers.mjs",
     "test:accuracy": "node tests/accuracy.mjs",
     "test:browser": "node tests/browser.mjs",
-    "test:case": "node tests/case.mjs"
+    "test:case": "node tests/case.mjs",
+    "build:sea": "node scripts/build-sea.mjs"
   },
   "bin": {
     "anveshana": "bin/anveshana.mjs"
@@ -23,6 +24,14 @@
     "libphonenumber-js": "^1.12.31"
   },
   "devDependencies": {
-    "playwright-core": "^1.66.1"
-  }
+    "esbuild": "^0.25.0",
+    "playwright-core": "^1.66.1",
+    "postject": "^1.0.0-alpha.6"
+  },
+  "files": [
+    "bin/",
+    "assets/core/",
+    "README.md",
+    "LICENSE"
+  ]
 }

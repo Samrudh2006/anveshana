@@ -24,6 +24,9 @@ function usage() {
 Every finding carries the URL it came from and the time it was read.`);
 }
 
+// One entry function, no top-level await: a standalone binary (Node SEA) takes a
+// single CommonJS file, and top-level await cannot be bundled into one.
+async function main() {
 if (!cmd || !subject || cmd === 'help' || cmd === '--help') { usage(); process.exit(cmd && subject ? 0 : 1); }
 
 if (cmd === 'phone') {
@@ -103,3 +106,9 @@ if (cmd === 'handle') {
     console.log(`wrote ${csvPath} (${lines.length - 1} rows)`);
   }
 }
+}
+
+main().catch((e) => {
+  console.error(e && e.message ? e.message : e);
+  process.exit(1);
+});
