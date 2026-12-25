@@ -28,6 +28,10 @@ const PAGE_RULES = {
   bluesky: { absentStatus: [404, 400], absentText: ["This account doesn't exist", 'not found'], skip: true },
   codeforces: { absentStatus: [404], absentText: ['User not found', 'not found'] },
   hackernews: { absentStatus: [404], absentText: ['No such user'] },
+  // Both render a real 404 for an account that is not there, which is the
+  // strongest kind of ground truth this test can get.
+  codeberg: { absentStatus: [404], absentText: ['Not found'] },
+  mastodon: { absentStatus: [404], absentText: ['not found'] },
   stackoverflow: { absentStatus: [404], absentText: [], skip: true }
 };
 
