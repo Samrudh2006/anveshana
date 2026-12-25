@@ -34,6 +34,9 @@ const sections = (c.items || []).length;
 check('the case carries every section of every subject', sections >= 2, `${sections} items from 2 subjects`);
 check('the case names the run it came from', /subjects from/.test(c.subject || ''), c.subject);
 check('items are numbered from one, in order', (c.items || []).every((it, i) => it.seq === i + 1));
+check('the findings are in the chain, not left outside it',
+  (c.items || []).some((it) => it.module === 'findings'),
+  (c.items || []).filter((it) => it.module === 'findings').map((it) => it.query).join(','));
 check('each item records the subject it came from',
   (c.items || []).every((it) => it.query === 'torvalds' || it.query === '8.8.8.8'));
 

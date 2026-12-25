@@ -144,7 +144,20 @@ async function runBulk(file, opts) {
     for (const row of rows) {
       if (!row.file) continue;
       const payload = JSON.parse(readFileSync(row.file, 'utf8'));
-      for (const section of payload.sections) {
+      // The findings go into the chain too: a report that shows only what the
+      // sources said, without what the rules concluded, is half the evidence.
+      const withFindings = payload.findings && payload.findings.length
+        ? [...payload.sections, {
+          id: 'findings',
+          title: 'Findings',
+          verdict: payload.findings.some((f) => f.severity === 'high') ? 'warn' : 'ok',
+          summary: `${payload.findings.length} finding(s) from ${payload.sections.length} section(s)`,
+          rows: payload.findings.map((f) => ({ label: f.severity, value: f.title, note: `${f.id} - ${f.why}` })),
+          data: payload.findings,
+          sources: []
+        }]
+        : payload.sections;
+      for (const section of withFindings) {
         const body = {
           seq: c.items.length + 1,
           module: section.id,
