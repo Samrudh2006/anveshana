@@ -82,6 +82,28 @@ git clone https://github.com/Samrudh2006/anveshana && cd anveshana && npm instal
 node bin/anveshana.mjs handle torvalds --csv out.csv
 ```
 
+### A list, not one subject
+
+Real work is a list: a domain and the addresses found on it, a column of handles out of a spreadsheet. Put one subject per
+line, `#` for a comment, and the CLI detects each line on its own, runs the modules that apply, and writes one JSON per
+subject plus a summary row:
+
+```bash
+node bin/anveshana.mjs bulk subjects.txt --out case-2026-12-25 --concurrency 2
+```
+
+```
+bulk: 4 subject(s) from subjects.txt, 2 at a time, into case-2026-12-25/
+  [1/4] torvalds (username): 2 sections, 0 in error, 0 finding(s)
+  [2/4] 8.8.8.8 (ip): 4 sections, 0 in error, 1 finding(s)
+  not a subject at all!!: skipped (unknown)
+  [3/4] example.com (domain): 13 sections, 1 in error, 3 finding(s)
+```
+
+A line that is not a subject is skipped and named, not run and not silently dropped. A source that fails is reported with
+its status inside that subject's file, so one rate-limited endpoint cannot pass for "nothing found", and one bad line
+cannot stop the rest. `summary.csv` is the index: subject, kind, sections, errors, findings, worst severity, file.
+
 ## What it reads
 
 | Input | Modules that run |

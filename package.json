@@ -13,7 +13,8 @@
     "test:browser": "node tests/browser.mjs",
     "test:case": "node tests/case.mjs",
     "build:sea": "node scripts/build-sea.mjs",
-    "test:findings": "node tests/findings.mjs"
+    "test:findings": "node tests/findings.mjs",
+    "test:bulk": "node tests/bulk.mjs"
   },
   "bin": {
     "anveshana": "bin/anveshana.mjs"
