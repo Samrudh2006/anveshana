@@ -1,0 +1,26 @@
+name: page-numbers
+
+# The page's figures are checked against the records that state them, not
+# against themselves: every number on the page must be a value ACCURACY.md or
+# FACTS.md states, every "N/M" a pair they produce, and a precision, recall or
+# scored-count claim is checked beside its own words.
+#
+# python3 scripts/check_page.py            the guard, 159 checks
+# python3 -m unittest tests.test_page_numbers   the seven break tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  page-numbers:
+    name: the page's numbers are the ones the records state
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Every figure on the page is one the records state
+        run: python3 scripts/check_page.py
+      - name: The guard catches a wrong figure, seven ways
+        run: python3 -m unittest tests.test_page_numbers
