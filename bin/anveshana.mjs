@@ -27,7 +27,9 @@ Every finding carries the URL it came from and the time it was read.`);
 // One entry function, no top-level await: a standalone binary (Node SEA) takes a
 // single CommonJS file, and top-level await cannot be bundled into one.
 async function main() {
-if (!cmd || !subject || cmd === 'help' || cmd === '--help') { usage(); process.exit(cmd && subject ? 0 : 1); }
+// Asking for help is not an error; having no subject for a real command is.
+const askedForHelp = !cmd || cmd === 'help' || cmd === '--help' || cmd === '-h';
+if (askedForHelp || !subject) { usage(); process.exit(askedForHelp ? 0 : 1); }
 
 if (cmd === 'phone') {
   try {
