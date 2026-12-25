@@ -31,12 +31,14 @@ lookup with it before the release is published, so a binary that cannot run neve
 | --- | --- |
 | Linux x64 | [anveshana-1.0.0-linux-x64](https://github.com/Samrudh2006/anveshana/releases/latest/download/anveshana-1.0.0-linux-x64) |
 | Linux arm64 | [anveshana-1.0.0-linux-arm64](https://github.com/Samrudh2006/anveshana/releases/latest/download/anveshana-1.0.0-linux-arm64) |
-| macOS x64 | [anveshana-1.0.0-macos-x64](https://github.com/Samrudh2006/anveshana/releases/latest/download/anveshana-1.0.0-macos-x64) |
-| macOS arm64 | [anveshana-1.0.0-macos-arm64](https://github.com/Samrudh2006/anveshana/releases/latest/download/anveshana-1.0.0-macos-arm64) |
 | Windows x64 | [anveshana-1.0.0-windows-x64.exe](https://github.com/Samrudh2006/anveshana/releases/latest/download/anveshana-1.0.0-windows-x64.exe) |
 
-`SHA256SUMS.txt` sits beside them in the [release](https://github.com/Samrudh2006/anveshana/releases). Check it before
-running:
+macOS is **not in the release yet**: the `macos-x64` and `macos-arm64` jobs never got a GitHub runner, so there is no
+macOS binary to link. When one is built it is added to the same release with its own SHA-256 and the runner named beside
+it. The browser version works on macOS today.
+
+`SHA256SUMS.txt` sits beside the binaries in the [release](https://github.com/Samrudh2006/anveshana/releases). Check it
+before running:
 
 ```bash
 curl -LO https://github.com/Samrudh2006/anveshana/releases/latest/download/anveshana-1.0.0-linux-x64
