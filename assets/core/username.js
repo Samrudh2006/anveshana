@@ -91,6 +91,22 @@ export const SITES = [
     missing: () => false
   },
   {
+    id: 'codeberg',
+    label: 'Codeberg',
+    url: (u) => `https://codeberg.org/api/v1/users/${enc(u)}`,
+    profile: (u) => `https://codeberg.org/${u}`,
+    read: (j) => j && j.login ? [['Name', j.full_name], ['Joined', j.created && j.created.slice(0, 10)], ['Repos', j.public_repos], ['Location', j.location]] : null,
+    missing: (r) => r.status === 404
+  },
+  {
+    id: 'mastodon',
+    label: 'Mastodon (mastodon.social)',
+    url: (u) => `https://mastodon.social/api/v1/accounts/lookup?acct=${enc(u)}`,
+    profile: (u) => `https://mastodon.social/@${u}`,
+    read: (j) => j && j.username ? [['Display name', j.display_name], ['Joined', j.created_at && j.created_at.slice(0, 10)], ['Statuses', j.statuses_count], ['Followers', j.followers_count]] : null,
+    missing: (r) => r.status === 404
+  },
+  {
     id: 'npm',
     label: 'npm',
     url: (u) => `https://registry.npmjs.org/-/v1/search?text=maintainer:${enc(u)}&size=1`,
