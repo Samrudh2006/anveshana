@@ -171,11 +171,19 @@ jobs:
             cat SHA256SUMS.txt
             echo '```'
           } >> "$GITHUB_WORKSPACE/RELEASE-NOTES.md"
-      - name: Publish
+      - name: Publish, or add to the release that is already there
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release create "${{ github.ref_name }}" \
-            --title "anveshana ${{ github.ref_name }}" \
-            --notes-file RELEASE-NOTES.md \
-            dist/anveshana-* dist/SHA256SUMS.txt
+          # A release for this tag may already exist: an earlier run can have
+          # published the platforms that were ready while the rest queued.
+          # Upload to it rather than failing on a second create.
+          if gh release view "${{ github.ref_name }}" >/dev/null 2>&1; then
+            gh release upload "${{ github.ref_name }}" \
+              dist/anveshana-* dist/SHA256SUMS.txt --clobber
+          else
+            gh release create "${{ github.ref_name }}" \
+              --title "anveshana ${{ github.ref_name }}" \
+              --notes-file RELEASE-NOTES.md \
+              dist/anveshana-* dist/SHA256SUMS.txt
+          fi
