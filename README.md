@@ -112,7 +112,8 @@ and presses Verify inside the workspace.
 
 **The same list in the browser.** Paste a list into the subject box on the site and it runs the same way the CLI does, one
 subject at a time, ending with a "List summary" sheet: each subject, its kind, how many sections and findings it produced.
-The box is one line, so the paste itself is what carries the list.
+The box is one line, so the paste itself is what carries the list. "Add all" files every sheet into the case against its
+own subject, not against the list.
 
 **One list, one case.** `--case case.json` writes the whole run as a single case with the same SHA-256 chain the browser
 workspace keeps: every section of every subject, in order, each hash covering the one before it. `anveshana case case.json

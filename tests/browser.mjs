@@ -93,7 +93,10 @@ try {
   await importContext.close();
 
   // A pasted list runs the same way the CLI's bulk command does.
-  const bulkPage = await context.newPage();
+  // Its own context too: it files a case of its own, and the main page's checks
+  // expect the case that page created to be the current one.
+  const bulkContext = await browser.newContext();
+  const bulkPage = await bulkContext.newPage();
   await bulkPage.goto(`http://localhost:${PORT}/app.html`, { waitUntil: 'domcontentloaded' });
   // A list arrives by paste; the box is one line, so the paste is what carries it.
   await bulkPage.evaluate(() => {
@@ -108,7 +111,19 @@ try {
   const ran = await bulkPage.locator('[data-section="bulk-summary"] tbody tr, [data-section="bulk-summary"] .row').count().catch(() => 0);
   check('a pasted list runs every subject in the browser', /List summary/.test(summary) && ran >= 2,
     `${ran} rows: ${summary.split('\n').slice(0, 2).join(' ')}`);
-  await bulkPage.close();
+
+  // Filing a list into a case must keep each sheet with its own subject.
+  await bulkPage.fill('#new-case-name', 'List case');
+  await bulkPage.click('[data-add]').catch(() => {});
+  await bulkPage.click('#add-all').catch(() => {});
+  await bulkPage.waitForTimeout(1500);
+  await bulkPage.click('[data-route^="#/case/"]').catch(() => {});
+  await bulkPage.waitForSelector('.case-table', { timeout: 10000 }).catch(() => {});
+  const listCaseRows = await bulkPage.locator('.case-table tbody tr').count().catch(() => 0);
+  const caseText = await bulkPage.locator('.case-table').innerText().catch(() => '');
+  check('a list files into the case against each subject', listCaseRows > 2 && /torvalds/.test(caseText) && /8\.8\.8\.8/.test(caseText),
+    `${listCaseRows} rows, subjects named: ${/torvalds/.test(caseText) && /8\.8\.8\.8/.test(caseText)}`);
+  await bulkContext.close();
 
   const ids = await page.locator('[data-section]').evaluateAll((els) => els.map((e) => e.dataset.section));
   check('no duplicate sheets', new Set(ids).size === ids.length, ids.join(','));

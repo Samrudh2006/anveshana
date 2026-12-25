@@ -10,7 +10,7 @@ import { rdapIp, rdapAsn } from './core/rdap.js';
 import { claimValidation } from './core/claims.js';
 import { runHeaders } from './core/headers.js';
 import * as store from './core/case.js';
-import { buildReportHTML, buildReportJSON, download } from './core/report.js?v=12';
+import { buildReportHTML, buildReportJSON, download } from './core/report.js?v=13';
 import { analyse } from './core/findings.js?v=10';
 import { shortHash } from './core/hash.js';
 
@@ -162,6 +162,7 @@ async function runMany(values) {
 
   const rows = [];
   const all = [];
+  app.bulkKinds = {};
   for (const raw of values) {
     if (myRun !== runToken) return;
     const d = detect(raw);
@@ -175,6 +176,7 @@ async function runMany(values) {
     } catch (err) {
       mine.push({ id: 'error', title: 'Run failed', verdict: 'error', summary: String((err && err.message) || err), rows: [], sources: [] });
     }
+    app.bulkKinds[d.value] = d.kind;
     const findings = analyse({ subject: d.value, sections: mine });
     for (const section of mine) {
       all.push({ ...section, id: `${d.value}:${section.id}`, title: `${d.value} - ${section.title}` });
@@ -572,7 +574,12 @@ async function addAll() {
   const seen = new Set();
   const unique = app.sections.filter((s) => (seen.has(s.id) ? false : (seen.add(s.id), true)));
   for (const s of unique) {
-    await store.addItem(id, { query: app.query, kind: app.kind, section: s });
+    // A list's sheets are tagged "<subject>:<section>", so each one files
+    // against its own subject instead of the whole list.
+    const split = String(s.id).indexOf(':');
+    const query = split > 0 ? String(s.id).slice(0, split) : app.query;
+    const kind = split > 0 ? (app.bulkKinds || {})[query] || app.kind : app.kind;
+    await store.addItem(id, { query, kind, section: { ...s, id: split > 0 ? String(s.id).slice(split + 1) : s.id } });
   }
   renderRail();
   flash(`Added ${unique.length} sheets to the case.`);
