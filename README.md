@@ -89,7 +89,7 @@ line, `#` for a comment, and the CLI detects each line on its own, runs the modu
 subject plus a summary row:
 
 ```bash
-node bin/anveshana.mjs bulk subjects.txt --out case-2026-12-25 --concurrency 2
+node bin/anveshana.mjs bulk subjects.txt --out case-2026-12-25 --concurrency 4
 ```
 
 ```
@@ -123,6 +123,11 @@ node bin/anveshana.mjs case case-2026-12-25/case.json --html case-2026-12-25/rep
 Measured on a two-subject list: 6 items chained from 2 subjects, head `9e3a868d802f03d3`; the report opened in Chrome and
 its own Verify button reported "chain intact over 6 item(s), head 9e3a868d802f03d3", which is the same head the CLI
 printed. Editing one item's summary in the file breaks verification at that item, which `tests/bulk-case.mjs` asserts.
+
+**How many at a time.** Measured on six subjects with a cold cache: **6.3 s at one at a time, 2.0 s at two, 1.3 s at
+four**, 1.1 s at six, 0.9 s at eight. The default is four, because the last two only take about a third off and pay for it
+by firing more requests at the same keyless services - the ones that rate limit. During that measurement Certificate
+Transparency was already rate-limited (100 searches an hour), which is why the run reports it rather than a missing count.
 
 **Cached, and honest about it.** A list asks the same sources about the same infrastructure many times, so bulk keeps
 answers in `.anveshana-cache` for 15 minutes (`--ttl` to change it, `--no-cache` to turn it off). A cached row keeps the

@@ -14,6 +14,7 @@ Numbers here were produced by running the tool on 24 December 2026, not estimate
 | Source requests in a full test run | 54 | `npm test`, summed across domain, email, phone, handle and IP subjects |
 | Case workspace browser checks | 14 of 14 | `node tests/browser.mjs`, real Chrome: lookup, add to case, open, verify chain, download the report |
 | Header analyser checks | 19 of 19 | `node tests/headers.mjs` against four real messages stored in the repo: a 2002 corpus message and three January 2026 Apache list messages (pass, fail, none) |
+| Bulk, six subjects, cold cache | 6.3 s at 1 at a time, 2.0 s at 2, 1.3 s at 4, 1.1 s at 6, 0.9 s at 8 | `node bin/anveshana.mjs bulk six.txt --no-cache --concurrency N`, 25 Dec 2026, two domains, two addresses, two handles |
 | Wall time for that run | 2.8 s | `npm test`, same run |
 | First-party code | 130,853 bytes | `cat index.html assets/style.css assets/app.js assets/core/*.js \| wc -c` |
 | First-party JavaScript | 2,631 lines | `wc -l assets/core/*.js assets/app.js` |

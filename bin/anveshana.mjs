@@ -24,7 +24,7 @@ function usage() {
   anveshana phone  <number> [--json out.json] [--misp out.json]
   anveshana ip     <address> [--json out.json] [--misp out.json]
   anveshana case   <file>    [--html out.html]                render a case file as the report
-  anveshana bulk   <file>    [--out dir] [--concurrency 2] [--case case.json] [--no-cache] [--ttl 900]
+  anveshana bulk   <file>    [--out dir] [--concurrency 4] [--case case.json] [--no-cache] [--ttl 900]
                                                    one subject per line; answers are
                                                    cached in .anveshana-cache for 15 minutes
 
@@ -84,7 +84,11 @@ async function runBulk(file, opts) {
   if (!opts.noCache) useCache(opts.cache || '.anveshana-cache', Number.isFinite(ttl) ? ttl : 900);
   const outDir = opts.out || 'bulk-out';
   mkdirSync(outDir, { recursive: true });
-  const concurrency = Math.max(1, Math.min(8, Number(opts.concurrency) || 2));
+  // Four at a time: measured on six subjects with a cold cache, 6.3 s at one
+  // at a time, 2.0 s at two, 1.3 s at four. Six and eight shave a further
+  // third off but buy it by firing more requests at the same keyless services,
+  // and those are the ones that rate limit.
+  const concurrency = Math.max(1, Math.min(8, Number(opts.concurrency) || 4));
   const rows = [];
   let done = 0;
 
