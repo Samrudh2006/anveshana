@@ -32,10 +32,12 @@ lookup with it before the release is published, so a binary that cannot run neve
 | Linux x64 | [anveshana-1.0.0-linux-x64](https://github.com/Samrudh2006/anveshana/releases/latest/download/anveshana-1.0.0-linux-x64) |
 | Linux arm64 | [anveshana-1.0.0-linux-arm64](https://github.com/Samrudh2006/anveshana/releases/latest/download/anveshana-1.0.0-linux-arm64) |
 | Windows x64 | [anveshana-1.0.0-windows-x64.exe](https://github.com/Samrudh2006/anveshana/releases/latest/download/anveshana-1.0.0-windows-x64.exe) |
+| macOS arm64 | [anveshana-1.0.0-macos-arm64](https://github.com/Samrudh2006/anveshana/releases/latest/download/anveshana-1.0.0-macos-arm64) |
+| macOS x64 | [anveshana-1.0.0-macos-x64](https://github.com/Samrudh2006/anveshana/releases/latest/download/anveshana-1.0.0-macos-x64) |
 
-macOS is **not in the release yet**: the `macos-x64` and `macos-arm64` jobs never got a GitHub runner, so there is no
-macOS binary to link. When one is built it is added to the same release with its own SHA-256 and the runner named beside
-it. The browser version works on macOS today.
+The macOS binaries took longer than the others to get here, and the reason is in the release notes: the labels `macos-14`
+and `macos-13` never got a runner for this repository - one was cancelled a second after it started, the other queued for
+eight hours - while `macos-latest` and `macos-15-intel` did. Both are built and smoke-tested on those runners now.
 
 `SHA256SUMS.txt` sits beside the binaries in the [release](https://github.com/Samrudh2006/anveshana/releases). Check it
 before running:

@@ -1,0 +1,12 @@
+(async () => {
+  const text = "name: macos-try\n\n# The release workflow's macOS jobs have not been given a runner: macos-arm64\n# is cancelled one second after it starts and macos-x64 sits queued for hours,\n# while the Linux and Windows jobs on the same run start in seconds. This tries\n# the labels GitHub keeps current, on its own, so it can answer one question\n# without re-tagging the release: can this repository get a macOS runner at all,\n# and on which label?\n#\n# It uploads artifacts only. Nothing here touches the release; if a binary comes\n# out of this, it is added to the release by hand with its sum and its builder.\n\non:\n  push:\n    branches: [main]\n    paths: ['.github/workflows/macos-try.yml']\n  workflow_dispatch:\n\njobs:\n  probe:\n    name: ${{ matrix.os }}\n    strategy:\n      fail-fast: false\n      matrix:\n        os: [macos-latest, macos-13, macos-14]\n    runs-on: ${{ matrix.os }}\n    steps:\n      - uses: actions/checkout@v4\n      - name: What this runner is\n        run: |\n          sw_vers\n          uname -m\n          node --version || true\n      - uses: actions/setup-node@v4\n        with:\n          node-version: 20\n      - run: npm ci\n      - name: Build the standalone binary\n        run: |\n          EXT=\"\"\n          node scripts/build-sea.mjs --target \"${{ matrix.os }}-$(uname -m)\" --ext \"$EXT\"\n      - name: The binary runs --help\n        run: ./dist/anveshana-* --help | head -5\n      - name: The binary runs a real query\n        run: ./dist/anveshana-* handle torvalds --csv dist/smoke.csv && wc -l dist/smoke.csv\n      - name: Checksum\n        run: cd dist && shasum -a 256 anveshana-* > checksum-${{ matrix.os }}.txt && cat checksum-${{ matrix.os }}.txt\n      - uses: actions/upload-artifact@v4\n        if: always()\n        with:\n          name: ${{ matrix.os }}\n          path: |\n            dist/anveshana-*\n            dist/checksum-${{ matrix.os }}.txt\n          if-no-files-found: warn\n";
+  const el = document.querySelector('.cm-content') || document.querySelector('textarea');
+  if (!el) return 'no editor';
+  el.focus();
+  const dt = new DataTransfer();
+  dt.setData('text/plain', text);
+  el.dispatchEvent(new ClipboardEvent('paste', { clipboardData: dt, bubbles: true, cancelable: true }));
+  await new Promise(r => setTimeout(r, 1200));
+  const body = document.querySelector('.cm-content');
+  return body ? body.innerText.slice(0, 80) : 'no content';
+})()
