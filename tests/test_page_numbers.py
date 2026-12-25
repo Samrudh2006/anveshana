@@ -44,8 +44,8 @@ class PageNumberTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_the_guard_fails_when_a_scored_count_moves(self):
-        self.assertIn("48 scored", self.page)
-        self.assert_fails(self.page.replace("48 scored", "49 scored", 1), "49")
+        self.assertIn("59 scored", self.page)
+        self.assert_fails(self.page.replace("59 scored", "97 scored", 1), "97")
 
     def test_the_guard_fails_when_a_precision_claim_moves(self):
         self.assertIn("Precision is 100%", self.page)

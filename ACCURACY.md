@@ -93,3 +93,10 @@ The comparison against the named open-source equivalents (SpiderFoot, theHarvest
 Holehe, Blackbird, Epic-OSINT-Toolkit, IntelOwl, ghost-osint, indic) is not in this file. Their issue trackers have to be
 read at source before anything is written about what their users complain about, and that has not been done. Until it is,
 this file claims only what was measured above.
+
+## A limit of the page guard
+
+The guard refuses any figure on the page that no record states. It cannot tell whether the figure sits in the right place:
+"60" is a real number in this file (the earlier 60-check run), so a page that said "60 scored of 144" would pass the
+number sweep while being wrong. The break tests use a number no record states for that reason, and the figures that matter
+most are checked beside their own words rather than anywhere on the page.
