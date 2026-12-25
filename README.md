@@ -118,7 +118,11 @@ line can be handed to someone who does not have the tool and they can still chec
 ```bash
 node bin/anveshana.mjs bulk subjects.txt --out case-2026-12-25 --case case-2026-12-25/case.json
 node bin/anveshana.mjs case case-2026-12-25/case.json --html case-2026-12-25/report.html
+node bin/anveshana.mjs case case-2026-12-25/case.json --misp case-2026-12-25/misp.json
 ```
+
+`--misp` writes one MISP event per subject from the case, so a list of subjects can be shared with a platform that speaks
+that format instead of being re-typed. Measured on a two-subject case: 2 events, 12 attributes.
 
 Measured on a two-subject list: 6 items chained from 2 subjects, head `9e3a868d802f03d3`; the report opened in Chrome and
 its own Verify button reported "chain intact over 6 item(s), head 9e3a868d802f03d3", which is the same head the CLI

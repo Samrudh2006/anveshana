@@ -23,7 +23,7 @@ function usage() {
   anveshana email  <email>  [--json out.json] [--misp out.json]
   anveshana phone  <number> [--json out.json] [--misp out.json]
   anveshana ip     <address> [--json out.json] [--misp out.json]
-  anveshana case   <file>    [--html out.html]                render a case file as the report
+  anveshana case   <file>    [--html out.html] [--misp out.json]  render a case, or export it to MISP
   anveshana bulk   <file>    [--out dir] [--concurrency 4] [--case case.json] [--no-cache] [--ttl 900]
                                                    one subject per line; answers are
                                                    cached in .anveshana-cache for 15 minutes
@@ -214,6 +214,21 @@ async function runCase(file, opts) {
     process.exit(1);
   }
   const htmlPath = opts.html || file.replace(/\.json$/i, '') + '.html';
+
+  // One MISP event per subject: a case can hold several subjects, and each one
+  // is a separate thing to hand to a sharing platform.
+  if (opts.misp) {
+    const { toMisp } = await import('../assets/core/misp.js');
+    const bySubject = new Map();
+    for (const item of c.items) {
+      if (!bySubject.has(item.query)) bySubject.set(item.query, { subject: item.query, kind: item.kind, generatedAt: item.addedAt, sections: [] });
+      bySubject.get(item.query).sections.push(item);
+    }
+    const events = [...bySubject.values()].map((data) => toMisp(data));
+    writeFileSync(opts.misp, JSON.stringify(events.length === 1 ? events[0] : events, null, 2));
+    const attributes = events.reduce((n, e) => n + (e.Event && e.Event.Attribute ? e.Event.Attribute.length : 0), 0);
+    console.log(`misp: ${events.length} event(s), ${attributes} attribute(s) -> ${opts.misp}`);
+  }
   writeFileSync(htmlPath, buildReportHTML(c, { ok: true, head: c.head, count: c.items.length }));
   writeFileSync(htmlPath.replace(/\.html$/, '') + '.json', JSON.stringify(buildReportJSON(c), null, 2));
   console.log(`${c.items.length} item(s), head ${(c.head || '').slice(0, 16)} -> ${htmlPath}`);
@@ -221,7 +236,10 @@ async function runCase(file, opts) {
 
 // A list is its own command: it decides the kind of each line itself.
 if (cmd === 'case') {
-  await runCase(subject, { html: typeof flag('html') === 'string' ? flag('html') : undefined });
+  await runCase(subject, {
+    html: typeof flag('html') === 'string' ? flag('html') : undefined,
+    misp: typeof flag('misp') === 'string' ? flag('misp') : undefined
+  });
   return;
 }
 

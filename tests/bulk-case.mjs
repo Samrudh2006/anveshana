@@ -79,5 +79,21 @@ try { embeddedCase = embedded ? JSON.parse(embedded[1]) : null; } catch { embedd
 check('the embedded case parses and is the same case', embeddedCase && embeddedCase.case && embeddedCase.case.items.length === sections,
   embeddedCase ? `${embeddedCase.case.items.length} items` : 'unparseable');
 
+// One MISP event per subject, from the case rather than from a single run.
+let mispOut = '';
+try {
+  mispOut = execFileSync('node', ['bin/anveshana.mjs', 'case', caseFile, '--html', join(dir, 'r2.html'), '--misp', join(dir, 'misp.json')],
+    { encoding: 'utf8', timeout: 60000 });
+} catch (err) {
+  mispOut = String(err.stdout || '') + String(err.stderr || '');
+}
+const mispPath = join(dir, 'misp.json');
+const misp = existsSync(mispPath) ? JSON.parse(readFileSync(mispPath, 'utf8')) : null;
+const events = misp ? (Array.isArray(misp) ? misp : [misp]) : [];
+const attrs = events.reduce((n, e) => n + ((e.Event && e.Event.Attribute) || []).length, 0);
+check('the case exports one MISP event per subject', events.length === 2, `${events.length} events, ${attrs} attributes`);
+check('each event carries the subject it is about',
+  events.every((e) => e.Event && e.Event.Attribute && e.Event.Attribute.some((a) => a.value === 'torvalds' || a.value === '8.8.8.8')));
+
 console.log(`\n${pass}/${pass + fail} bulk-case checks passed`);
 process.exit(fail ? 1 : 0);
