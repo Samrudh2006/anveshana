@@ -65,9 +65,32 @@ try {
   await ipPage.goto(`http://localhost:${PORT}/app.html?q=8.8.8.8`, { waitUntil: 'domcontentloaded' });
   await ipPage.waitForSelector('[data-section="ip-prefix"]', { timeout: 45000 }).catch(() => {});
   const prefix = await ipPage.locator('[data-section="ip-prefix"]').innerText().catch(() => '');
-  check('the browser runs the IP registry section too', /AS15169|Announcing network/.test(prefix),
+  // The section exists only if the module ran in this tab; what the registry
+  // answers can vary (it rate limits), so the check is that the browser ran it
+  // and either got the answer or recorded the failure with its reason.
+  check('the browser runs the IP registry section too',
+    /Announcing network/.test(prefix) && (/AS\d+/.test(prefix) || /error|rate|HTTP/i.test(prefix)),
     prefix.split('\n').slice(0, 2).join(' '));
   await ipPage.close();
+
+  // A case made on the command line has to open here, with its chain checked
+  // first: that is the loop the CLI's --case and the browser's workspace share.
+  const caseDoc = JSON.parse(readFileSync(new URL('./fixtures/cli-case.json', import.meta.url), 'utf8'));
+  // Its own context: an imported case lands in localStorage, and the rest of
+  // this test expects the case it creates itself to be the current one.
+  const importContext = await browser.newContext();
+  const importPage = await importContext.newPage();
+  await importPage.goto(`http://localhost:${PORT}/app.html`, { waitUntil: 'domcontentloaded' });
+  await importPage.setInputFiles('#file', new URL('./fixtures/cli-case.json', import.meta.url).pathname);
+  await importPage.waitForSelector('.case-table', { timeout: 20000 }).catch(() => {});
+  const importedRows = await importPage.locator('.case-table tbody tr').count().catch(() => 0);
+  check('a CLI case file opens in the browser', importedRows === caseDoc.case.items.length,
+    `${importedRows} rows from a ${caseDoc.case.items.length}-item file`);
+  await importPage.click('#verify').catch(() => {});
+  await importPage.waitForFunction(() => /Chain/.test((document.querySelector('#verify-out') || {}).textContent || ''), null, { timeout: 15000 }).catch(() => {});
+  const verifyOut = await importPage.locator('#verify-out').innerText().catch(() => '');
+  check('and its chain verifies inside the workspace', /Chain intact/.test(verifyOut), verifyOut.trim());
+  await importContext.close();
 
   const ids = await page.locator('[data-section]').evaluateAll((els) => els.map((e) => e.dataset.section));
   check('no duplicate sheets', new Set(ids).size === ids.length, ids.join(','));
