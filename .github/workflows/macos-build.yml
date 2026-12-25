@@ -1,0 +1,67 @@
+name: macos-build
+
+# macOS, done properly. The release workflow asked for macos-13 and macos-14;
+# macos-14 was cancelled one second after it started and macos-13 has been
+# queued for hours, while a probe on macos-latest got a runner and built a
+# binary in under a minute. So the label was the problem, not the platform.
+#
+# The probe's smoke test also failed for a reason worth keeping: the glob
+# ./dist/anveshana-* matched the checksum file as well as the binary, so it
+# tried to run a .sha256. The steps below name the file exactly.
+
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/macos-build.yml']
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: ${{ matrix.os }} (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-latest
+            arch: arm64
+          - os: macos-15-intel
+            arch: x64
+          - os: macos-13
+            arch: x64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: What this runner is
+        run: |
+          sw_vers
+          uname -m
+      - run: npm ci
+      - name: Build the standalone binary
+        run: node scripts/build-sea.mjs --target "macos-${{ matrix.arch }}"
+      - name: The binary runs --help
+        run: |
+          BIN=$(ls dist/anveshana-* | grep -v '\.sha256$' | head -1)
+          echo "binary: $BIN"
+          "$BIN" --help | head -5
+      - name: The binary runs a real query, with no Node on PATH
+        run: |
+          BIN=$(ls dist/anveshana-* | grep -v '\.sha256$' | head -1)
+          env PATH=/usr/bin:/bin "$BIN" handle torvalds --csv dist/smoke.csv
+          test -s dist/smoke.csv
+          wc -l dist/smoke.csv
+      - name: Checksum
+        run: |
+          cd dist
+          BIN=$(ls anveshana-* | grep -v '\.sha256$' | head -1)
+          shasum -a 256 "$BIN" > "checksum-${{ matrix.os }}-${{ matrix.arch }}.txt"
+          cat "checksum-${{ matrix.os }}-${{ matrix.arch }}.txt"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-${{ matrix.arch }}-${{ matrix.os }}
+          path: |
+            dist/anveshana-*
+            dist/checksum-*.txt
+          if-no-files-found: error
