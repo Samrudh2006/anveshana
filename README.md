@@ -118,7 +118,7 @@ Measured on a two-subject list: 411 ms cold, 182 ms warm, 15 of 16 requests serv
 | **Email** | MX, SPF, DMARC, DKIM selector discovery, Gravatar, Keybase, published PGP key, GitHub commits authored with the address, HIBP catalogue matches for the domain, role and disposable mailbox checks. **Pasted headers**: delivery path with per-hop delays, the originating public IP, the SPF/DKIM/DMARC verdicts the receiving server recorded, From vs Return-Path vs Reply-To mismatches, display-name spoofing, Message-ID domain, sending client, clock skew |
 | **Phone** | Numbering plan: validity, line type, country, every standard format, national block. Plus the claim validator |
 | **IP** | Network owner and ASN, city-level geolocation, reverse DNS, RDAP network record, passive port, CPE and CVE observations |
-| **Handle** | Existence on the ten services whose public APIs answer without a key, with the profile facts each one publishes |
+| **Handle** | Existence on the twelve services whose public APIs answer without a key, with the profile facts each one publishes |
 | **Image** | EXIF camera, lens, capture time, software, GPS with a map link, and the SHA-256 of the exact bytes |
 
 Detection is automatic. A phone number never runs the DNS modules, and an image never asks a registry anything.
@@ -157,7 +157,7 @@ The handle module is the one place a tool like this usually asks to be trusted. 
 | False positive rate | **0.0%** | accounts reported that do not exist |
 | Scored checks | **48 of 120** | the rest were unverifiable or the service errored |
 
-12 handles, 6 real (`torvalds`, `sindresorhus`, `gaearon`, `tj`, `mathiasbynens`, `kentcdodds`) and 6 invented, across 10 services, every check run live on 2026-12-24. The tool's answer comes from each service's API; ground truth comes from a different place, the service's own public profile page, fetched separately and classified by written rules.
+12 handles, 6 real (`torvalds`, `sindresorhus`, `gaearon`, `tj`, `mathiasbynens`, `kentcdodds`) and 6 invented, across 12 services, every check run live on 2026-12-25. The tool's answer comes from each service's API; ground truth comes from a different place, the service's own public profile page, fetched separately and classified by written rules.
 
 | Service | True positive | False positive | False negative | True negative | Correct |
 | --- | --- | --- | --- | --- | --- |
@@ -205,7 +205,7 @@ This is validation against MISP's library and type matrix, not an import into a 
 
 ## Where this sits beside the incumbents
 
-theHarvester, SpiderFoot and Maltego already do OSINT collection, and this does not replace them. Anveshana sits beside them for the case where someone wants an answer in a browser tab with no install, no key and no account: one input, twenty keyless sources, and every line carrying the URL, status, round-trip time and timestamp it came from, so a finding can be checked instead of believed.
+theHarvester, SpiderFoot and Maltego already do OSINT collection, and this does not replace them. Anveshana sits beside them for the case where someone wants an answer in a browser tab with no install, no key and no account: one input, twenty-two keyless sources, and every line carrying the URL, status, round-trip time and timestamp it came from, so a finding can be checked instead of believed.
 
 What it publishes that they do not: handle recall 82.4% → 100% and accuracy 95.0% → 100% over 120 checks, 48 of them scoreable, after the profile-page fallback ([ACCURACY.md](ACCURACY.md)); a hash-chained case report; and a MISP event per run that PyMISP parses. [COMPARISON.md](COMPARISON.md) reads the complaint clusters in the existing tools from their issue trackers and says which ones this answers.
 
