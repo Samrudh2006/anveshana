@@ -59,6 +59,16 @@ try {
     `${action}?${field}= -> ${landingSheets} sheets`);
   await landing.close();
 
+  // The browser must run the same modules as the CLI: the IP module's registry
+  // section comes from a CORS-enabled endpoint, so it has to appear here too.
+  const ipPage = await context.newPage();
+  await ipPage.goto(`http://localhost:${PORT}/app.html?q=8.8.8.8`, { waitUntil: 'domcontentloaded' });
+  await ipPage.waitForSelector('[data-section="ip-prefix"]', { timeout: 45000 }).catch(() => {});
+  const prefix = await ipPage.locator('[data-section="ip-prefix"]').innerText().catch(() => '');
+  check('the browser runs the IP registry section too', /AS15169|Announcing network/.test(prefix),
+    prefix.split('\n').slice(0, 2).join(' '));
+  await ipPage.close();
+
   const ids = await page.locator('[data-section]').evaluateAll((els) => els.map((e) => e.dataset.section));
   check('no duplicate sheets', new Set(ids).size === ids.length, ids.join(','));
 
