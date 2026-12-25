@@ -1,0 +1,800 @@
+{
+  "tool": "anveshana",
+  "version": 1,
+  "exportedAt": "2026-12-25T05:39:40.343Z",
+  "case": {
+    "id": "case-my2k9k8n",
+    "name": "small.txt (2026-12-25)",
+    "subject": "2 subjects from /tmp/small.txt",
+    "createdAt": "2026-12-25T05:39:40.343Z",
+    "updatedAt": "2026-12-25T05:39:40.343Z",
+    "items": [
+      {
+        "id": "item-1",
+        "seq": 1,
+        "module": "ip-geo",
+        "title": "Address and network",
+        "verdict": "ok",
+        "summary": "Google LLC - San Jose, United States",
+        "rows": [
+          {
+            "label": "Location",
+            "value": "San Jose, California, United States",
+            "note": "postal 95025"
+          },
+          {
+            "label": "Coordinates",
+            "value": "37.3393939, -121.8949553",
+            "mono": true,
+            "link": "https://www.openstreetmap.org/?mlat=37.3393939&mlon=-121.8949553#map=12/37.3393939/-121.8949553"
+          },
+          {
+            "label": "ASN",
+            "value": "AS15169",
+            "mono": true
+          },
+          {
+            "label": "Organisation",
+            "value": "Google LLC"
+          },
+          {
+            "label": "ISP",
+            "value": "Google LLC"
+          },
+          {
+            "label": "Network domain",
+            "value": "google.com",
+            "mono": true
+          },
+          {
+            "label": "Timezone",
+            "value": "America/Los_Angeles (UTC-08:00)"
+          },
+          {
+            "label": "Address type",
+            "value": "IPv4"
+          }
+        ],
+        "data": {
+          "city": "San Jose",
+          "region": "California",
+          "country": "United States",
+          "country_code": "US",
+          "lat": 37.3393939,
+          "lon": -121.8949553,
+          "asn": 15169,
+          "org": "Google LLC",
+          "isp": "Google LLC",
+          "domain": "google.com",
+          "type": "IPv4",
+          "timezone": {
+            "id": "America/Los_Angeles",
+            "abbr": "PST",
+            "is_dst": false,
+            "offset": -28800,
+            "utc": "-08:00"
+          }
+        },
+        "sources": [
+          {
+            "url": "https://ipwho.is/8.8.8.8",
+            "status": 200,
+            "ms": 0,
+            "at": "2026-12-25T05:37:57.417Z",
+            "cached": true,
+            "note": "ipwho.is geolocation and ASN"
+          }
+        ],
+        "query": "8.8.8.8",
+        "kind": "ip",
+        "addedAt": "2026-12-25T05:39:39.779Z",
+        "prevHash": null,
+        "hash": "915e269277bb56cf8e77920847a6db8339deab93d9f7fa7cf3afcaf7932c6927"
+      },
+      {
+        "id": "item-2",
+        "seq": 2,
+        "module": "ip-ptr",
+        "title": "Reverse DNS",
+        "verdict": "ok",
+        "summary": "dns.google",
+        "rows": [
+          {
+            "label": "PTR",
+            "value": "dns.google",
+            "mono": true,
+            "note": "TTL 82347s"
+          }
+        ],
+        "data": {
+          "names": [
+            "dns.google"
+          ]
+        },
+        "sources": [
+          {
+            "url": "https://cloudflare-dns.com/dns-query?name=8.8.8.8.in-addr.arpa&type=PTR",
+            "status": 200,
+            "ms": 0,
+            "at": "2026-12-25T05:37:57.420Z",
+            "cached": true,
+            "note": "PTR for 8.8.8.8.in-addr.arpa"
+          }
+        ],
+        "query": "8.8.8.8",
+        "kind": "ip",
+        "addedAt": "2026-12-25T05:39:39.779Z",
+        "prevHash": "915e269277bb56cf8e77920847a6db8339deab93d9f7fa7cf3afcaf7932c6927",
+        "hash": "d7b1714af8559cb1b2eac90da2586aa1cd7ffb91ce14dbbe98cf41339681d0a9"
+      },
+      {
+        "id": "item-3",
+        "seq": 3,
+        "module": "ip-ports",
+        "title": "Observed services",
+        "verdict": "ok",
+        "summary": "2 ports seen by Shodan. Passive data, not a live scan.",
+        "rows": [
+          {
+            "label": "Open ports",
+            "value": "53, 443",
+            "mono": true,
+            "note": "2 observed"
+          },
+          {
+            "label": "Hostnames",
+            "value": "attention-london.emarketer.com, dns.google",
+            "mono": true
+          },
+          {
+            "label": "Tags",
+            "value": "pqc, http3"
+          }
+        ],
+        "data": {
+          "ports": [
+            53,
+            443
+          ],
+          "hostnames": [
+            "attention-london.emarketer.com",
+            "dns.google"
+          ],
+          "tags": [
+            "pqc",
+            "http3"
+          ],
+          "cpes": [],
+          "vulns": []
+        },
+        "sources": [
+          {
+            "url": "https://internetdb.shodan.io/8.8.8.8",
+            "status": 200,
+            "ms": 0,
+            "at": "2026-12-25T05:37:57.421Z",
+            "cached": true,
+            "note": "Shodan InternetDB (passive observation, no scan performed)"
+          }
+        ],
+        "query": "8.8.8.8",
+        "kind": "ip",
+        "addedAt": "2026-12-25T05:39:39.779Z",
+        "prevHash": "d7b1714af8559cb1b2eac90da2586aa1cd7ffb91ce14dbbe98cf41339681d0a9",
+        "hash": "fc898d1262cd9d9121643f890dd09425aba04dc44143e380d25c652005f1e5ea"
+      },
+      {
+        "id": "item-4",
+        "seq": 4,
+        "module": "rdap-ip",
+        "title": "Network registration",
+        "verdict": "ok",
+        "summary": "Allocated to GOGL.",
+        "rows": [
+          {
+            "label": "Network",
+            "value": "GOGL",
+            "mono": true
+          },
+          {
+            "label": "Handle",
+            "value": "NET-8-8-8-0-2",
+            "mono": true
+          },
+          {
+            "label": "Range",
+            "value": "8.8.8.0 - 8.8.8.255",
+            "mono": true
+          },
+          {
+            "label": "Holder",
+            "value": "Google LLC"
+          },
+          {
+            "label": "Abuse contact",
+            "value": "network-abuse@google.com",
+            "mono": true
+          },
+          {
+            "label": "Allocated",
+            "value": "2023-12-28"
+          }
+        ],
+        "data": {
+          "name": "GOGL",
+          "handle": "NET-8-8-8-0-2",
+          "start": "8.8.8.0",
+          "end": "8.8.8.255",
+          "holder": "Google LLC",
+          "abuse": "network-abuse@google.com"
+        },
+        "sources": [
+          {
+            "url": "https://rdap.arin.net/registry/ip/8.8.8.8",
+            "status": 200,
+            "ms": 0,
+            "at": "2026-12-25T05:37:57.540Z",
+            "cached": true,
+            "note": "RDAP at https://rdap.arin.net/registry/"
+          }
+        ],
+        "query": "8.8.8.8",
+        "kind": "ip",
+        "addedAt": "2026-12-25T05:39:39.779Z",
+        "prevHash": "fc898d1262cd9d9121643f890dd09425aba04dc44143e380d25c652005f1e5ea",
+        "hash": "8817e92aae096f70a158c5a5f156d04531e97815b8da55800836b9ee5dd02115"
+      },
+      {
+        "id": "item-5",
+        "seq": 5,
+        "module": "username-accounts",
+        "title": "Accounts found",
+        "verdict": "ok",
+        "summary": "9 of 12 services answered that @torvalds exists. Only services with a public, keyless API are checked here.",
+        "rows": [
+          {
+            "label": "GitHub",
+            "value": "account found",
+            "note": "Name: Linus Torvalds | Repos: 13 | Followers: 335420 | Joined: 2011-09-03 | Company: Linux Foundation | Location: Portland, OR",
+            "link": "https://github.com/torvalds",
+            "verdict": "ok"
+          },
+          {
+            "label": "GitLab",
+            "value": "no account",
+            "note": "HTTP 200",
+            "link": null,
+            "verdict": "note"
+          },
+          {
+            "label": "Keybase",
+            "value": "account found",
+            "note": "Proofs: 0",
+            "link": "https://keybase.io/torvalds",
+            "verdict": "ok"
+          },
+          {
+            "label": "DEV.to",
+            "value": "no account",
+            "note": "HTTP 404",
+            "link": null,
+            "verdict": "note"
+          },
+          {
+            "label": "Hugging Face",
+            "value": "account found",
+            "note": "Name: Hemant | Models: 0 | Datasets: 0 | Pro: no",
+            "link": "https://huggingface.co/torvalds",
+            "verdict": "ok"
+          },
+          {
+            "label": "Bluesky",
+            "value": "account found",
+            "note": "DID: did:plc:yxwoiryixgqcjwhv4wvy763y | Handle: did:plc:yxwoiryixgqcjwhv4wvy763y",
+            "link": "https://bsky.app/profile/torvalds.bsky.social",
+            "verdict": "ok"
+          },
+          {
+            "label": "Codeforces",
+            "value": "account found",
+            "note": "",
+            "link": "https://codeforces.com/profile/torvalds",
+            "verdict": "ok"
+          },
+          {
+            "label": "Stack Overflow",
+            "value": "account found",
+            "note": "Reputation: 1038",
+            "link": "https://stackoverflow.com/users?tab=Reputation&filter=all&search=torvalds",
+            "verdict": "ok"
+          },
+          {
+            "label": "Hacker News",
+            "value": "account found",
+            "note": "Karma: 1 | Joined: April 27, 2015 | Source: profile page, the API returned no record",
+            "link": "https://news.ycombinator.com/user?id=torvalds",
+            "verdict": "ok"
+          },
+          {
+            "label": "Codeberg",
+            "value": "no account",
+            "note": "HTTP 404",
+            "link": null,
+            "verdict": "note"
+          },
+          {
+            "label": "Mastodon (mastodon.social)",
+            "value": "account found",
+            "note": "Joined: 2022-12-02 | Statuses: 0 | Followers: 0",
+            "link": "https://mastodon.social/@torvalds",
+            "verdict": "ok"
+          },
+          {
+            "label": "npm",
+            "value": "account found",
+            "note": "Packages maintained: 1",
+            "link": "https://www.npmjs.com/~torvalds",
+            "verdict": "ok"
+          }
+        ],
+        "data": {
+          "handle": "torvalds",
+          "found": [
+            {
+              "site": "GitHub",
+              "url": "https://github.com/torvalds",
+              "fields": [
+                [
+                  "Name",
+                  "Linus Torvalds"
+                ],
+                [
+                  "Repos",
+                  13
+                ],
+                [
+                  "Followers",
+                  335420
+                ],
+                [
+                  "Joined",
+                  "2011-09-03"
+                ],
+                [
+                  "Company",
+                  "Linux Foundation"
+                ],
+                [
+                  "Location",
+                  "Portland, OR"
+                ],
+                [
+                  "Blog",
+                  ""
+                ]
+              ]
+            },
+            {
+              "site": "Keybase",
+              "url": "https://keybase.io/torvalds",
+              "fields": [
+                [
+                  "Name",
+                  null
+                ],
+                [
+                  "Proofs",
+                  0
+                ]
+              ]
+            },
+            {
+              "site": "Hugging Face",
+              "url": "https://huggingface.co/torvalds",
+              "fields": [
+                [
+                  "Name",
+                  "Hemant"
+                ],
+                [
+                  "Models",
+                  0
+                ],
+                [
+                  "Datasets",
+                  0
+                ],
+                [
+                  "Pro",
+                  "no"
+                ]
+              ]
+            },
+            {
+              "site": "Bluesky",
+              "url": "https://bsky.app/profile/torvalds.bsky.social",
+              "fields": [
+                [
+                  "DID",
+                  "did:plc:yxwoiryixgqcjwhv4wvy763y"
+                ],
+                [
+                  "Handle",
+                  "did:plc:yxwoiryixgqcjwhv4wvy763y"
+                ]
+              ]
+            },
+            {
+              "site": "Codeforces",
+              "url": "https://codeforces.com/profile/torvalds",
+              "fields": [
+                [
+                  "Rating",
+                  null
+                ],
+                [
+                  "Rank",
+                  null
+                ],
+                [
+                  "Country",
+                  null
+                ],
+                [
+                  "Organisation",
+                  null
+                ]
+              ]
+            },
+            {
+              "site": "Stack Overflow",
+              "url": "https://stackoverflow.com/users?tab=Reputation&filter=all&search=torvalds",
+              "fields": [
+                [
+                  "Reputation",
+                  1038
+                ]
+              ]
+            },
+            {
+              "site": "Hacker News",
+              "url": "https://news.ycombinator.com/user?id=torvalds",
+              "fields": [
+                [
+                  "Karma",
+                  "1"
+                ],
+                [
+                  "Joined",
+                  "April 27, 2015"
+                ],
+                [
+                  "Source",
+                  "profile page, the API returned no record"
+                ]
+              ]
+            },
+            {
+              "site": "Mastodon (mastodon.social)",
+              "url": "https://mastodon.social/@torvalds",
+              "fields": [
+                [
+                  "Display name",
+                  ""
+                ],
+                [
+                  "Joined",
+                  "2022-12-02"
+                ],
+                [
+                  "Statuses",
+                  0
+                ],
+                [
+                  "Followers",
+                  0
+                ]
+              ]
+            },
+            {
+              "site": "npm",
+              "url": "https://www.npmjs.com/~torvalds",
+              "fields": [
+                [
+                  "Packages maintained",
+                  1
+                ]
+              ]
+            }
+          ],
+          "checked": [
+            "GitHub",
+            "GitLab",
+            "Keybase",
+            "DEV.to",
+            "Hugging Face",
+            "Bluesky",
+            "Codeforces",
+            "Stack Overflow",
+            "Hacker News",
+            "Codeberg",
+            "Mastodon (mastodon.social)",
+            "npm"
+          ]
+        },
+        "sources": [
+          {
+            "url": "https://api.github.com/users/torvalds",
+            "status": 200,
+            "ms": 0,
+            "at": "2026-12-25T05:37:57.407Z",
+            "cached": true,
+            "note": "GitHub"
+          },
+          {
+            "url": "https://gitlab.com/api/v4/users?username=torvalds",
+            "status": 200,
+            "ms": 0,
+            "at": "2026-12-25T05:37:57.406Z",
+            "cached": true,
+            "note": "GitLab"
+          },
+          {
+            "url": "https://keybase.io/_/api/1.0/user/lookup.json?username=torvalds",
+            "status": 200,
+            "ms": 0,
+            "at": "2026-12-25T05:37:57.414Z",
+            "cached": true,
+            "note": "Keybase"
+          },
+          {
+            "url": "https://dev.to/api/users/by_username?url=torvalds",
+            "status": 404,
+            "ms": 84,
+            "at": "2026-12-25T05:39:39.726Z",
+            "note": "DEV.to"
+          },
+          {
+            "url": "https://huggingface.co/api/users/torvalds/overview",
+            "status": 200,
+            "ms": 0,
+            "at": "2026-12-25T05:37:57.413Z",
+            "cached": true,
+            "note": "Hugging Face"
+          },
+          {
+            "url": "https://public.api.bsky.app/xrpc/com.atproto.identity.resolveHandle?handle=torvalds.bsky.social",
+            "status": 200,
+            "ms": 0,
+            "at": "2026-12-25T05:37:57.410Z",
+            "cached": true,
+            "note": "Bluesky"
+          },
+          {
+            "url": "https://codeforces.com/api/user.info?handles=torvalds",
+            "status": 200,
+            "ms": 0,
+            "at": "2026-12-25T05:37:57.409Z",
+            "cached": true,
+            "note": "Codeforces"
+          },
+          {
+            "url": "https://api.stackexchange.com/2.3/users?inname=torvalds&site=stackoverflow&pagesize=5",
+            "status": 200,
+            "ms": 0,
+            "at": "2026-12-25T05:37:57.416Z",
+            "cached": true,
+            "note": "Stack Overflow"
+          },
+          {
+            "url": "https://hacker-news.firebaseio.com/v0/user/torvalds.json",
+            "status": 200,
+            "ms": 0,
+            "at": "2026-12-25T05:37:57.415Z",
+            "cached": true,
+            "note": "Hacker News"
+          },
+          {
+            "url": "https://codeberg.org/api/v1/users/torvalds",
+            "status": 404,
+            "ms": 574,
+            "at": "2026-12-25T05:39:39.767Z",
+            "note": "Codeberg"
+          },
+          {
+            "url": "https://mastodon.social/api/v1/accounts/lookup?acct=torvalds",
+            "status": 200,
+            "ms": 0,
+            "at": "2026-12-25T05:37:57.400Z",
+            "cached": true,
+            "note": "Mastodon (mastodon.social)"
+          },
+          {
+            "url": "https://registry.npmjs.org/-/v1/search?text=maintainer:torvalds&size=1",
+            "status": 200,
+            "ms": 0,
+            "at": "2026-12-25T05:37:57.411Z",
+            "cached": true,
+            "note": "npm"
+          }
+        ],
+        "query": "torvalds",
+        "kind": "username",
+        "addedAt": "2026-12-25T05:39:40.342Z",
+        "prevHash": "8817e92aae096f70a158c5a5f156d04531e97815b8da55800836b9ee5dd02115",
+        "hash": "f023586b15df1841b34c93711c95594337e45a827cfeda077e586ae6b7c26a1f"
+      },
+      {
+        "id": "item-6",
+        "seq": 6,
+        "module": "username-links",
+        "title": "Manual checks",
+        "verdict": "note",
+        "summary": "These services do not answer a keyless cross-origin request, so the tool links to them and does not claim a result either way.",
+        "rows": [
+          {
+            "label": "X",
+            "value": "https://x.com/torvalds",
+            "mono": true,
+            "link": "https://x.com/torvalds"
+          },
+          {
+            "label": "Instagram",
+            "value": "https://instagram.com/torvalds",
+            "mono": true,
+            "link": "https://instagram.com/torvalds"
+          },
+          {
+            "label": "Reddit",
+            "value": "https://reddit.com/user/torvalds",
+            "mono": true,
+            "link": "https://reddit.com/user/torvalds"
+          },
+          {
+            "label": "Telegram",
+            "value": "https://t.me/torvalds",
+            "mono": true,
+            "link": "https://t.me/torvalds"
+          },
+          {
+            "label": "Medium",
+            "value": "https://medium.com/@torvalds",
+            "mono": true,
+            "link": "https://medium.com/@torvalds"
+          },
+          {
+            "label": "YouTube",
+            "value": "https://youtube.com/@torvalds",
+            "mono": true,
+            "link": "https://youtube.com/@torvalds"
+          },
+          {
+            "label": "Pinterest",
+            "value": "https://pinterest.com/torvalds",
+            "mono": true,
+            "link": "https://pinterest.com/torvalds"
+          },
+          {
+            "label": "TikTok",
+            "value": "https://tiktok.com/@torvalds",
+            "mono": true,
+            "link": "https://tiktok.com/@torvalds"
+          },
+          {
+            "label": "Twitch",
+            "value": "https://twitch.tv/torvalds",
+            "mono": true,
+            "link": "https://twitch.tv/torvalds"
+          },
+          {
+            "label": "Kaggle",
+            "value": "https://kaggle.com/torvalds",
+            "mono": true,
+            "link": "https://kaggle.com/torvalds"
+          },
+          {
+            "label": "PyPI",
+            "value": "https://pypi.org/user/torvalds/",
+            "mono": true,
+            "link": "https://pypi.org/user/torvalds/"
+          },
+          {
+            "label": "Docker Hub",
+            "value": "https://hub.docker.com/u/torvalds",
+            "mono": true,
+            "link": "https://hub.docker.com/u/torvalds"
+          },
+          {
+            "label": "LeetCode",
+            "value": "https://leetcode.com/torvalds",
+            "mono": true,
+            "link": "https://leetcode.com/torvalds"
+          },
+          {
+            "label": "HackerRank",
+            "value": "https://hackerrank.com/profile/torvalds",
+            "mono": true,
+            "link": "https://hackerrank.com/profile/torvalds"
+          },
+          {
+            "label": "Behance",
+            "value": "https://behance.net/torvalds",
+            "mono": true,
+            "link": "https://behance.net/torvalds"
+          }
+        ],
+        "data": {
+          "links": [
+            {
+              "label": "X",
+              "url": "https://x.com/torvalds"
+            },
+            {
+              "label": "Instagram",
+              "url": "https://instagram.com/torvalds"
+            },
+            {
+              "label": "Reddit",
+              "url": "https://reddit.com/user/torvalds"
+            },
+            {
+              "label": "Telegram",
+              "url": "https://t.me/torvalds"
+            },
+            {
+              "label": "Medium",
+              "url": "https://medium.com/@torvalds"
+            },
+            {
+              "label": "YouTube",
+              "url": "https://youtube.com/@torvalds"
+            },
+            {
+              "label": "Pinterest",
+              "url": "https://pinterest.com/torvalds"
+            },
+            {
+              "label": "TikTok",
+              "url": "https://tiktok.com/@torvalds"
+            },
+            {
+              "label": "Twitch",
+              "url": "https://twitch.tv/torvalds"
+            },
+            {
+              "label": "Kaggle",
+              "url": "https://kaggle.com/torvalds"
+            },
+            {
+              "label": "PyPI",
+              "url": "https://pypi.org/user/torvalds/"
+            },
+            {
+              "label": "Docker Hub",
+              "url": "https://hub.docker.com/u/torvalds"
+            },
+            {
+              "label": "LeetCode",
+              "url": "https://leetcode.com/torvalds"
+            },
+            {
+              "label": "HackerRank",
+              "url": "https://hackerrank.com/profile/torvalds"
+            },
+            {
+              "label": "Behance",
+              "url": "https://behance.net/torvalds"
+            }
+          ]
+        },
+        "sources": [],
+        "query": "torvalds",
+        "kind": "username",
+        "addedAt": "2026-12-25T05:39:40.342Z",
+        "prevHash": "f023586b15df1841b34c93711c95594337e45a827cfeda077e586ae6b7c26a1f",
+        "hash": "9e3a868d802f03d3944d2c4c5aba7ccaf89546e3cf5295ff3a0bb2130320e7b5"
+      }
+    ],
+    "head": "9e3a868d802f03d3944d2c4c5aba7ccaf89546e3cf5295ff3a0bb2130320e7b5"
+  }
+}

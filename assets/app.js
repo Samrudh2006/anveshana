@@ -10,7 +10,7 @@ import { rdapIp, rdapAsn } from './core/rdap.js';
 import { claimValidation } from './core/claims.js';
 import { runHeaders } from './core/headers.js';
 import * as store from './core/case.js';
-import { buildReportHTML, buildReportJSON, download } from './core/report.js?v=9';
+import { buildReportHTML, buildReportJSON, download } from './core/report.js?v=11';
 import { analyse } from './core/findings.js?v=10';
 import { shortHash } from './core/hash.js';
 
@@ -204,6 +204,28 @@ async function runLookup(raw) {
   renderRail();
 }
 
+// A case file made on the command line opens here, with its chain checked
+// before it is stored: an imported case that cannot verify is not silently
+// accepted, it says so and nothing is written.
+async function importCaseFile(file) {
+  try {
+    const text = await file.text();
+    const doc = JSON.parse(text);
+    const c = doc.case || doc;
+    const v = await store.verifyChain(c);
+    if (!v.ok) {
+      $('#hint').textContent = `That case file does not verify: the chain breaks at item ${v.checked}. Nothing was imported.`;
+      return;
+    }
+    store.importCase(doc);
+    location.hash = `#/case/${c.id}`;
+    renderRail();
+    $('#hint').textContent = `Opened ${c.items.length} item(s) from ${file.name}; chain verified.`;
+  } catch (err) {
+    $('#hint').textContent = `Could not read that case file: ${(err && err.message) || err}`;
+  }
+}
+
 async function runFile(file) {
   app.sections = [];
   app.query = file.name;
@@ -378,7 +400,7 @@ function route() {
         <button type="submit">Investigate</button>
       </form>
       <p class="hint" id="hint">Paste anything. The kind is detected, and only the modules that apply are run. Images: drop one on the box.</p>
-      <div class="dropzone" id="drop">Drop an image to read its metadata, or <label for="file">choose a file<input type="file" id="file" accept="image/*"></label></div>
+      <div class="dropzone" id="drop">Drop an image to read its metadata, or a case file to open it, or <label for="file">choose a file<input type="file" id="file" accept="image/*,application/json"></label></div>
       <details class="dropzone paste" style="margin-top:12px">
         <summary>Paste email headers</summary>
         <textarea id="header-input" spellcheck="false" style="width:100%;min-height:130px;margin:10px 0;padding:10px;border:1px solid var(--line2,#b9ae98);background:var(--card,#fffdf8);color:inherit;font:12.5px/1.5 ui-monospace,Menlo,monospace" placeholder="Paste everything from the top of the message down to the first blank line. Received, Authentication-Results, DKIM-Signature, From, Return-Path and Reply-To are read."></textarea>
@@ -408,7 +430,11 @@ function wireTool() {
     });
   }
   const file = $('#file');
-  if (file) file.addEventListener('change', () => { if (file.files[0]) runFile(file.files[0]); });
+  if (file) file.addEventListener('change', () => {
+    const f = file.files[0];
+    if (!f) return;
+    if (/\.json$/i.test(f.name)) importCaseFile(f); else runFile(f);
+  });
 
   const analyse = $('#analyse-headers');
   if (analyse) analyse.addEventListener('click', () => {
@@ -422,7 +448,8 @@ function wireTool() {
     ['dragleave', 'drop'].forEach((ev) => drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove('over'); }));
     drop.addEventListener('drop', (e) => {
       const f = e.dataTransfer.files && e.dataTransfer.files[0];
-      if (f) runFile(f);
+      if (!f) return;
+      if (/\.json$/i.test(f.name)) importCaseFile(f); else runFile(f);
     });
   }
 

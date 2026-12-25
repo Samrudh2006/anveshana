@@ -105,6 +105,11 @@ its status inside that subject's file, so a rate-limited endpoint cannot pass fo
 stop the rest. `summary.csv` is the index: subject, kind, sections, errors, rate_limited, findings, worst severity, file.
 Rate limits get their own column because "ask again later" is not the same answer as "nothing is there".
 
+**A case made on the command line opens in the browser.** Drop the case file on the workspace, or choose it, and the
+workspace verifies the chain before it stores anything: a file that does not verify is refused with the item where it
+broke, and nothing is written. `tests/browser.mjs` opens the CLI's own case file in Chrome, checks the six rows appear,
+and presses Verify inside the workspace.
+
 **One list, one case.** `--case case.json` writes the whole run as a single case with the same SHA-256 chain the browser
 workspace keeps: every section of every subject, in order, each hash covering the one before it. `anveshana case case.json
 --html report.html` renders that case to the same self-verifying report the browser exports, so a run made on the command
