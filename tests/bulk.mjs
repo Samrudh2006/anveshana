@@ -28,7 +28,7 @@ check('the bulk run finishes and prints a summary', /recognised/.test(stdout), s
 check('a summary file is written', existsSync(join(out, 'summary.csv')));
 const csv = existsSync(join(out, 'summary.csv')) ? readFileSync(join(out, 'summary.csv'), 'utf8').trim().split('\n') : [];
 check('one row per non-comment line', csv.length === 4, `${csv.length - 1} data rows`);
-check('the header names the columns', csv[0] === 'subject,kind,sections,errors,findings,worst,file', csv[0]);
+check('the header names the columns', csv[0] === 'subject,kind,sections,errors,rate_limited,findings,worst,file', csv[0]);
 
 const rows = csv.slice(1).map((line) => line.split('","').map((c) => c.replace(/^"|"$/g, '')));
 const handle = rows.find((r) => r[0] === 'torvalds');
@@ -37,9 +37,9 @@ const junk = rows.find((r) => r[0] === 'this is not a subject!!');
 
 check('a handle is detected as a handle and run', handle && handle[1] === 'username' && Number(handle[2]) > 0, handle && `${handle[1]}, ${handle[2]} sections`);
 check('an IP is detected as an IP and run', ip && ip[1] === 'ip' && Number(ip[2]) > 0, ip && `${ip[1]}, ${ip[2]} sections`);
-check('a line that is not a subject is skipped, not failed', junk && junk[1] === 'unknown' && junk[6] === '', junk && `${junk[1]} -> ${junk[2]} sections`);
+check('a line that is not a subject is skipped, not failed', junk && junk[1] === 'unknown' && junk[7] === '', junk && `${junk[1]} -> ${junk[2]} sections`);
 
-const ipFile = ip ? ip[6] : '';
+const ipFile = ip ? ip[7] : '';
 check('each subject gets its own JSON', ipFile && existsSync(ipFile), ipFile);
 if (ipFile && existsSync(ipFile)) {
   const payload = JSON.parse(readFileSync(ipFile, 'utf8'));
@@ -48,6 +48,7 @@ if (ipFile && existsSync(ipFile)) {
     `${payload.sections.length} sections, ${payload.findings.length} findings`);
 }
 check('one bad line does not stop the rest', rows.filter((r) => Number(r[2]) > 0).length === 2);
+check('a rate limit is counted apart from an error', rows.every((r) => r[4] !== '' && Number(r[4]) >= 0), rows.map((r) => r[4]).join(','));
 
 console.log(`\n${pass}/${pass + fail} bulk checks passed`);
 process.exit(fail ? 1 : 0);

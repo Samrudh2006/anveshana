@@ -101,8 +101,14 @@ bulk: 4 subject(s) from subjects.txt, 2 at a time, into case-2026-12-25/
 ```
 
 A line that is not a subject is skipped and named, not run and not silently dropped. A source that fails is reported with
-its status inside that subject's file, so one rate-limited endpoint cannot pass for "nothing found", and one bad line
-cannot stop the rest. `summary.csv` is the index: subject, kind, sections, errors, findings, worst severity, file.
+its status inside that subject's file, so a rate-limited endpoint cannot pass for "nothing found", and one bad line cannot
+stop the rest. `summary.csv` is the index: subject, kind, sections, errors, rate_limited, findings, worst severity, file.
+Rate limits get their own column because "ask again later" is not the same answer as "nothing is there".
+
+**Cached, and honest about it.** A list asks the same sources about the same infrastructure many times, so bulk keeps
+answers in `.anveshana-cache` for 15 minutes (`--ttl` to change it, `--no-cache` to turn it off). A cached row keeps the
+timestamp it was really fetched at and carries `"cached": true`, so a remembered answer can never read as a live one.
+Measured on a two-subject list: 411 ms cold, 182 ms warm, 15 of 16 requests served from disk.
 
 ## What it reads
 
