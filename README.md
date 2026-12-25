@@ -105,6 +105,20 @@ its status inside that subject's file, so a rate-limited endpoint cannot pass fo
 stop the rest. `summary.csv` is the index: subject, kind, sections, errors, rate_limited, findings, worst severity, file.
 Rate limits get their own column because "ask again later" is not the same answer as "nothing is there".
 
+**One list, one case.** `--case case.json` writes the whole run as a single case with the same SHA-256 chain the browser
+workspace keeps: every section of every subject, in order, each hash covering the one before it. `anveshana case case.json
+--html report.html` renders that case to the same self-verifying report the browser exports, so a run made on the command
+line can be handed to someone who does not have the tool and they can still check it.
+
+```bash
+node bin/anveshana.mjs bulk subjects.txt --out case-2026-12-25 --case case-2026-12-25/case.json
+node bin/anveshana.mjs case case-2026-12-25/case.json --html case-2026-12-25/report.html
+```
+
+Measured on a two-subject list: 6 items chained from 2 subjects, head `9e3a868d802f03d3`; the report opened in Chrome and
+its own Verify button reported "chain intact over 6 item(s), head 9e3a868d802f03d3", which is the same head the CLI
+printed. Editing one item's summary in the file breaks verification at that item, which `tests/bulk-case.mjs` asserts.
+
 **Cached, and honest about it.** A list asks the same sources about the same infrastructure many times, so bulk keeps
 answers in `.anveshana-cache` for 15 minutes (`--ttl` to change it, `--no-cache` to turn it off). A cached row keeps the
 timestamp it was really fetched at and carries `"cached": true`, so a remembered answer can never read as a live one.
