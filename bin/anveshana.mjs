@@ -5,6 +5,7 @@ import { toMisp, dumps } from '../assets/core/misp.js';
 import { analyse } from '../assets/core/findings.js';
 import { useCache, cacheStats } from '../assets/core/http.js';
 import { chainHash } from '../assets/core/hash.js';
+import { scan } from '../assets/core/scan.js';
 import { dirname } from 'node:path';
 
 const argv = process.argv.slice(2);
@@ -23,6 +24,9 @@ function usage() {
   anveshana email  <email>  [--json out.json] [--misp out.json]
   anveshana phone  <number> [--json out.json] [--misp out.json]
   anveshana ip     <address> [--json out.json] [--misp out.json]
+  anveshana scan   <host>    --declare owner|written-permission [--evidence "..."] [--json out.json]
+                                                   active scan of ONE host you own or may test; the
+                                                   declaration is required and is recorded in the output
   anveshana case   <file>    [--html out.html] [--misp out.json]  render a case, or export it to MISP
   anveshana bulk   <file>    [--out dir] [--concurrency 4] [--case case.json] [--no-cache] [--ttl 900]
                                                    one subject per line; answers are
@@ -235,6 +239,28 @@ async function runCase(file, opts) {
 }
 
 // A list is its own command: it decides the kind of each line itself.
+if (cmd === 'scan') {
+  const kind = flag('declare', null);
+  const evidence = flag('evidence', null);
+  const at = new Date().toISOString().slice(0, 16);
+  const declaration = kind ? { kind, target: subject, at, evidence: evidence === true ? null : evidence } : null;
+  let result;
+  try {
+    result = await scan({ target: subject }, declaration, { timeoutMs: Number(flag('timeout', 1500)) });
+  } catch (err) {
+    console.error(String(err.message || err));
+    process.exit(2);
+  }
+  const out = flag('json', null);
+  if (out && out !== true) writeFileSync(out, JSON.stringify(result, null, 2));
+  console.log(`scan of ${result.host}: ${result.open_ports.length} open of ${result.scanned_ports} ports in ${result.took_ms} ms`);
+  if (result.management_surfaces.length) console.log(`  management surfaces: ${result.management_surfaces.join(", ")}`);
+  if (result.certificate) console.log(`  certificate: ${result.certificate.subject} (SANs ${result.certificate.san.length})`);
+  console.log(`  ${result.authorised}`);
+  console.log(`  limits: ${result.limits}`);
+  process.exit(0);
+}
+
 if (cmd === 'case') {
   await runCase(subject, {
     html: typeof flag('html') === 'string' ? flag('html') : undefined,
