@@ -27,5 +27,14 @@ check("an authorised scan of a host with nothing on the scanned ports opens none
 check("it reports what it did not cover", result.limits.includes("global index"), true);
 check("the case statement names the host", result.authorised.includes("127.0.0.1"), true);
 check("claims are shaped for the graph", Array.isArray(result.claims), true);
+// Silence must not read as closure. 192.0.2.1 is TEST-NET-1: reserved, routed
+// nowhere, so every port times out. A scan of it has to say it could not see,
+// not that the host is closed.
+const dark = await scan({ target: "192.0.2.1" }, { kind: "owner", target: "192.0.2.1", at }, { timeoutMs: 200 });
+check("a host that answers nothing is marked inconclusive, not clean", dark.reachability.inconclusive, true);
+check("no port is claimed open on an unreachable host", dark.open_ports.length, 0);
+check("the silence is counted, not dropped", dark.reachability.unanswered > 0, true);
+check("a claim records the unanswered scan", dark.claims.some((c) => c.field === "scan_reachability" && c.value === "unreachable"), true);
+
 console.log(failed ? failed + " checks failed" : "all scan checks passed");
 process.exit(failed ? 1 : 0);
