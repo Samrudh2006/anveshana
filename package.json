@@ -16,7 +16,11 @@
     "test:findings": "node tests/findings.mjs",
     "test:bulk": "node tests/bulk.mjs",
     "test:cache": "node tests/cache.mjs",
-    "test:bulk-case": "node tests/bulk-case.mjs"
+    "test:bulk-case": "node tests/bulk-case.mjs",
+    "test:phone": "node tests/phone.mjs",
+    "test:authorize": "node tests/authorize.mjs",
+    "test:scan": "node tests/scan.mjs",
+    "test:gate": "node tests/authorize.mjs && node tests/scan.mjs && node tests/phone.mjs"
   },
   "bin": {
     "anveshana": "bin/anveshana.mjs"
