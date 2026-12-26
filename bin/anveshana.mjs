@@ -253,7 +253,11 @@ if (cmd === 'scan') {
   }
   const out = flag('json', null);
   if (out && out !== true) writeFileSync(out, JSON.stringify(result, null, 2));
-  console.log(`scan of ${result.host}: ${result.open_ports.length} open of ${result.scanned_ports} ports in ${result.took_ms} ms`);
+  const reach = result.reachability || {};
+  const silence = reach.inconclusive
+    ? `\n  ${reach.unanswered} of ${result.scanned_ports} ports gave no answer (${reach.refused} refused): that is an unanswered scan, not a closed host`
+    : "";
+  console.log(`scan of ${result.host}: ${result.open_ports.length} open of ${result.scanned_ports} ports in ${result.took_ms} ms${silence}`);
   if (result.management_surfaces.length) console.log(`  management surfaces: ${result.management_surfaces.join(", ")}`);
   if (result.certificate) console.log(`  certificate: ${result.certificate.subject} (SANs ${result.certificate.san.length})`);
   console.log(`  ${result.authorised}`);

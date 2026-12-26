@@ -85,6 +85,23 @@ export async function scan(request, declaration, options = {}) {
 
   const results = await Promise.all(PORTS.map((p) => connect(addresses[0], p.port, timeoutMs)));
   const open = results.filter((r) => r.open);
+
+  // A closed port refuses the connection. A port that neither accepts nor refuses
+  // has told us nothing: the network in between is dropping the packets. Without
+  // this distinction "0 open" reads as a clean host when it may only mean the
+  // scan could not reach it, which is the one answer a scanner must never invent.
+  const tally = {};
+  for (const r of results) {
+    const key = r.open ? "open" : (r.error || "error");
+    tally[key] = (tally[key] || 0) + 1;
+  }
+  const refused = results.filter((r) => !r.open && r.error === "ECONNREFUSED").length;
+  const answered = open.length + refused;
+  const unanswered = results.filter((r) => !r.open && r.error !== "ECONNREFUSED").length;
+  // Silence is not closure. A port that timed out is unknown, and a scan whose
+  // open list is empty while ports went unanswered has not shown the host is
+  // closed - it has shown the scan could not see.
+  const inconclusive = open.length === 0 && unanswered > 0;
   const cert = open.some((r) => r.port === 443) ? await certificate(host, timeoutMs) : null;
 
   const claims = [];
@@ -102,12 +119,24 @@ export async function scan(request, declaration, options = {}) {
     }
   }
 
+  if (inconclusive) {
+    claims.push({
+      field: "scan_reachability", value: "unreachable", source: "live scan", source_class: "official",
+      at: new Date().toISOString(),
+      evidence: {
+        outcome: tally, refused, unanswered,
+        note: unanswered + " of the " + PORTS.length + " ports accepted no connection and refused none, so their state is unknown: a closed port refuses, while a network that blocks egress, a firewall that drops, or a host that is down all time out. An empty open list here is an unanswered scan, not a clean host."
+      }
+    });
+  }
+
   return {
     host,
     addresses,
     authorised: decision.statement,
     scanned_ports: PORTS.length,
     open_ports: open.map((r) => r.port),
+    reachability: { outcome: tally, answered, refused, unanswered, inconclusive },
     management_surfaces: open.filter((r) => MANAGEMENT.has(r.port)).map((r) => r.port),
     certificate: cert,
     claims,
