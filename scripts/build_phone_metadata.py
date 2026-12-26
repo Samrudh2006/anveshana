@@ -23,6 +23,8 @@ SRC = "https://raw.githubusercontent.com/google/libphonenumber/master/resources/
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "phone-metadata.json")
 CARRIER_OUT = os.path.join(os.path.dirname(OUT), "carrier-metadata.json")
 CARRIER_SRC = "https://raw.githubusercontent.com/google/libphonenumber/master/resources/carrier/en/%s.txt"
+INDIA_SRC = "https://raw.githubusercontent.com/hstsethi/in-mob-prefix/main/data/%sxxx-in-mob-prefix.csv"
+INDIA_OUT = os.path.join(os.path.dirname(OUT), "india-circle.json")
 
 
 def lengths(block: str) -> list[int]:
@@ -88,6 +90,39 @@ def main() -> int:
         json.dump(carriers, fh, separators=(",", ":"))
     print("%d calling codes with a carrier prefix table, %d prefixes, written to %s" % (
         len(carriers), sum(len(v) for v in carriers.values()), os.path.relpath(CARRIER_OUT)))
+    # India telecom circles: 4-digit series -> operator and licensed service area.
+    # CC BY 4.0, hstsethi/in-mob-prefix, which compiles DoT, TRAI and Wikipedia
+    # data; attribution travels on the page next to the figure.
+    import csv
+    import io
+    operators = {"RJ": "Reliance Jio", "AR": "Airtel", "VF": "Vodafone Idea", "VI": "Vodafone Idea",
+                 "BS": "BSNL", "BSNL": "BSNL", "MT": "MTNL", "TN": "Telenor", "AC": "Aircel",
+                 "TT": "Tata Teleservices", "ID": "Idea", "VC": "Vodafone"}
+    circles = {"AP": "Andhra Pradesh", "AS": "Assam", "BR": "Bihar", "CG": "Chhattisgarh", "DL": "Delhi",
+               "GJ": "Gujarat", "HP": "Himachal Pradesh", "HR": "Haryana", "JK": "Jammu and Kashmir",
+               "KA": "Karnataka", "KL": "Kerala", "KO": "Kolkata", "MH": "Maharashtra", "MP": "Madhya Pradesh",
+               "MU": "Mumbai", "NE": "North East", "OR": "Odisha", "PB": "Punjab", "RJ": "Rajasthan",
+               "TN": "Tamil Nadu", "UE": "Uttar Pradesh East", "UW": "Uttar Pradesh West", "WB": "West Bengal"}
+    india: dict[str, list] = {}
+    for first in "6789":
+        try:
+            with urllib.request.urlopen(INDIA_SRC % first, timeout=30) as fh:
+                text = fh.read().decode("utf-8", "replace")
+        except Exception:
+            continue
+        for row in csv.DictReader(io.StringIO(text)):
+            series = (row.get("series") or "").strip()
+            if not series.isdigit():
+                continue
+            op = (row.get("operator") or "").strip()
+            ci = (row.get("circle") or "").strip()
+            if not op and not ci:
+                continue
+            india[series] = [operators.get(op, op or None), circles.get(ci, ci or None)]
+    with open(INDIA_OUT, "w", encoding="utf-8") as fh:
+        json.dump(india, fh, separators=(",", ":"))
+    print("%d India series written to %s (CC BY 4.0, hstsethi/in-mob-prefix)" % (
+        len(india), os.path.relpath(INDIA_OUT)))
     return 0
 
 

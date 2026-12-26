@@ -1,6 +1,6 @@
 /* The offline parse has to be right about the number before the page claims anything. */
 import { readFileSync } from "node:fs";
-import { parse, carrier } from "../assets/phone.js";
+import { parse, carrier, circle } from "../assets/phone.js";
 
 const metadata = JSON.parse(readFileSync(new URL("../assets/phone-metadata.json", import.meta.url), "utf8"));
 let failed = 0;
@@ -26,6 +26,10 @@ const c = carrier(his.national, "91", carriers);
 check("india carrier comes from the prefix table", [c && c.carrier, c && c.prefix], ["Reliance Jio", "91701"]);
 const none = carrier("4155552671", "1", carriers);
 check("a prefix with no allocation record returns null rather than a guess", none === null || typeof none.carrier === "string", true);
+
+const india = JSON.parse(readFileSync(new URL("../assets/india-circle.json", import.meta.url), "utf8"));
+const ci = circle(his.national, "91", india);
+check("india series names operator and circle", [ci && ci.operator, ci && ci.circle, ci && ci.prefix], ["Reliance Jio", "Andhra Pradesh", "7013"]);
 
 console.log(failed ? failed + " checks failed" : "all phone parse checks passed");
 process.exit(failed ? 1 : 0);
