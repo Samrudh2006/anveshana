@@ -21,6 +21,8 @@ import urllib.request
 
 SRC = "https://raw.githubusercontent.com/google/libphonenumber/master/resources/PhoneNumberMetadata.xml"
 OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "assets", "phone-metadata.json")
+CARRIER_OUT = os.path.join(os.path.dirname(OUT), "carrier-metadata.json")
+CARRIER_SRC = "https://raw.githubusercontent.com/google/libphonenumber/master/resources/carrier/en/%s.txt"
 
 
 def lengths(block: str) -> list[int]:
@@ -65,6 +67,27 @@ def main() -> int:
         json.dump(out, fh, separators=(",", ":"))
     print("%d territories over %d calling codes written to %s" % (
         sum(len(v) for v in out.values()), len(out), os.path.relpath(OUT)))
+    carriers: dict[str, dict[str, str]] = {}
+    for code in sorted(out):
+        try:
+            with urllib.request.urlopen(CARRIER_SRC % code, timeout=20) as fh:
+                text = fh.read().decode("utf-8", "replace")
+        except Exception:
+            continue
+        pairs = {}
+        for line in text.splitlines():
+            line = line.strip()
+            if not line or line.startswith("#") or "|" not in line:
+                continue
+            prefix, name = line.split("|", 1)
+            if prefix.strip().isdigit() and name.strip():
+                pairs[prefix.strip()] = name.strip()
+        if pairs:
+            carriers[code] = pairs
+    with open(CARRIER_OUT, "w", encoding="utf-8") as fh:
+        json.dump(carriers, fh, separators=(",", ":"))
+    print("%d calling codes with a carrier prefix table, %d prefixes, written to %s" % (
+        len(carriers), sum(len(v) for v in carriers.values()), os.path.relpath(CARRIER_OUT)))
     return 0
 
 

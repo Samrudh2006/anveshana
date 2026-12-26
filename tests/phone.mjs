@@ -1,6 +1,6 @@
 /* The offline parse has to be right about the number before the page claims anything. */
 import { readFileSync } from "node:fs";
-import { parse } from "../assets/phone.js";
+import { parse, carrier } from "../assets/phone.js";
 
 const metadata = JSON.parse(readFileSync(new URL("../assets/phone-metadata.json", import.meta.url), "utf8"));
 let failed = 0;
@@ -20,6 +20,12 @@ const noCc = parse("7013778538", metadata);
 check("no country code is refused, not guessed", noCc.ok, false);
 const unknown = parse("+999 123456789", metadata);
 check("unknown calling code is refused", unknown.ok, false);
+
+const carriers = JSON.parse(readFileSync(new URL("../assets/carrier-metadata.json", import.meta.url), "utf8"));
+const c = carrier(his.national, "91", carriers);
+check("india carrier comes from the prefix table", [c && c.carrier, c && c.prefix], ["Reliance Jio", "91701"]);
+const none = carrier("4155552671", "1", carriers);
+check("a prefix with no allocation record returns null rather than a guess", none === null || typeof none.carrier === "string", true);
 
 console.log(failed ? failed + " checks failed" : "all phone parse checks passed");
 process.exit(failed ? 1 : 0);

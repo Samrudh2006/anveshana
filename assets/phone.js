@@ -54,8 +54,21 @@ export function parse(raw, metadata) {
   };
 }
 
+export function carrier(national, code, carriers) {
+  const digits = code + national;
+  const table = (carriers || {})[code];
+  if (!table) return null;
+  let best = null;
+  for (const prefix of Object.keys(table)) {
+    if (digits.startsWith(prefix) && (!best || prefix.length > best.length)) best = prefix;
+  }
+  if (!best) return null;
+  return { prefix: best, carrier: table[best],
+           note: "prefix mapping from libphonenumber's carrier data, not a live lookup: it says which carrier the number was allocated to, not which network it is on today" };
+}
+
 export const UNAVAILABLE = [
-  { what: "live carrier", why: "needs a keyed provider: Twilio Lookups, numverify or IPQualityScore; every one of them returned 401 without a key when tested on 26 Dec 2026" },
+  { what: "live carrier and whether the number is still in service", why: "the carrier below is the allocation record, not a live lookup; a live one needs a keyed provider (Twilio Lookups, numverify, IPQualityScore), and every one of them returned 401 without a key when tested on 26 Dec 2026" },
   { what: "crowdsourced name tag", why: "needs a Truecaller account or API; the name is submitted by users and is not an official record even when it exists" },
   { what: "breach exposure", why: "needs a keyed breach API (Have I Been Pwned and similar); no keyless source returned data when tested" },
   { what: "complaints and public mentions", why: "the sites that carry them block scraping; DuckDuckGo's HTML endpoint answered with a bot check, not results" },
