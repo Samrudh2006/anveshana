@@ -1,0 +1,71 @@
+/* Phone numbers, parsed offline.
+ *
+ * The numbering data is assets/phone-metadata.json, generated from Google's
+ * libphonenumber metadata (Apache-2.0, https://github.com/google/libphonenumber)
+ * by scripts/build_phone_metadata.py: calling code, region, and the national
+ * number patterns for mobile, fixed line and VoIP.
+ *
+ * What this can answer without a network: whether the number is well formed,
+ * which country it belongs to, and which line type its national part matches.
+ * What it cannot answer without a key: the live carrier, whether the number is
+ * still in service, whether it appears in a breach, and any crowdsourced name.
+ * Those are labelled in the page rather than guessed at.
+ */
+const NAME_RE = /^\+?([0-9][0-9\s\-().]*[0-9])$/;
+
+function digitsOnly(raw) {
+  return String(raw).replace(/[^\d+]/g, "").replace(/(?!^)\+/g, "");
+}
+
+export function parse(raw, metadata) {
+  const text = String(raw).trim();
+  if (!NAME_RE.test(text)) {
+    return { ok: false, reason: "not a phone number: use digits, spaces, dashes or brackets, with a leading + and the country code" };
+  }
+  const cleaned = text.replace(/[^\d+]/g, "");
+  if (!cleaned.startsWith("+")) {
+    return { ok: false, reason: "no country code: write the number with its country code, for example +91 for India, rather than guessing which country it belongs to" };
+  }
+  const rest = cleaned.slice(1);
+  const codes = Object.keys(metadata).sort((a, b) => b.length - a.length);
+  const matched = codes.find((code) => rest.startsWith(code));
+  if (!matched) return { ok: false, reason: "unknown country calling code" };
+  const national = rest.slice(matched.length);
+  if (!national) return { ok: false, reason: "country code with no national number" };
+  const len = national.length;
+  const candidates = [];
+  for (const t of metadata[matched]) {
+    const types = ["mobile", "fixed", "voip"].filter((k) => (t[k] || []).includes(len));
+    if (types.length) candidates.push({ region: t.region, types });
+  }
+  if (!candidates.length) {
+    const anyLengths = [...new Set(metadata[matched].flatMap((t) => t.any || []))].sort((a, b) => a - b);
+    return { ok: true, valid: false, code: "+" + matched, national,
+             reason: "the country code is known but " + len + " digits is not one of its published national lengths (" + anyLengths.join(", ") + ")" };
+  }
+  const best = candidates[0];
+  return {
+    ok: true, valid: true, code: "+" + matched, national, region: best.region,
+    types: best.types,
+    type: best.types.length === 1 ? best.types[0] : best.types.join(" or "),
+    ambiguous: best.types.length > 1,
+    otherRegions: candidates.slice(1).map((c) => c.region),
+    source: "libphonenumber possible-length metadata (Apache-2.0), parsed in this page"
+  };
+}
+
+export const UNAVAILABLE = [
+  { what: "live carrier", why: "needs a keyed provider: Twilio Lookups, numverify or IPQualityScore; every one of them returned 401 without a key when tested on 26 Dec 2026" },
+  { what: "crowdsourced name tag", why: "needs a Truecaller account or API; the name is submitted by users and is not an official record even when it exists" },
+  { what: "breach exposure", why: "needs a keyed breach API (Have I Been Pwned and similar); no keyless source returned data when tested" },
+  { what: "complaints and public mentions", why: "the sites that carry them block scraping; DuckDuckGo's HTML endpoint answered with a bot check, not results" },
+  { what: "tower location, IMEI, MAC address", why: "not available to anyone outside a carrier or law enforcement; a page that shows these for a phone number is inventing them" }
+];
+
+export const FOOTPRINT = [
+  { label: "Google", url: (n) => "https://www.google.com/search?q=%22" + encodeURIComponent(n) + "%22" },
+  { label: "Bing", url: (n) => "https://www.bing.com/search?q=%22" + encodeURIComponent(n) + "%22" },
+  { label: "DuckDuckGo", url: (n) => "https://duckduckgo.com/?q=%22" + encodeURIComponent(n) + "%22" },
+  { label: "GitHub code search", url: (n) => "https://github.com/search?q=" + encodeURIComponent(n) + "&type=code" },
+  { label: "Have I Been Pwned (manual)", url: () => "https://haveibeenpwned.com/" }
+];

@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>anveshana - phone numbers, parsed offline</title>
+<meta name="description" content="Parse a phone number offline: country, region, whether the national part matches a published length, and what each further lookup would need.">
+<link rel="icon" href="favicon.svg">
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="theme.css">
+<style>
+.top{border-bottom:1px solid currentColor;opacity:.95}
+.hrow{display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:18px}
+.brand{font-weight:700;text-decoration:none;letter-spacing:.02em}
+.top nav{display:flex;gap:18px;font-size:13px}
+.top nav a{text-decoration:none;opacity:.8}
+.top nav a:hover{opacity:1}
+main{padding:28px 0 40px}
+h1{font-size:34px;letter-spacing:-.02em;margin:0 0 8px}
+.lede{max-width:70ch;opacity:.85;margin:0 0 22px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 22px}
+.row label{font-size:13px;opacity:.8;width:100%}
+.row input{font:15px ui-monospace,monospace;padding:10px 12px;border:1px solid currentColor;background:transparent;color:inherit;min-width:280px}
+.row button{font:13px/1 ui-monospace,monospace;letter-spacing:.05em;text-transform:uppercase;padding:11px 16px;border:1px solid currentColor;background:transparent;color:inherit;cursor:pointer}
+.panel{border:1px solid currentColor;border-radius:0;padding:18px 20px;margin:0 0 18px;opacity:.95}
+.panel h2{font-size:18px;margin:0 0 12px}
+dl{display:grid;grid-template-columns:170px 1fr;gap:8px 18px;margin:0}
+dt{font:12px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.06em;opacity:.65}
+dd{margin:0}
+ul{margin:0;padding-left:20px}
+li{margin:6px 0}
+.sub{font-size:13px;opacity:.75;margin:10px 0 0}
+.chip{display:inline-block;margin:0 10px 6px 0;text-decoration:none;border-bottom:1px solid currentColor}
+.bottom{border-top:1px solid currentColor;padding:14px 0;font-size:12.5px;opacity:.8}
+.wrap{max-width:900px;margin:0 auto;padding:0 22px}
+</style>
+</head>
+<body>
+<header class="top"><div class="wrap hrow">
+  <a class="brand" href="./">anveshana</a>
+  <nav><a href="./">workspace</a><a href="app.html">open a case</a></nav>
+</div></header>
+<main class="wrap">
+  <h1>Phone numbers, parsed here.</h1>
+  <p class="lede">Country, region and whether the national part matches a published length - all from numbering-plan metadata in this page, so it works with no network and no key. What needs a key is listed underneath, with the reason, rather than shown as if it were a result.</p>
+
+  <form id="phone-form" class="row">
+    <label for="phone">Number with its country code</label>
+    <input id="phone" type="text" inputmode="tel" autocomplete="off" spellcheck="false" placeholder="+91 70137 78538">
+    <button type="submit">Parse</button>
+  </form>
+
+  <section id="result" class="panel" hidden>
+    <h2 id="result-title"></h2>
+    <dl id="result-facts"></dl>
+    <p class="sub" id="result-source"></p>
+  </section>
+
+  <section class="panel">
+    <h2>What this page will not do</h2>
+    <ul id="unavailable"></ul>
+  </section>
+
+  <section class="panel">
+    <h2>Footprint searches</h2>
+    <p class="sub">These open a search on another site. They are links, not results: nothing here has checked whether the number appears.</p>
+    <p id="footprint"></p>
+  </section>
+</main>
+<footer class="bottom"><div class="wrap">
+  <p>anveshana &middot; numbering data from libphonenumber (Apache-2.0) &middot; <a href="./">workspace</a></p>
+</div></footer>
+<script type="module">
+import { parse, UNAVAILABLE, FOOTPRINT } from "./assets/phone.js";
+const meta = await (await fetch("./assets/phone-metadata.json")).json();
+const form = document.getElementById("phone-form");
+const result = document.getElementById("result");
+const facts = document.getElementById("result-facts");
+document.getElementById("unavailable").innerHTML = UNAVAILABLE
+  .map((u) => "<li><b>" + u.what + "</b> - " + u.why + "</li>").join("");
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  const value = document.getElementById("phone").value;
+  const r = parse(value, meta);
+  result.hidden = false;
+  const title = document.getElementById("result-title");
+  if (!r.ok) {
+    title.textContent = "Not parsed";
+    facts.innerHTML = "<dt>why</dt><dd>" + r.reason + "</dd>";
+    document.getElementById("result-source").textContent = "";
+    document.getElementById("footprint").innerHTML = "";
+    return;
+  }
+  title.textContent = r.valid ? "Valid for " + r.region : "Not a valid national number";
+  const rows = [
+    ["country code", r.code],
+    ["national part", r.national],
+    ["region", r.region || "-"],
+    ["line type", r.valid ? (r.ambiguous ? r.type + " (the published lengths coincide, so this cannot tell them apart)" : r.type) : "-"],
+    ["valid", r.valid ? "yes" : "no"]
+  ];
+  if (!r.valid) rows.push(["why", r.reason]);
+  facts.innerHTML = rows.map(([k, v]) => "<dt>" + k + "</dt><dd>" + String(v) + "</dd>").join("");
+  document.getElementById("result-source").textContent = r.source || "";
+  document.getElementById("footprint").innerHTML = FOOTPRINT
+    .map((f) => '<a class="chip" href="' + f.url(value.trim()) + '" rel="noopener noreferrer" target="_blank">' + f.label + "</a>")
+    .join(" ");
+});
+</script>
+</body>
+</html>
