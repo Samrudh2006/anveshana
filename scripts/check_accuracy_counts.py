@@ -57,6 +57,13 @@ for site, v in by.items():
     width = round(470 * n / 12, 1)
     want(page, f'width="{width}" height="14" fill="#DE8A2B"', f"index.html bar width for {site}")
 want(page, ">all six</button>", "index.html service filter")
+# The repo facts are filled from the GitHub API by system.js, which is the only
+# script index.html loads. A loader in a file the page never loads looks fine and
+# does nothing, which is how this went out wrong once.
+sysjs = (root / "system.js").read_text(encoding="utf-8")
+want(page, 'id="fact-commit"', "index.html repo facts")
+want(sysjs, "fact-commit", "system.js repo facts loader")
+want(sysjs, "api.github.com/repos/Samrudh2006/anveshana", "system.js repo facts source")
 for site, v in by.items():
     n = v["tp"] + v["fp"] + v["fn"] + v["tn"]
     want(doc, f"| {site} | {v['tp']} | {v['fp']} | {v['fn']} | {v['tn']} | {n}/{n} |", "ACCURACY.md table")

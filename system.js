@@ -421,3 +421,41 @@
   })();
 
 })();
+
+// Repo facts in the accuracy block: licence, open issues and the last commit are
+// claims about the repository, so they are read from the GitHub API when the page
+// loads. The values written into the markup are the 24 Dec build's, kept only for
+// the case where that call fails - a page stating a stale build time beside fresh
+// numbers is the same defect as a stale count, just smaller.
+(function () {
+  var box = document.querySelector('.sys-facts');
+  if (!box) return;
+  function set(id, text) { var el = document.getElementById(id); if (el) el.textContent = text; }
+  function api(path) {
+    return fetch('https://api.github.com/repos/Samrudh2006/anveshana' + path, {
+      headers: { Accept: 'application/vnd.github+json' }
+    });
+  }
+  function load() {
+    api('').then(function (r) {
+      if (!r.ok) return null;
+      return r.json();
+    }).then(function (j) {
+      if (!j) return null;
+      set('fact-licence', (j.license && j.license.spdx_id) || 'none stated');
+      set('fact-issues', String(j.open_issues_count));
+      set('fact-status', 'read live just now');
+      return api('/commits/main');
+    }).then(function (c) {
+      if (!c || !c.ok) return null;
+      return c.json();
+    }).then(function (k) {
+      if (!k) return;
+      set('fact-commit', k.sha.slice(0, 7) + ' \u00b7 ' + k.commit.committer.date);
+    }).catch(function () {
+      // Offline or rate-limited: the build-time values stay, and the label says as of when.
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
+  else load();
+})();
