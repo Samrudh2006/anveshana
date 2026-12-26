@@ -47,6 +47,16 @@ want(page, f"{tp} true positives, 0 false positives over {scored} scored checks"
 want(page, f"{tn} true negatives, 0 false negatives", "index.html")
 want(page, f"0 false positives of {scored}", "index.html")
 want(app, f"over {scored}\n        scored checks of {checks}", "assets/app.js")
+# The chart draws a bar per scored service, so a scored service missing a bar is
+# the chart being wrong. 470 is the track width and 12 the checks per service.
+for site, v in by.items():
+    n = v["tp"] + v["fp"] + v["fn"] + v["tn"]
+    if n != 12:
+        continue
+    want(page, f">{site}</text>", f"index.html chart bar for {site}")
+    width = round(470 * n / 12, 1)
+    want(page, f'width="{width}" height="14" fill="#DE8A2B"', f"index.html bar width for {site}")
+want(page, ">all six</button>", "index.html service filter")
 for site, v in by.items():
     n = v["tp"] + v["fp"] + v["fn"] + v["tn"]
     want(doc, f"| {site} | {v['tp']} | {v['fp']} | {v['fn']} | {v['tn']} | {n}/{n} |", "ACCURACY.md table")

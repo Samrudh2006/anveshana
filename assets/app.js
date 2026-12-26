@@ -599,12 +599,41 @@ function autoRun() {
 
 // Boot once: the module can be ready before or after DOMContentLoaded, and
 // running both paths started every lookup twice.
+// Repo facts in the accuracy block: licence, open issues and the last commit are
+// claims about the repository, so they are read from the GitHub API on load. The
+// values written into the page are the 24 Dec build's, kept only for the case
+// where that call fails - a page stating a stale build time beside fresh numbers
+// is the same defect as a stale count, just smaller.
+async function fillRepoFacts() {
+  const box = document.querySelector('.sys-facts');
+  if (!box) return;
+  const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+  const api = (path) => fetch('https://api.github.com/repos/Samrudh2006/anveshana' + path,
+    { headers: { Accept: 'application/vnd.github+json' } });
+  try {
+    const r = await api('');
+    if (!r.ok) return;
+    const j = await r.json();
+    set('fact-licence', (j.license && j.license.spdx_id) || 'none stated');
+    set('fact-issues', String(j.open_issues_count));
+    set('fact-status', 'read live just now');
+    const c = await api('/commits/main');
+    if (c.ok) {
+      const k = await c.json();
+      set('fact-commit', k.sha.slice(0, 7) + ' \u00b7 ' + k.commit.committer.date);
+    }
+  } catch (e) {
+    // Offline or rate-limited: the build-time values stay, and the label says as of when.
+  }
+}
+
 let booted = false;
 function boot() {
   if (booted) return;
   booted = true;
   route();
   autoRun();
+  fillRepoFacts();
 }
 
 window.addEventListener('hashchange', route);
