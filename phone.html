@@ -71,14 +71,15 @@ li{margin:6px 0}
   <p>anveshana &middot; numbering data from libphonenumber (Apache-2.0) &middot; <a href="./">workspace</a></p>
 </div></footer>
 <script type="module">
-import { parse, UNAVAILABLE, FOOTPRINT } from "./assets/phone.js";
+import { parse, carrier, UNAVAILABLE, FOOTPRINT } from "./assets/phone.js";
 const meta = await (await fetch("./assets/phone-metadata.json")).json();
+let carriers = null;
 const form = document.getElementById("phone-form");
 const result = document.getElementById("result");
 const facts = document.getElementById("result-facts");
 document.getElementById("unavailable").innerHTML = UNAVAILABLE
   .map((u) => "<li><b>" + u.what + "</b> - " + u.why + "</li>").join("");
-form.addEventListener("submit", (e) => {
+form.addEventListener("submit", async (e) => {
   e.preventDefault();
   const value = document.getElementById("phone").value;
   const r = parse(value, meta);
@@ -100,6 +101,12 @@ form.addEventListener("submit", (e) => {
     ["valid", r.valid ? "yes" : "no"]
   ];
   if (!r.valid) rows.push(["why", r.reason]);
+  if (r.valid) {
+    if (!carriers) carriers = await (await fetch("./assets/carrier-metadata.json")).json();
+    const c = carrier(r.national, r.code.slice(1), carriers);
+    rows.push(["carrier", c ? c.carrier + " (prefix " + c.prefix + ")" : "no allocation record for this prefix in the published carrier data"]);
+    if (c) rows.push(["carrier source", c.note]);
+  }
   facts.innerHTML = rows.map(([k, v]) => "<dt>" + k + "</dt><dd>" + String(v) + "</dd>").join("");
   document.getElementById("result-source").textContent = r.source || "";
   document.getElementById("footprint").innerHTML = FOOTPRINT
