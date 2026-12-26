@@ -216,7 +216,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
     <div class="cost">
       <div><span>endpoints called</span><b data-count>24</b></div>
       <div><span>keys required</span><b data-count>0</b></div>
-      <div><span>handle checks correct</span><b data-count>48 / 48</b></div>
+      <div><span>handle checks correct</span><b data-count>59 / 59</b></div>
       <div><span>test run</span><b data-count>2.8 s</b></div>
       <div><span>source requests</span><b data-count>54</b></div>
       <div><span>bytes on a server</span><b data-count>0</b></div>
@@ -249,13 +249,14 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
   <p class="sys-kicker">the verdict, and its measurement time</p>
   <div class="sys-verdict sys-glow sys-glow--soft">
     <div class="top">
-      <div class="grade">PASS &middot; 48 of 48<span><small>handle module, the one module with a ground truth</small></span></div>
-      <div class="stamp"><b>measured 2026-12-24, UTC</b>date recorded in ACCURACY.md; the harness writes the date, not the clock time</div>
+      <div class="grade">PASS &middot; 59 of 59<span><small>handle module, the one module with a ground truth</small></span></div>
+      <div class="stamp"><b>measured 2026-12-25, UTC</b>date recorded in ACCURACY.md; the harness writes the date, not the clock time</div>
     </div>
     <table>
       <thead><tr><th>check</th><th>result</th><th>what it costs</th></tr></thead>
       <tbody>
-        <tr><td>github, hackernews, huggingface, keybase</td><td>12/12 each</td><td class="cost">nothing: 16 true positives and 32 true negatives, no false positive or false negative</td></tr>
+        <tr><td>github, hackernews, huggingface, keybase</td><td>12/12 each</td><td class="cost">nothing: 19 true positives and 40 true negatives across the five services that settle checks, no false positive or false negative</td></tr>
+        <tr><td>mastodon</td><td>11/12</td><td class="cost">one check leaves the scored set; its page could not settle that handle either way</td></tr>
         <tr><td>dev.to</td><td>unscored</td><td class="cost">twelve checks leave the scored set; its page renders a shell for any handle, so an independent verdict is impossible</td></tr>
         <tr><td>rate limits</td><td>11 errored</td><td class="cost">eleven checks cannot be judged; a 429 is reported as a failed check, never as absence</td></tr>
         <tr><td>the other five modules</td><td>not measured</td><td class="cost">no accuracy number exists for domain, email, phone, IP or image; the page says so instead of implying one</td></tr>
@@ -269,17 +270,17 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
     </div>
   </div>
   <div class="figrow">
-    <div class="fig sys-glow"><span class="n" data-count>48</span><span class="l">scored, all correct</span></div>
-    <div class="fig ex"><span class="n" data-count>61</span><span class="l">excluded, unsettleable</span></div>
+    <div class="fig sys-glow"><span class="n" data-count>59</span><span class="l">scored, all correct</span></div>
+    <div class="fig ex"><span class="n" data-count>74</span><span class="l">excluded, unsettleable</span></div>
     <div class="fig ex"><span class="n" data-count>11</span><span class="l">errored, rate limits</span></div>
   </div>
   <div class="bars">
-    <div class="bar"><span class="trk"><i data-bar="40"></i></span></div>
-    <div class="bar ex"><span class="trk"><i data-bar="50.83"></i></span></div>
-    <div class="bar er"><span class="trk"><i data-bar="9.17"></i></span></div>
+    <div class="bar"><span class="trk"><i data-bar="40.97"></i></span></div>
+    <div class="bar ex"><span class="trk"><i data-bar="51.39"></i></span></div>
+    <div class="bar er"><span class="trk"><i data-bar="7.64"></i></span></div>
   </div>
   <p class="note">Twelve handles against twelve services. Only the 59 the profile page can settle are scored, and all
-  48 are correct. The 61 excluded are services that answer 200 for any handle; the 11 errors are rate limits.
+  59 are correct. The 74 excluded are services that answer 200 for any handle; the 11 errors are rate limits.
   Counting either as wins would have inflated the number. Source: ACCURACY.md, the 144 rows behind it:
   node tests/accuracy.mjs.</p>
   <div class="stripwrap">
@@ -299,9 +300,9 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
       </div>
       <div id="pv-chart" role="tabpanel" aria-labelledby="tb-chart">
         <figure class="sys-chart">
-          <svg viewBox="0 0 720 214" role="img" aria-label="Correct verdicts per service out of twelve checks. github, hackernews, huggingface and keybase 12 of 12. dev.to is unscored because its page cannot settle the question."><text x="0" y="26" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">github</text><rect x="116" y="14" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="14" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="25" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="60" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">hackernews</text><rect x="116" y="48" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="48" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="59" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="94" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">huggingface</text><rect x="116" y="82" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="82" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="93" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="128" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">keybase</text><rect x="116" y="116" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="116" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="127" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="162" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">dev.to</text><rect x="116" y="150" width="470" height="14" fill="none" stroke="#B8B3AA" stroke-dasharray="3 3"/><text x="598" y="161" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#8D5C29">unscored</text></svg>
+          <svg viewBox="0 0 720 214" role="img" aria-label="Correct verdicts per service out of twelve checks. github, hackernews, huggingface and keybase 12 of 12. dev.to is unscored because its page cannot settle the question. mastodon scores 11 of 12 and is in the table below."><text x="0" y="26" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">github</text><rect x="116" y="14" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="14" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="25" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="60" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">hackernews</text><rect x="116" y="48" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="48" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="59" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="94" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">huggingface</text><rect x="116" y="82" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="82" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="93" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="128" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">keybase</text><rect x="116" y="116" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="116" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="127" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="162" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">dev.to</text><rect x="116" y="150" width="470" height="14" fill="none" stroke="#B8B3AA" stroke-dasharray="3 3"/><text x="598" y="161" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#8D5C29">unscored</text></svg>
           <figcaption>Correct verdicts per service, out of twelve checks each. Source: ACCURACY.md, per-service
-          table, measured 24 Dec 2026 &middot; dev.to is drawn as an empty slot because its page cannot settle the
+          table, measured 25 Dec 2026 &middot; dev.to is drawn as an empty slot because its page cannot settle the
           question, and an unscored service is not a zero. On a narrow screen the chart scrolls sideways; the table tab
           holds the same numbers as text.</figcaption>
         </figure>
@@ -309,10 +310,10 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
       <div id="pv-table" role="tabpanel" aria-labelledby="tb-table" hidden>
         <table class="svctab">
           <thead><tr><th>service</th><th>correct</th><th>the counts behind it</th></tr></thead>
-          <tbody><tr data-tag="scored"><td class="sv">github</td><td class="sc">12/12</td><td><details class="sys-more"><summary>raw counts</summary><p><b>6</b> true positive &middot; <b>0</b> false positive &middot; <b>0</b> false negative &middot; <b>6</b> true negative</p></details></td></tr><tr data-tag="scored"><td class="sv">hackernews</td><td class="sc">12/12</td><td><details class="sys-more"><summary>raw counts</summary><p><b>3</b> true positive &middot; <b>0</b> false positive &middot; <b>0</b> false negative &middot; <b>9</b> true negative</p></details></td></tr><tr data-tag="scored"><td class="sv">huggingface</td><td class="sc">12/12</td><td><details class="sys-more"><summary>raw counts</summary><p><b>3</b> true positive &middot; <b>0</b> false positive &middot; <b>0</b> false negative &middot; <b>9</b> true negative</p></details></td></tr><tr data-tag="scored"><td class="sv">keybase</td><td class="sc">12/12</td><td><details class="sys-more"><summary>raw counts</summary><p><b>4</b> true positive &middot; <b>0</b> false positive &middot; <b>0</b> false negative &middot; <b>8</b> true negative</p></details></td></tr><tr data-tag="unscored"><td class="sv">dev.to</td><td class="sc">unscored</td><td><details class="sys-more"><summary>raw counts</summary><p>no counts: the profile page cannot settle this service</p></details></td></tr></tbody>
+          <tbody><tr data-tag="scored"><td class="sv">github</td><td class="sc">12/12</td><td><details class="sys-more"><summary>raw counts</summary><p><b>6</b> true positive &middot; <b>0</b> false positive &middot; <b>0</b> false negative &middot; <b>6</b> true negative</p></details></td></tr><tr data-tag="scored"><td class="sv">hackernews</td><td class="sc">12/12</td><td><details class="sys-more"><summary>raw counts</summary><p><b>3</b> true positive &middot; <b>0</b> false positive &middot; <b>0</b> false negative &middot; <b>9</b> true negative</p></details></td></tr><tr data-tag="scored"><td class="sv">huggingface</td><td class="sc">12/12</td><td><details class="sys-more"><summary>raw counts</summary><p><b>3</b> true positive &middot; <b>0</b> false positive &middot; <b>0</b> false negative &middot; <b>9</b> true negative</p></details></td></tr><tr data-tag="scored"><td class="sv">keybase</td><td class="sc">12/12</td><td><details class="sys-more"><summary>raw counts</summary><p><b>4</b> true positive &middot; <b>0</b> false positive &middot; <b>0</b> false negative &middot; <b>8</b> true negative</p></details></td></tr><tr data-tag="scored"><td class="sv">mastodon</td><td class="sc">11/12</td><td><details class="sys-more"><summary>raw counts</summary><p><b>3</b> true positive &middot; <b>0</b> false positive &middot; <b>0</b> false negative &middot; <b>8</b> true negative &middot; <b>1</b> unsettleable</p></details></td></tr><tr data-tag="unscored"><td class="sv">dev.to</td><td class="sc">unscored</td><td><details class="sys-more"><summary>raw counts</summary><p>no counts: the profile page cannot settle this service</p></details></td></tr></tbody>
         </table>
-        <p class="note">Same rows as the chart, with the four counts each one is built from. Source: ACCURACY.md,
-        per-service table, 24 Dec 2026.</p>
+        <p class="note">Same rows as the chart, plus mastodon, with the four counts each one is built from. Source: ACCURACY.md,
+        per-service table, 25 Dec 2026.</p>
       </div>
   </div>
 </div></section>
@@ -341,12 +342,12 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
     <aside>
       <div class="stats">
         <div class="sys-card sys-card--stat"><span class="n"><span class="sys-tt" tabindex="0">144<span class="tip"><b>ACCURACY.md</b> &middot; 25 Dec 2026 &middot; 12 handles against 12 services</span></span></span><span class="l">checks run</span></div>
-        <div class="sys-card sys-card--stat"><span class="n"><span class="sys-tt" tabindex="0">48<span class="tip"><b>ACCURACY.md</b> &middot; 24 Dec 2026 &middot; only the checks a profile page can settle</span></span></span><span class="l">scored</span></div>
-        <div class="sys-card sys-card--stat"><span class="n"><span class="sys-tt" tabindex="0">0<span class="tip"><b>ACCURACY.md</b> &middot; 24 Dec 2026 &middot; accounts reported that do not exist</span></span></span><span class="l">false positives</span></div>
+        <div class="sys-card sys-card--stat"><span class="n"><span class="sys-tt" tabindex="0">59<span class="tip"><b>ACCURACY.md</b> &middot; 25 Dec 2026 &middot; only the checks a profile page can settle</span></span></span><span class="l">scored</span></div>
+        <div class="sys-card sys-card--stat"><span class="n"><span class="sys-tt" tabindex="0">0<span class="tip"><b>ACCURACY.md</b> &middot; 25 Dec 2026 &middot; accounts reported that do not exist</span></span></span><span class="l">false positives</span></div>
       </div>
       <div class="sys-card sys-card--claim">
         <blockquote>A false positive sends an investigator to a stranger's profile and invites a wrong attribution.</blockquote>
-        <cite>ACCURACY.md, 24 Dec 2026 &middot; why precision is the number</cite>
+        <cite>ACCURACY.md, 25 Dec 2026 &middot; why precision is the number</cite>
       </div>
       <figure class="sys-card artband">
         <img src="art/register-band.svg" alt="Generated artwork, not a screenshot: a ruled paper register with a DNS lookup chain drawn across it, joining a subject to its address records, name servers and certificate log." width="1200" height="220">
@@ -374,7 +375,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
   <p class="sys-kicker">the set behind the number</p>
   <h2 class="sys-h2">Twelve handles, six of which exist.</h2>
   <div class="sys-board">
-    <div class="head"><span>the scored set, in the order the test runs it</span><span>measured 2026-12-24 &middot; latest entry 2026-12-24</span></div>
+    <div class="head"><span>the scored set, in the order the test runs it</span><span>measured 2026-12-25 &middot; latest entry 2026-12-25</span></div>
     <ol>
       <li><span>torvalds</span><span class="v">exists, found</span></li>
       <li><span>sindresorhus</span><span class="v">exists, found</span></li>
@@ -401,10 +402,10 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
         <td class="why">19 true positives, 0 false positives over 59 scored checks.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/anveshana/blob/main/ACCURACY.md">ACCURACY.md</a></td></tr>
       <tr><td class="crit">Recall is 100% on the scored set</td><td><span class="st met">met</span></td>
-        <td class="why">32 true negatives, 0 false negatives; the Hacker News fallback finds the two the API returns null for.</td>
+        <td class="why">40 true negatives, 0 false negatives; the Hacker News fallback finds the two the API returns null for.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/anveshana/blob/main/ACCURACY.md">ACCURACY.md</a></td></tr>
       <tr><td class="crit">No account was reported that does not exist</td><td><span class="st met">met</span></td>
-        <td class="why">0 false positives of 48; the module prefers "no account" over a guess.</td>
+        <td class="why">0 false positives of 59; the module prefers "no account" over a guess.</td>
         <td class="proof"><a href="https://github.com/Samrudh2006/anveshana/blob/main/ACCURACY.md">ACCURACY.md</a></td></tr>
       <tr><td class="crit">The number generalises past twelve handles</td><td><span class="st unmet">unmet</span></td>
         <td class="why">Six real handles and six invented ones, chosen by hand. It is a statement about this sample.</td>
@@ -446,7 +447,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
   </div>
   <div class="sys-card sys-card--claim" style="margin-top:var(--sp-5);max-width:70ch">
     <blockquote>The comparison against SpiderFoot, theHarvester, Maigret, Sherlock and the rest is not done.</blockquote>
-    <cite>ACCURACY.md, 24 Dec 2026 &middot; the position this page takes, in the project's own words</cite>
+    <cite>ACCURACY.md, 25 Dec 2026 &middot; the position this page takes, in the project's own words</cite>
   </div>
   <p class="note">Where it loses: reach. A search engine covers the indexed web and is faster; anveshana is
   twenty-four CORS-bound endpoints with no accuracy number on five of its six modules, and ACCURACY.md says so.</p>

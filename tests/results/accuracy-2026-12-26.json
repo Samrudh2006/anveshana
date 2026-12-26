@@ -1,0 +1,921 @@
+{
+  "summary": {
+    "date": "2026-12-26",
+    "handles": 12,
+    "realHandles": 6,
+    "fakeHandles": 6,
+    "services": 12,
+    "checksRun": 144,
+    "scored": 59,
+    "unverifiable": 74,
+    "toolErrors": 11,
+    "tp": 19,
+    "fp": 0,
+    "fn": 0,
+    "tn": 40,
+    "precision": "100.0%",
+    "recall": "100.0%",
+    "accuracy": "100.0%",
+    "falsePositiveRate": "0.0%",
+    "falseNegativeRate": "0.0%"
+  },
+  "bySite": {
+    "github": {
+      "tp": 6,
+      "fp": 0,
+      "fn": 0,
+      "tn": 6
+    },
+    "keybase": {
+      "tp": 4,
+      "fp": 0,
+      "fn": 0,
+      "tn": 8
+    },
+    "huggingface": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 9
+    },
+    "hackernews": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 9
+    },
+    "mastodon": {
+      "tp": 3,
+      "fp": 0,
+      "fn": 0,
+      "tn": 8
+    }
+  },
+  "rows": [
+    {
+      "handle": "torvalds",
+      "site": "github",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "torvalds",
+      "site": "gitlab",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "torvalds",
+      "site": "keybase",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "torvalds",
+      "site": "devto",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "torvalds",
+      "site": "huggingface",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "torvalds",
+      "site": "bluesky",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "torvalds",
+      "site": "codeforces",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "torvalds",
+      "site": "stackoverflow",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "torvalds",
+      "site": "hackernews",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "torvalds",
+      "site": "codeberg",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "torvalds",
+      "site": "mastodon",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "torvalds",
+      "site": "npm",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "sindresorhus",
+      "site": "github",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "sindresorhus",
+      "site": "gitlab",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "sindresorhus",
+      "site": "keybase",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "sindresorhus",
+      "site": "devto",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "sindresorhus",
+      "site": "huggingface",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "sindresorhus",
+      "site": "bluesky",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "sindresorhus",
+      "site": "codeforces",
+      "tool": "error",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "sindresorhus",
+      "site": "stackoverflow",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "sindresorhus",
+      "site": "hackernews",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "sindresorhus",
+      "site": "codeberg",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "sindresorhus",
+      "site": "mastodon",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "sindresorhus",
+      "site": "npm",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "gaearon",
+      "site": "github",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "gaearon",
+      "site": "gitlab",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "gaearon",
+      "site": "keybase",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "gaearon",
+      "site": "devto",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "gaearon",
+      "site": "huggingface",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "gaearon",
+      "site": "bluesky",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "gaearon",
+      "site": "codeforces",
+      "tool": "error",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "gaearon",
+      "site": "stackoverflow",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "gaearon",
+      "site": "hackernews",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "gaearon",
+      "site": "codeberg",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "gaearon",
+      "site": "mastodon",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "gaearon",
+      "site": "npm",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "tj",
+      "site": "github",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "tj",
+      "site": "gitlab",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "tj",
+      "site": "keybase",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "tj",
+      "site": "devto",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "tj",
+      "site": "huggingface",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "tj",
+      "site": "bluesky",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "tj",
+      "site": "codeforces",
+      "tool": "error",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "tj",
+      "site": "stackoverflow",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "tj",
+      "site": "hackernews",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "tj",
+      "site": "codeberg",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "tj",
+      "site": "mastodon",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "tj",
+      "site": "npm",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "mathiasbynens",
+      "site": "github",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "mathiasbynens",
+      "site": "gitlab",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "mathiasbynens",
+      "site": "keybase",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "mathiasbynens",
+      "site": "devto",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "mathiasbynens",
+      "site": "huggingface",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "mathiasbynens",
+      "site": "bluesky",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "mathiasbynens",
+      "site": "codeforces",
+      "tool": "error",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "mathiasbynens",
+      "site": "stackoverflow",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "mathiasbynens",
+      "site": "hackernews",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "mathiasbynens",
+      "site": "codeberg",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "mathiasbynens",
+      "site": "mastodon",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "mathiasbynens",
+      "site": "npm",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "kentcdodds",
+      "site": "github",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "kentcdodds",
+      "site": "gitlab",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "kentcdodds",
+      "site": "keybase",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "kentcdodds",
+      "site": "devto",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "kentcdodds",
+      "site": "huggingface",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "kentcdodds",
+      "site": "bluesky",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "kentcdodds",
+      "site": "codeforces",
+      "tool": "error",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "kentcdodds",
+      "site": "stackoverflow",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "kentcdodds",
+      "site": "hackernews",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "kentcdodds",
+      "site": "codeberg",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "kentcdodds",
+      "site": "mastodon",
+      "tool": "exists",
+      "truth": "exists"
+    },
+    {
+      "handle": "kentcdodds",
+      "site": "npm",
+      "tool": "exists",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "anveshana-probe-7f3k9",
+      "site": "github",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "anveshana-probe-7f3k9",
+      "site": "gitlab",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "anveshana-probe-7f3k9",
+      "site": "keybase",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "anveshana-probe-7f3k9",
+      "site": "devto",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "anveshana-probe-7f3k9",
+      "site": "huggingface",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "anveshana-probe-7f3k9",
+      "site": "bluesky",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "anveshana-probe-7f3k9",
+      "site": "codeforces",
+      "tool": "error",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "anveshana-probe-7f3k9",
+      "site": "stackoverflow",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "anveshana-probe-7f3k9",
+      "site": "hackernews",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "anveshana-probe-7f3k9",
+      "site": "codeberg",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "anveshana-probe-7f3k9",
+      "site": "mastodon",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "anveshana-probe-7f3k9",
+      "site": "npm",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "zzq-nonexistent-4t8m2",
+      "site": "github",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "zzq-nonexistent-4t8m2",
+      "site": "gitlab",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "zzq-nonexistent-4t8m2",
+      "site": "keybase",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "zzq-nonexistent-4t8m2",
+      "site": "devto",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "zzq-nonexistent-4t8m2",
+      "site": "huggingface",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "zzq-nonexistent-4t8m2",
+      "site": "bluesky",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "zzq-nonexistent-4t8m2",
+      "site": "codeforces",
+      "tool": "error",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "zzq-nonexistent-4t8m2",
+      "site": "stackoverflow",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "zzq-nonexistent-4t8m2",
+      "site": "hackernews",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "zzq-nonexistent-4t8m2",
+      "site": "codeberg",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "zzq-nonexistent-4t8m2",
+      "site": "mastodon",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "zzq-nonexistent-4t8m2",
+      "site": "npm",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "qqvv-xyz-9931a",
+      "site": "github",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "qqvv-xyz-9931a",
+      "site": "gitlab",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "qqvv-xyz-9931a",
+      "site": "keybase",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "qqvv-xyz-9931a",
+      "site": "devto",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "qqvv-xyz-9931a",
+      "site": "huggingface",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "qqvv-xyz-9931a",
+      "site": "bluesky",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "qqvv-xyz-9931a",
+      "site": "codeforces",
+      "tool": "error",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "qqvv-xyz-9931a",
+      "site": "stackoverflow",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "qqvv-xyz-9931a",
+      "site": "hackernews",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "qqvv-xyz-9931a",
+      "site": "codeberg",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "qqvv-xyz-9931a",
+      "site": "mastodon",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "qqvv-xyz-9931a",
+      "site": "npm",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "probe-handle-0000z",
+      "site": "github",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "probe-handle-0000z",
+      "site": "gitlab",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "probe-handle-0000z",
+      "site": "keybase",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "probe-handle-0000z",
+      "site": "devto",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "probe-handle-0000z",
+      "site": "huggingface",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "probe-handle-0000z",
+      "site": "bluesky",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "probe-handle-0000z",
+      "site": "codeforces",
+      "tool": "error",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "probe-handle-0000z",
+      "site": "stackoverflow",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "probe-handle-0000z",
+      "site": "hackernews",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "probe-handle-0000z",
+      "site": "codeberg",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "probe-handle-0000z",
+      "site": "mastodon",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "probe-handle-0000z",
+      "site": "npm",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "nonexistent-8k2lp",
+      "site": "github",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "nonexistent-8k2lp",
+      "site": "gitlab",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "nonexistent-8k2lp",
+      "site": "keybase",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "nonexistent-8k2lp",
+      "site": "devto",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "nonexistent-8k2lp",
+      "site": "huggingface",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "nonexistent-8k2lp",
+      "site": "bluesky",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "nonexistent-8k2lp",
+      "site": "codeforces",
+      "tool": "error",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "nonexistent-8k2lp",
+      "site": "stackoverflow",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "nonexistent-8k2lp",
+      "site": "hackernews",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "nonexistent-8k2lp",
+      "site": "codeberg",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "nonexistent-8k2lp",
+      "site": "mastodon",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "nonexistent-8k2lp",
+      "site": "npm",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "ghost-user-77qq",
+      "site": "github",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "ghost-user-77qq",
+      "site": "gitlab",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "ghost-user-77qq",
+      "site": "keybase",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "ghost-user-77qq",
+      "site": "devto",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "ghost-user-77qq",
+      "site": "huggingface",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "ghost-user-77qq",
+      "site": "bluesky",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "ghost-user-77qq",
+      "site": "codeforces",
+      "tool": "error",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "ghost-user-77qq",
+      "site": "stackoverflow",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "ghost-user-77qq",
+      "site": "hackernews",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "ghost-user-77qq",
+      "site": "codeberg",
+      "tool": "absent",
+      "truth": "unverifiable"
+    },
+    {
+      "handle": "ghost-user-77qq",
+      "site": "mastodon",
+      "tool": "absent",
+      "truth": "absent"
+    },
+    {
+      "handle": "ghost-user-77qq",
+      "site": "npm",
+      "tool": "absent",
+      "truth": "unverifiable"
+    }
+  ],
+  "misses": []
+}

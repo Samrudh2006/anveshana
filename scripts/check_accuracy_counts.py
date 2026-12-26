@@ -1,0 +1,57 @@
+#!/usr/bin/env python3
+"""Fail when the accuracy numbers in ACCURACY.md or the README stop matching the run record.
+
+The numbers are computed from the committed run at tests/results/accuracy-*.json,
+never retyped: scored checks, true positives, true negatives, excluded and errored
+all come from that file, and every per-service row is checked against it too.
+"""
+import json
+import pathlib
+import re
+import sys
+
+root = pathlib.Path(__file__).resolve().parent.parent
+runs = sorted((root / "tests/results").glob("accuracy-*.json"))
+if not runs:
+    sys.exit("no run record at tests/results/accuracy-*.json - refusing to pass without one")
+data = json.loads(runs[-1].read_text(encoding="utf-8"))
+summary = data.get("summary", data)
+rows = data["rows"]
+checks = summary["checksRun"]
+scored = sum(1 for r in rows if r.get("truth") in ("exists", "absent"))
+errors = sum(1 for r in rows if r.get("tool") == "error")
+unverifiable = sum(1 for r in rows if r.get("truth") == "unverifiable" and r.get("tool") != "error")
+by = data["bySite"]
+tp = sum(v["tp"] for v in by.values())
+tn = sum(v["tn"] for v in by.values())
+
+doc = (root / "ACCURACY.md").read_text(encoding="utf-8")
+readme = (root / "README.md").read_text(encoding="utf-8")
+bad = []
+def want(text, needle, label):
+    if needle not in text:
+        bad.append(f"{label}: expected {needle!r}")
+
+want(doc, f"| Scored checks | {scored} of {checks} |", "ACCURACY.md")
+want(doc, f"| True positives / true negatives | {tp} / {tn} |", "ACCURACY.md")
+want(doc, f"| Unverifiable | {unverifiable} |", "ACCURACY.md")
+want(doc, f"100% over {scored}.", "ACCURACY.md")
+want(readme, f"over {checks} checks, {scored} of them scoreable", "README.md")
+want(readme, f"dumps all {checks} rows", "README.md")
+want(readme, f"{unverifiable} checks were excluded", "README.md")
+want(readme, f"Another {errors} errored", "README.md")
+page = (root / "index.html").read_text(encoding="utf-8")
+app = (root / "assets/app.js").read_text(encoding="utf-8")
+want(page, f"{scored} scored of {checks}", "index.html")
+want(page, f"{tp} true positives, 0 false positives over {scored} scored checks", "index.html")
+want(page, f"{tn} true negatives, 0 false negatives", "index.html")
+want(page, f"0 false positives of {scored}", "index.html")
+want(app, f"over {scored}\n        scored checks of {checks}", "assets/app.js")
+for site, v in by.items():
+    n = v["tp"] + v["fp"] + v["fn"] + v["tn"]
+    want(doc, f"| {site} | {v['tp']} | {v['fp']} | {v['fn']} | {v['tn']} | {n}/{n} |", "ACCURACY.md table")
+if bad:
+    print("\n".join(bad))
+    print(f"from {runs[-1].name}: scored={scored} tp={tp} tn={tn} unverifiable={unverifiable} errors={errors}")
+    raise SystemExit(1)
+print(f"{runs[-1].name}: {scored} of {checks} scored, {tp} tp, {tn} tn, {unverifiable} excluded, {errors} errored - ACCURACY.md and README agree")

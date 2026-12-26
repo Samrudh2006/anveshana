@@ -116,8 +116,8 @@ function renderResults() {
         <p class="claim-note">Every run also includes the claim validator: the fields a "full report" site prints
         (IMEI, MAC address, owner address, tower locations, personality) with the reason none of them can be derived
         from the input.</p>
-        <p class="measured">The handle module is measured, not asserted: <b>100% precision, 100% recall</b> over 48
-        scored checks of 120, where the tool's answer comes from each service's API and the ground truth comes from that
+        <p class="measured">The handle module is measured, not asserted: <b>100% precision, 100% recall</b> over 59
+        scored checks of 144, where the tool's answer comes from each service's API and the ground truth comes from that
         service's own profile page, fetched separately. <a href="https://github.com/Samrudh2006/anveshana/blob/main/ACCURACY.md" target="_blank" rel="noopener">ACCURACY.md</a></p>
       </div>`;
     return;
