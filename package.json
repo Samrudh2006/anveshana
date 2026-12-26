@@ -1,9 +1,29 @@
 {
   "name": "anveshana",
   "version": "1.0.0",
-  "private": true,
   "description": "OSINT investigation workspace",
+  "license": "MIT",
+  "author": {
+    "name": "Venkata Satya Samrudh Dwivedula",
+    "email": "samrudhdwivedula12@gmail.com",
+    "url": "https://github.com/Samrudh2006"
+  },
+  "homepage": "https://samrudh2006.github.io/anveshana/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Samrudh2006/anveshana.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Samrudh2006/anveshana/issues"
+  },
+  "private": true,
   "type": "module",
+  "bin": {
+    "anveshana": "bin/anveshana.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "scripts": {
     "test": "node tests/live.mjs",
     "serve": "node tests/serve.mjs",
@@ -21,12 +41,6 @@
     "test:authorize": "node tests/authorize.mjs",
     "test:scan": "node tests/scan.mjs",
     "test:gate": "node tests/authorize.mjs && node tests/scan.mjs && node tests/phone.mjs"
-  },
-  "bin": {
-    "anveshana": "bin/anveshana.mjs"
-  },
-  "engines": {
-    "node": ">=18"
   },
   "dependencies": {
     "libphonenumber-js": "^1.12.31"

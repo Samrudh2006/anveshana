@@ -20,6 +20,20 @@ git clone https://github.com/Samrudh2006/anveshana && cd anveshana && npm instal
 node bin/anveshana.mjs handle torvalds --json out.json --csv out.csv
 ```
 
+To get `anveshana` as a command instead of a path:
+
+```bash
+git clone https://github.com/Samrudh2006/anveshana && cd anveshana
+npm pack
+npm install -g --prefix "$HOME/.local" ./anveshana-1.0.0.tgz
+"$HOME/.local/bin/anveshana" phone +918123456789   # or: anveshana domain example.com
+```
+
+That is the route proven to work without root. Two that do not: `npm link` needs a
+writable global prefix, and a bare `npm install -g .` copies the folder without its
+`node_modules`, so `anveshana phone` answers `phone needs libphonenumber-js`. Installing
+the packed tarball brings the dependency with it.
+
 Or with nothing installed: **[samrudh2006.github.io/anveshana](https://samrudh2006.github.io/anveshana/)** runs the same modules in the browser. No backend, no account, no API key, no paid plan.
 
 ### Install a standalone binary
