@@ -202,7 +202,7 @@ The handle module is the one place a tool like this usually asks to be trusted. 
 | keybase | 4 | 0 | 0 | 8 | 12/12 |
 | devto | - | - | - | - | unscored: the page cannot settle it |
 
-Read the sample size. Six real handles and six invented ones is a statement about a small set, not a promise about all of GitHub. 61 checks were excluded because the profile page cannot settle the question (GitLab, Bluesky and DEV.to render a profile shell with a 200 for any handle, and Stack Overflow's profile page is a search page), and 11 errored at the service. Scoring against a rule known to be wrong would inflate the number, so they are excluded instead.
+Read the sample size. Six real handles and six invented ones is a statement about a small set, not a promise about all of GitHub. 74 checks were excluded because the profile page cannot settle the question: GitLab, Bluesky and DEV.to render a profile shell with a 200 for any handle, Stack Overflow's profile page is a search page, npm and Codeberg settled no handle at all, and one Mastodon check settled nothing. Another 11 errored at the service, all but one of them on codeforces. Scoring against a rule known to be wrong would inflate the number, so they are excluded instead.
 
 This is also the second run. The first published 95.0% accuracy and 82.4% recall over 60 scored checks. The difference is two real fixes (Hacker News accounts that exist but never posted now fall back to the profile page, and a DEV.to miss that was the test's own bug) and a measurement that stopped counting unverifiable wins as wins. [ACCURACY.md](ACCURACY.md) has the sample, the method, the per-service table, every mismatch and the reproduce command.
 
@@ -242,7 +242,7 @@ This is validation against MISP's library and type matrix, not an import into a 
 
 theHarvester, SpiderFoot and Maltego already do OSINT collection, and this does not replace them. Anveshana sits beside them for the case where someone wants an answer in a browser tab with no install, no key and no account: one input, twenty-four keyless sources, and every line carrying the URL, status, round-trip time and timestamp it came from, so a finding can be checked instead of believed.
 
-What it publishes that they do not: handle recall 82.4% → 100% and accuracy 95.0% → 100% over 120 checks, 48 of them scoreable, after the profile-page fallback ([ACCURACY.md](ACCURACY.md)); a hash-chained case report; and a MISP event per run that PyMISP parses. [COMPARISON.md](COMPARISON.md) reads the complaint clusters in the existing tools from their issue trackers and says which ones this answers.
+What it publishes that they do not: handle recall 82.4% → 100% and accuracy 95.0% → 100% over 144 checks, 59 of them scoreable, after the profile-page fallback ([ACCURACY.md](ACCURACY.md)); a hash-chained case report; and a MISP event per run that PyMISP parses. [COMPARISON.md](COMPARISON.md) reads the complaint clusters in the existing tools from their issue trackers and says which ones this answers.
 
 ## What it will not do
 
@@ -304,7 +304,7 @@ npm install
 npm test
 ```
 
-That prints the sections each module produced, the number of source requests, and writes `/tmp/anveshana-live.json`. `node tests/accuracy.mjs` re-runs the handle measurement and dumps all 120 rows.
+That prints the sections each module produced, the number of source requests, and writes `/tmp/anveshana-live.json`. `node tests/accuracy.mjs` re-runs the handle measurement and dumps all 144 rows.
 
 ## Layout
 

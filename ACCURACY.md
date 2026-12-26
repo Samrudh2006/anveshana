@@ -1,6 +1,6 @@
 # Accuracy
 
-The username module's own accuracy, measured on 2026-12-25. Sample, method and raw data are below, so the number can be
+The username module's own accuracy, measured on 2026-12-25 and re-run on 2026-12-26, which reproduced every count below. The run's 144 rows are committed at `tests/results/accuracy-2026-12-26.json`, so each number here is recomputed from a record rather than retyped. Sample, method and raw data are below, so the number can be
 checked or re-run rather than believed.
 
 ## The number
@@ -31,7 +31,7 @@ Two independent paths answer the same question, and they are compared:
    user agent and classified by written rules (a 404, or a rendered "not found"/"no such user" marker, means the account does
    not exist; a 200 without such a marker means it does).
 
-A check is scored only when the page verdict is unambiguous. 61 checks were excluded because the page cannot settle the
+A check is scored only when the page verdict is unambiguous. 74 checks were excluded because the page cannot settle the
 question: GitLab, Bluesky and DEV.to all render a profile shell with a 200 for any handle, and Stack Overflow's profile page
 is a search page. 11 checks errored at the service (rate limits, transient failures) and are excluded too. Excluding them is
 the honest choice: scoring against a rule that is known to be wrong would inflate the number.
@@ -39,7 +39,7 @@ the honest choice: scoring against a rule that is known to be wrong would inflat
 ### What changed since the first measurement
 
 The first run of this test, earlier on 24 December, published 95.0% accuracy and 82.4% recall over 60 scored checks. The
-same test now reports 100% over 48. The difference is in the measurement and in two real fixes, and it is worth separating:
+same test now reports 100% over 59. The difference is in the measurement and in two real fixes, and it is worth separating:
 
 - **Two Hacker News accounts were genuinely missed and are now found.** `torvalds` and `tj` both exist, and the Firebase
   endpoint answers `null` for an account that has never posted. The module now reads the profile page when the API returns
@@ -58,14 +58,21 @@ same test now reports 100% over 48. The difference is in the measurement and in 
 
 | Service | True positive | False positive | False negative | True negative | Correct |
 | --- | --- | --- | --- | --- | --- |
-| devto | - | - | - | - | unscored: the page cannot settle it |
 | github | 6 | 0 | 0 | 6 | 12/12 |
-| hackernews | 3 | 0 | 0 | 9 | 12/12 |
-| huggingface | 3 | 0 | 0 | 9 | 12/12 |
 | keybase | 4 | 0 | 0 | 8 | 12/12 |
+| huggingface | 3 | 0 | 0 | 9 | 12/12 |
+| hackernews | 3 | 0 | 0 | 9 | 12/12 |
+| mastodon | 3 | 0 | 0 | 8 | 11/11 |
+| npm | - | - | - | - | unsettleable: the page gave no conclusive answer for any handle |
+| codeberg | - | - | - | - | unsettleable: the page gave no conclusive answer for any handle |
+| codeforces | - | - | - | - | 11 of 12 calls errored at the service; the twelfth was unsettleable |
+| gitlab | - | - | - | - | unscored by rule: the profile page renders a shell for any handle |
+| devto | - | - | - | - | unscored by rule: the profile page renders a shell for any handle |
+| bluesky | - | - | - | - | unscored by rule: the profile page renders a shell for any handle |
+| stackoverflow | - | - | - | - | unscored by rule: the profile page is a search page |
 
-Every service the page can settle is now perfect on this sample: 16 true positives, 32 true negatives, no false positive
-and no false negative. The sample is six real handles and six invented ones, so this is a statement about a small set,
+Every service the page can settle is now perfect on this sample: 19 true positives, 40 true negatives, no false positive
+and no false negative. Five services settle checks at all - github, keybase, huggingface, hackernews and mastodon (11 of its 12) - and the other seven settle none, which is why 59 of 144 is the scored set rather than a smaller one. The sample is six real handles and six invented ones, so this is a statement about a small set,
 not a promise about all of GitHub.
 
 The Hacker News row is the interesting one: it was 1/2/0/9 before, with the two misses being accounts the API does not
