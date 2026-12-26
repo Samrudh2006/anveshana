@@ -263,10 +263,10 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
       </tbody>
     </table>
     <div class="sys-facts">
-      <span>repo facts, fetched at build time <b>2026-12-24T13:52:29Z</b></span>
-      <span>licence <b>MIT</b></span>
-      <span>open issues <b>0</b></span>
-      <span>last commit <b>2026-12-24T13:52:29Z</b></span>
+      <span>repo facts, read live from the GitHub API <b id="fact-status">as of 2026-12-24T13:52:29Z</b></span>
+      <span>licence <b id="fact-licence">MIT</b></span>
+      <span>open issues <b id="fact-issues">0</b></span>
+      <span>last commit <b id="fact-commit">2026-12-24T13:52:29Z</b></span>
     </div>
   </div>
   <div class="figrow">
@@ -289,7 +289,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
   </div>
   <div class="persvc" id="persvc">
     <div class="sys-chips" data-filter="#persvc" role="group" aria-label="filter services">
-      <button class="sys-chip" type="button" data-f="all" aria-pressed="true">all five</button>
+      <button class="sys-chip" type="button" data-f="all" aria-pressed="true">all six</button>
       <button class="sys-chip" type="button" data-f="scored">scored</button>
       <button class="sys-chip" type="button" data-f="unscored">unscored</button>
     </div>
@@ -300,7 +300,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
       </div>
       <div id="pv-chart" role="tabpanel" aria-labelledby="tb-chart">
         <figure class="sys-chart">
-          <svg viewBox="0 0 720 214" role="img" aria-label="Correct verdicts per service out of twelve checks. github, hackernews, huggingface and keybase 12 of 12. dev.to is unscored because its page cannot settle the question. mastodon scores 11 of 12 and is in the table below."><text x="0" y="26" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">github</text><rect x="116" y="14" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="14" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="25" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="60" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">hackernews</text><rect x="116" y="48" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="48" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="59" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="94" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">huggingface</text><rect x="116" y="82" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="82" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="93" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="128" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">keybase</text><rect x="116" y="116" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="116" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="127" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="162" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">dev.to</text><rect x="116" y="150" width="470" height="14" fill="none" stroke="#B8B3AA" stroke-dasharray="3 3"/><text x="598" y="161" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#8D5C29">unscored</text></svg>
+          <svg viewBox="0 0 720 248" role="img" aria-label="Correct verdicts per service out of twelve checks. github, hackernews, huggingface and keybase 12 of 12, mastodon 11 of 12. dev.to is unscored because its page cannot settle the question."><text x="0" y="26" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">github</text><rect x="116" y="14" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="14" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="25" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="60" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">hackernews</text><rect x="116" y="48" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="48" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="59" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="94" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">huggingface</text><rect x="116" y="82" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="82" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="93" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="128" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">keybase</text><rect x="116" y="116" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="116" width="470.0" height="14" fill="#DE8A2B"/><text x="596" y="127" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">12/12</text><text x="0" y="162" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">mastodon</text><rect x="116" y="150" width="470" height="14" fill="none" stroke="#B8B3AA"/><rect x="116" y="150" width="430.8" height="14" fill="#DE8A2B"/><text x="596" y="161" font-family="JetBrains Mono, monospace" font-size="12" fill="#141826">11/12</text><text x="0" y="196" font-family="JetBrains Mono, monospace" font-size="12" fill="#57575C">dev.to</text><rect x="116" y="184" width="470" height="14" fill="none" stroke="#B8B3AA" stroke-dasharray="3 3"/><text x="598" y="195" font-family="JetBrains Mono, monospace" font-size="11.5" fill="#8D5C29">unscored</text></svg>
           <figcaption>Correct verdicts per service, out of twelve checks each. Source: ACCURACY.md, per-service
           table, measured 25 Dec 2026 &middot; dev.to is drawn as an empty slot because its page cannot settle the
           question, and an unscored service is not a zero. On a narrow screen the chart scrolls sideways; the table tab
