@@ -16,6 +16,12 @@ jobs:
       - run: npm ci
       - name: Header analyser against the stored real messages
         run: node tests/headers.mjs
+      - name: Phone parse, carrier and circle (offline)
+        run: node tests/phone.mjs
+      - name: The authorization gate refuses what it should
+        run: node tests/authorize.mjs
+      - name: The host scan refuses without a declaration
+        run: node tests/scan.mjs
       - name: Case workspace end to end in Chrome
         run: node tests/browser.mjs
         env:
