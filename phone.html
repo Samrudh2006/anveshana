@@ -71,9 +71,10 @@ li{margin:6px 0}
   <p>anveshana &middot; numbering data from libphonenumber (Apache-2.0) &middot; <a href="./">workspace</a></p>
 </div></footer>
 <script type="module">
-import { parse, carrier, UNAVAILABLE, FOOTPRINT } from "./assets/phone.js";
+import { parse, carrier, circle, UNAVAILABLE, FOOTPRINT } from "./assets/phone.js";
 const meta = await (await fetch("./assets/phone-metadata.json")).json();
 let carriers = null;
+let indiaTable = null;
 const form = document.getElementById("phone-form");
 const result = document.getElementById("result");
 const facts = document.getElementById("result-facts");
@@ -106,6 +107,12 @@ form.addEventListener("submit", async (e) => {
     const c = carrier(r.national, r.code.slice(1), carriers);
     rows.push(["carrier", c ? c.carrier + " (prefix " + c.prefix + ")" : "no allocation record for this prefix in the published carrier data"]);
     if (c) rows.push(["carrier source", c.note]);
+    if (r.code === "+91") {
+      if (!indiaTable) indiaTable = await (await fetch("./assets/india-circle.json")).json();
+      const ci = circle(r.national, "91", indiaTable);
+      rows.push(["telecom circle", ci ? (ci.circle || "not in the series table") + (ci.operator ? " - " + ci.operator + " (series " + ci.prefix + ")" : " (series " + ci.prefix + ")") : "no series record for this prefix"]);
+      if (ci) rows.push(["circle source", ci.note]);
+    }
   }
   facts.innerHTML = rows.map(([k, v]) => "<dt>" + k + "</dt><dd>" + String(v) + "</dd>").join("");
   document.getElementById("result-source").textContent = r.source || "";

@@ -67,11 +67,21 @@ export function carrier(national, code, carriers) {
            note: "prefix mapping from libphonenumber's carrier data, not a live lookup: it says which carrier the number was allocated to, not which network it is on today" };
 }
 
+export function circle(national, code, table) {
+  if (code !== "91" || !table) return null;
+  const prefix = national.slice(0, 4);
+  const row = table[prefix];
+  if (!row) return null;
+  return { prefix, operator: row[0] || null, circle: row[1] || null,
+           note: "4-digit series table for India (CC BY 4.0, hstsethi/in-mob-prefix, compiled from DoT, TRAI and Wikipedia): the circle is the licensed service area the series was allotted to" };
+}
+
 export const UNAVAILABLE = [
   { what: "live carrier and whether the number is still in service", why: "the carrier below is the allocation record, not a live lookup; a live one needs a keyed provider (Twilio Lookups, numverify, IPQualityScore), and every one of them returned 401 without a key when tested on 26 Dec 2026" },
   { what: "crowdsourced name tag", why: "needs a Truecaller account or API; the name is submitted by users and is not an official record even when it exists" },
   { what: "breach exposure", why: "needs a keyed breach API (Have I Been Pwned and similar); no keyless source returned data when tested" },
   { what: "complaints and public mentions", why: "the sites that carry them block scraping; DuckDuckGo's HTML endpoint answered with a bot check, not results" },
+  { what: "which cell the number is on now, and its location", why: "the circle below is an allocation record, not a location; live location needs the carrier or law enforcement" },
   { what: "tower location, IMEI, MAC address", why: "not available to anyone outside a carrier or law enforcement; a page that shows these for a phone number is inventing them" }
 ];
 
