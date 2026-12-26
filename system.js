@@ -444,7 +444,7 @@
       if (!j) return null;
       set('fact-licence', (j.license && j.license.spdx_id) || 'none stated');
       set('fact-issues', String(j.open_issues_count));
-      set('fact-status', 'read live just now');
+      set('fact-status', '\u00b7 read live just now');
       return api('/commits/main');
     }).then(function (c) {
       if (!c || !c.ok) return null;
