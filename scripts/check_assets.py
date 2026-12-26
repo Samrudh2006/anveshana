@@ -82,6 +82,10 @@ def main() -> int:
             ref = ref.strip()
             if not ref or ref.startswith(SKIP):
                 continue
+            # A reference built at run time ("' + url + '") is not a path this
+            # check can resolve, and pretending it is would report a false 404.
+            if any(ch in ref for ch in "'\"+$`"):
+                continue
             target = ref.split("#", 1)[0].split("?", 1)[0]
             if not target:
                 continue
