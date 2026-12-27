@@ -63,11 +63,11 @@ def main() -> int:
     ap.add_argument("--base", default=BASE)
     args = ap.parse_args()
 
-    failures, warnings, checked = [], [], 0
+    failures, warnings, unverified, checked = [], [], [], 0
     for page in PAGES:
         body, err = fetch(args.base + page)
         if body is None:
-            warnings.append("%s: could not fetch (%s) - unverified" % (page, err))
+            unverified.append("%s: could not fetch (%s)" % (page, err))
             continue
         html = body.decode("utf-8", "replace")
         seen = set()
@@ -79,7 +79,7 @@ def main() -> int:
             clean = path.lstrip("./")
             served, serr = fetch(args.base + clean)
             if served is None:
-                warnings.append("%s: %s unverified (%s)" % (page, clean, serr))
+                unverified.append("%s: %s (%s)" % (page, clean, serr))
                 continue
             mine = local(clean)
             if mine is None:
@@ -93,6 +93,8 @@ def main() -> int:
                 warnings.append("%s: %s matches but has no ?v= - a cached copy cannot be invalidated"
                                 % (page, clean))
 
+    for item in unverified:
+        print("skip " + item + " - unverified")
     for warning in warnings:
         print("warn " + warning)
     for failure in failures:
@@ -100,8 +102,12 @@ def main() -> int:
     if failures:
         print("%d of %d asset(s) differ" % (len(failures), checked + len(failures)))
         return 1
-    print("ok   %d served asset(s) match the repository%s"
-          % (checked, "" if not warnings else ", %d unverified" % len(warnings)))
+    tail = ""
+    if unverified:
+        tail += ", %d unverified" % len(unverified)
+    if warnings:
+        tail += ", %d without a ?v=" % len(warnings)
+    print("ok   %d served asset(s) match the repository%s" % (checked, tail))
     return 0
 
 
