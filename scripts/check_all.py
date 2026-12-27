@@ -140,8 +140,21 @@ def _visible_numbers(page: str, limit: int = 8) -> list:
 
 
 def _break(page: str, figure: str) -> str:
-    """Append a digit to the first place that figure is written in the markup."""
+    """Append a digit to the first place that figure is written in visible markup.
+
+    The first occurrence in the file can sit inside the script-rendered accuracy
+    block, and every guard strips script and style before reading the page, so a
+    break there proves nothing: on 27 Dec 2026 a page saying "97 scored" passed.
+    Skip the hidden ranges and break a copy a reader actually sees.
+    """
+    hidden = [m.span() for m in re.finditer(r"<(script|style)\b.*?</\1>", page, flags=re.S | re.I)]
+
+    def visible(pos: int) -> bool:
+        return not any(start <= pos < end for start, end in hidden)
+
     at = page.find(">" + figure)
+    while at != -1 and not visible(at):
+        at = page.find(">" + figure, at + 1)
     insert = at + 1 + len(figure) if at != -1 else page.find(figure) + len(figure)
     return page[:insert] + "9" + page[insert:]
 

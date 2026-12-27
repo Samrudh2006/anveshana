@@ -300,6 +300,8 @@ theHarvester, SpiderFoot and Maltego already do OSINT collection, and this does 
 
 What it publishes that they do not: handle recall 82.4% → 100% and accuracy 95.0% → 100% over 144 checks, 59 of them scoreable, after the profile-page fallback ([ACCURACY.md](ACCURACY.md)); a hash-chained case report; and a MISP event per run that PyMISP parses. [COMPARISON.md](COMPARISON.md) reads the complaint clusters in the existing tools from their issue trackers and says which ones this answers.
 
+One rule the handle module holds to, and the one that matters most for trust: a source that errors, answers a non-200, or returns nothing is recorded as a failed check, never as "no account". Absence has to be the service saying so. The 27 December head-to-head run found this the hard way - an empty profile-page read under concurrency had been reported as an absent Hacker News account, which is a false negative the accuracy figure alone could not show.
+
 ## What it will not do
 
 These are scope decisions, not disclaimers:
