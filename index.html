@@ -175,6 +175,11 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
  .topbar .sys-wrap{flex-wrap:wrap;height:auto;padding-block:10px;row-gap:6px}
  .topbar .sys-theme{order:2}
  .topbar nav{order:3;width:100%;display:flex;flex-wrap:wrap;gap:14px}
+ /* the claims table is 439 px wide; a table may scroll, the page may not. */
+ .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+ /* a tooltip is 260 px wide and anchors to its trigger's left edge, so a trigger
+    near the right edge pushed the whole document 88 px wide. Flip it inward. */
+ .sys-tt .tip{left:auto;right:0;max-width:min(260px, calc(100vw - 32px))}
 }
 </style>
 </head><body>
@@ -402,6 +407,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
 <section id="claims"><div class="sys-wrap">
   <p class="sys-kicker">what this claims, and what proves it</p>
   <h2 class="sys-h2">Every claim carries a status and a file.</h2>
+  <div class="tablewrap">
   <table class="sys-claims">
     <thead><tr><th>claim</th><th>status</th><th>reason</th><th>proof</th></tr></thead>
     <tbody>
@@ -425,6 +431,7 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
         <td class="proof"><a href="https://github.com/Samrudh2006/anveshana/blob/main/ACCURACY.md">ACCURACY.md</a></td></tr>
     </tbody>
   </table>
+  </div>
 </div></section>
 
 <section id="compare"><div class="sys-wrap">
