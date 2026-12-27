@@ -15,6 +15,15 @@ checked or re-run rather than believed.
 | True positives / true negatives | 19 / 40 | accounts the tool found that exist, and absences it reported that are absent |
 | Unverifiable | 74 | the profile page could not settle the question either way |
 
+## What this run covers, and what it does not
+
+The accuracy numbers above were measured on **12 services**, the set that existed on 25 December.
+Two more were added on 27 December - Lichess and Codewars - because both publish a keyless API that
+answers CORS, and both were probed live before they went in: a handle that exists comes back found,
+and a name nobody owns comes back not found. They are not in the scored set above, so the 100% is a
+statement about twelve services, not fourteen. `tests/results/services-probe.json` is the record of
+that probe, and `scripts/check_services.py` fails if a service is added without one.
+
 ## Sample
 
 - 12 handles: 6 real accounts (`torvalds`, `sindresorhus`, `gaearon`, `tj`, `mathiasbynens`,

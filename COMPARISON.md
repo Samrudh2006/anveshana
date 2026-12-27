@@ -72,5 +72,5 @@ avoid. Both stay on the list until a repository is identified.
 
 ## What this does not claim
 
-Breadth. Maigret and Sherlock check hundreds of sites; this tool checks ten services whose public APIs answer, and says so.
+Breadth. Maigret and Sherlock check hundreds of sites; this tool checks fourteen services whose public APIs answer, and says so. Every one of the fourteen is probed with an Origin header, a handle that exists and a name nobody owns, and the probe is committed at tests/results/services-probe.json: thirteen separate a real account from an absent one on both sides, and Lichess is proven on the absent side only because none of the sample handles plays there.
 SpiderFoot, IntelOwl and GHOST do whole-platform work this tool does not attempt. The sample in ACCURACY.md is 12 handles.

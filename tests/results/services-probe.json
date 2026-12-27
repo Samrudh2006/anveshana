@@ -1,0 +1,245 @@
+{
+  "probed_at": "2026-12-27T06:56:05.450Z",
+  "origin": "https://samrudh2006.github.io",
+  "fake_handle": "anveshana-probe-7f3k9",
+  "services": [
+    {
+      "id": "github",
+      "label": "GitHub",
+      "handle": "torvalds",
+      "fake": {
+        "status": 404,
+        "ms": 6,
+        "found": false
+      },
+      "real": {
+        "status": 200,
+        "ms": 22,
+        "found": true
+      },
+      "cors": "*",
+      "verdict": "distinct"
+    },
+    {
+      "id": "gitlab",
+      "label": "GitLab",
+      "handle": "sindresorhus",
+      "fake": {
+        "status": 200,
+        "ms": 154,
+        "found": false
+      },
+      "real": {
+        "status": 200,
+        "ms": 153,
+        "found": true
+      },
+      "cors": "*",
+      "verdict": "distinct"
+    },
+    {
+      "id": "keybase",
+      "label": "Keybase",
+      "handle": "torvalds",
+      "fake": {
+        "status": 200,
+        "ms": 55,
+        "found": false
+      },
+      "real": {
+        "status": 200,
+        "ms": 619,
+        "found": true
+      },
+      "cors": "*",
+      "verdict": "distinct"
+    },
+    {
+      "id": "devto",
+      "label": "DEV.to",
+      "handle": "sindresorhus",
+      "fake": {
+        "status": 404,
+        "ms": 4,
+        "found": false
+      },
+      "real": {
+        "status": 200,
+        "ms": 89,
+        "found": true
+      },
+      "cors": "*",
+      "verdict": "distinct"
+    },
+    {
+      "id": "huggingface",
+      "label": "Hugging Face",
+      "handle": "torvalds",
+      "fake": {
+        "status": 404,
+        "ms": 65,
+        "found": false
+      },
+      "real": {
+        "status": 200,
+        "ms": 77,
+        "found": true
+      },
+      "cors": "https://samrudh2006.github.io",
+      "verdict": "distinct"
+    },
+    {
+      "id": "bluesky",
+      "label": "Bluesky",
+      "handle": "torvalds",
+      "fake": {
+        "status": 400,
+        "ms": 41,
+        "found": false
+      },
+      "real": {
+        "status": 200,
+        "ms": 36,
+        "found": true
+      },
+      "cors": "*",
+      "verdict": "distinct"
+    },
+    {
+      "id": "codeforces",
+      "label": "Codeforces",
+      "handle": "torvalds",
+      "fake": {
+        "status": 400,
+        "ms": 207,
+        "found": false
+      },
+      "real": {
+        "status": 200,
+        "ms": 195,
+        "found": true
+      },
+      "cors": "*",
+      "verdict": "distinct"
+    },
+    {
+      "id": "stackoverflow",
+      "label": "Stack Overflow",
+      "handle": "torvalds",
+      "fake": {
+        "status": 200,
+        "ms": 65,
+        "found": false
+      },
+      "real": {
+        "status": 200,
+        "ms": 67,
+        "found": true
+      },
+      "cors": "*",
+      "verdict": "distinct"
+    },
+    {
+      "id": "hackernews",
+      "label": "Hacker News",
+      "handle": "torvalds",
+      "fake": {
+        "status": 200,
+        "ms": 45,
+        "found": false
+      },
+      "real": {
+        "status": 200,
+        "ms": 45,
+        "found": true
+      },
+      "cors": "https://samrudh2006.github.io",
+      "verdict": "distinct"
+    },
+    {
+      "id": "codeberg",
+      "label": "Codeberg",
+      "handle": "tj",
+      "fake": {
+        "status": 404,
+        "ms": 194,
+        "found": false
+      },
+      "real": {
+        "status": 200,
+        "ms": 519,
+        "found": true
+      },
+      "cors": "*",
+      "verdict": "distinct"
+    },
+    {
+      "id": "mastodon",
+      "label": "Mastodon (mastodon.social)",
+      "handle": "torvalds",
+      "fake": {
+        "status": 404,
+        "ms": 334,
+        "found": false
+      },
+      "real": {
+        "status": 200,
+        "ms": 267,
+        "found": true
+      },
+      "cors": "*",
+      "verdict": "distinct"
+    },
+    {
+      "id": "lichess",
+      "label": "Lichess",
+      "handle": "torvalds",
+      "fake": {
+        "status": 429,
+        "ms": 141,
+        "found": false
+      },
+      "real": {
+        "status": 429,
+        "ms": 145,
+        "found": false
+      },
+      "cors": "*",
+      "verdict": "absent-side-only"
+    },
+    {
+      "id": "codewars",
+      "label": "Codewars",
+      "handle": "torvalds",
+      "fake": {
+        "status": 404,
+        "ms": 99,
+        "found": false
+      },
+      "real": {
+        "status": 200,
+        "ms": 115,
+        "found": true
+      },
+      "cors": "*",
+      "verdict": "distinct"
+    },
+    {
+      "id": "npm",
+      "label": "npm",
+      "handle": "torvalds",
+      "fake": {
+        "status": 200,
+        "ms": 24,
+        "found": false
+      },
+      "real": {
+        "status": 200,
+        "ms": 26,
+        "found": true
+      },
+      "cors": "*",
+      "verdict": "distinct"
+    }
+  ]
+}

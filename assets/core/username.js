@@ -107,6 +107,26 @@ export const SITES = [
     missing: (r) => r.status === 404
   },
   {
+    id: 'lichess',
+    label: 'Lichess',
+    // Public API, no key. Documented rate limit: one request per second per IP
+    // (https://lichess.org/api#section/Introduction/Rate-limiting).
+    url: (u) => `https://lichess.org/api/user/${enc(u)}`,
+    profile: (u) => `https://lichess.org/@/${u}`,
+    read: (j) => j && j.username ? [['Title', j.title], ['Games', j.count && j.count.all], ['Joined', j.createdAt && new Date(j.createdAt).toISOString().slice(0, 10)]] : null,
+    missing: (r) => r.status === 404
+  },
+  {
+    id: 'codewars',
+    label: 'Codewars',
+    // Public API, no key. The docs ask for a maximum of 4 requests per second
+    // (https://dev.codewars.com/#rate-limiting).
+    url: (u) => `https://www.codewars.com/api/v1/users/${enc(u)}`,
+    profile: (u) => `https://www.codewars.com/users/${u}`,
+    read: (j) => j && j.username ? [['Name', j.name], ['Honor', j.honor], ['Clan', j.clan]] : null,
+    missing: (r) => r.status === 404
+  },
+  {
     id: 'npm',
     label: 'npm',
     url: (u) => `https://registry.npmjs.org/-/v1/search?text=maintainer:${enc(u)}&size=1`,
