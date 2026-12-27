@@ -26,3 +26,10 @@ jobs:
         run: node tests/browser.mjs
         env:
           CHROME_PATH: /usr/bin/google-chrome
+      # 320 is measured but does not gate yet: index.html still overflows 55 px there,
+      # from a 375 px floor that has not been traced. Drop --min-width when it is fixed
+      # and the 320 row starts failing the build too.
+      - name: No page pushes the document wider than the screen
+        run: node scripts/check_overflow.mjs --min-width 390
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
