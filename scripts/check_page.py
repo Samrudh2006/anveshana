@@ -49,6 +49,7 @@ ALLOWED = {
     "52": "part of a commit timestamp",
     "41": "the fetch time of the worked example, in ms",
     "1": "the numeral one in prose",
+    "6": "the six mechanisms the HUD counts",
 }
 
 TOKEN = re.compile(r"(?<![\w.])[-+]?\d[\d,]*(?:\.\d+)?%?(?![\w])")

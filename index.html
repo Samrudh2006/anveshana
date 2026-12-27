@@ -43,11 +43,11 @@ h1 em{font-style:normal;color:var(--ink)}
 .side p{font-size:var(--fs-2);color:var(--muted);margin:var(--sp-4) 0 0}
 .side .sys-actions{margin-top:var(--sp-5)}
 .subject{display:flex;gap:var(--sp-2);margin-top:var(--sp-6);border:1px solid var(--line2);background:var(--card);padding:6px;max-width:640px}
-.subject input{flex:1;border:0;background:transparent;font-family:var(--mono);font-size:var(--fs-3);color:var(--ink);padding:0 var(--sp-3);outline:none}
+.subject input{flex:1 1 0;width:0;min-width:0;border:0;background:transparent;font-family:var(--mono);font-size:var(--fs-3);color:var(--ink);padding:0 var(--sp-3);outline:none}
 .sheet{border-top:2px solid var(--ink);margin-top:var(--sp-5)}
-.sheet .row{display:grid;grid-template-columns:74px 1fr;gap:var(--sp-4);padding:11px 0;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:var(--fs-2)}
+.sheet .row{display:grid;grid-template-columns:74px minmax(0,1fr);gap:var(--sp-4);padding:11px 0;border-bottom:1px solid var(--line);font-family:var(--mono);font-size:var(--fs-2)}
 .sheet .row b{color:var(--muted);font-weight:500;text-transform:uppercase;letter-spacing:.08em;font-size:13.5px;padding-top:2px}
-.sheet .row span{color:var(--soft)}
+.sheet .row span{color:var(--soft);min-width:0;overflow-wrap:anywhere}
 .sheet .src{padding:10px 0;font-family:var(--mono);font-size:13.5px;color:var(--muted)}
 
 /* 2. evidence: full-bleed band that inverts the ground */
@@ -199,6 +199,45 @@ section[id]{scroll-margin-top:84px}
   .mech h3{font-size:21px}
   .mech .proof{text-align:left;white-space:normal;overflow:visible}
 }
+
+/* --- the HUD: which of the six you are on, and one figure from the run --- */
+.mech-hud{display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-3) var(--sp-4);
+  position:sticky;top:var(--hud-top,0);z-index:6;background:var(--paper);
+  margin:0 0 var(--sp-5);padding:10px 0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);
+  font-family:var(--mono);font-size:13.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mech-hud .stage{color:var(--ink);white-space:nowrap}
+.mech-hud .stage b{font-weight:500}
+.mech-hud .seg{display:flex;gap:3px;flex:0 0 auto}
+.mech-hud .seg i{display:block;width:14px;height:6px;background:var(--line2)}
+.mech-hud .seg i.on{background:var(--ink)}
+.mech-hud .live{margin-left:auto;color:var(--ink);text-transform:none;letter-spacing:0;white-space:nowrap}
+.mech-hud .narrow{display:none}
+@media (max-width:480px){
+  .mech-hud{font-size:12px;letter-spacing:.05em;gap:var(--sp-2) var(--sp-3)}
+  .mech-hud .seg i{width:12px;height:5px}
+  .mech-hud .live{font-size:12px}
+  .mech-hud .wide{display:none}
+  .mech-hud .narrow{display:inline}
+}
+
+/* a beat is a sentence between two mechanisms, not a mechanism */
+.mech .beat{list-style:none;padding:var(--sp-5) 0 var(--sp-4);border-bottom:1px solid var(--line)}
+.mech .beat p{margin:0;font-family:var(--display);font-size:clamp(20px,2.4vw,26px);line-height:1.25;
+  letter-spacing:-.01em;color:var(--ink);max-width:34ch}
+
+/* --- phones: a three-column table becomes one block per row, so the source
+   file stays on the page instead of scrolling off it --- */
+@media (max-width:480px){
+  .ev thead,.sys-verdict table thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .ev tr,.sys-verdict table tr{display:block;padding:12px 0;border-bottom:1px solid rgba(247,244,236,.14)}
+  .sys-verdict table tr{border-bottom:1px solid var(--line)}
+  .ev td,.sys-verdict table td{display:block;width:auto;padding:0;border:0}
+  .ev td.v{margin-top:4px}
+  .ev td.s{margin-top:2px;font-size:13.5px}
+  .ev td.s:before{content:"source: ";opacity:.6}
+  .sys-verdict table td.cost{margin-top:4px}
+  .sys-verdict{padding:var(--sp-4)}
+}
 </style>
 </head><body>
 <div class="topbar"><div class="sys-wrap">
@@ -266,6 +305,11 @@ section[id]{scroll-margin-top:84px}
 
 <section id="mechanisms"><div class="sys-wrap">
   <p class="sys-kicker">six mechanisms, each doing one thing</p>
+  <div class="mech-hud" id="mech-hud">
+    <span class="stage">stage <b id="hud-stage">1</b> / 6</span>
+    <span class="seg" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></span>
+    <span class="live"><span class="wide">54 source requests, one run</span><span class="narrow">54 requests, one run</span></span>
+  </div>
   <ol class="mech">
     <li>
       <div><h3>Chain verification</h3><p>re-hashes every artefact to its manifest.</p></div>
@@ -275,6 +319,7 @@ section[id]{scroll-margin-top:84px}
       <div><h3>Keyless collection</h3><p>reads 24 public endpoints with no key and no account.</p></div>
       <div class="proof">24 endpoints &middot; 0 keys</div>
     </li>
+    <li class="beat"><p>Nothing here asked for a login, a key or an account.</p></li>
     <li>
       <div><h3>Numbering-plan parsing</h3><p>reads the operator and the circle out of the digits.</p></div>
       <div class="proof">assets/carrier-metadata.json &rarr; operator, circle</div>
@@ -283,6 +328,7 @@ section[id]{scroll-margin-top:84px}
       <div><h3>Declared-target scanning</h3><p>refuses a host until you state why you may scan it.</p></div>
       <div class="proof">no declaration &rarr; no scan</div>
     </li>
+    <li class="beat"><p>But a case you cannot check is a case you have to trust.</p></li>
     <li>
       <div><h3>In-page case file</h3><p>keeps the case in the tab, not on a server.</p></div>
       <div class="proof">0 bytes stored on a server</div>
@@ -555,4 +601,5 @@ npm test                  # 54 source requests, 2.8 s</pre>
 </main>
 <footer><div class="sys-wrap">anveshana &middot; preview &middot; FACTS.md, ACCURACY.md &middot; corpus 2026-12-24 &middot; last updated 2026-12-24</div></footer>
 <script src="system.js?v=3"></script>
+<script src="assets/mech.js" defer></script>
 </body></html>

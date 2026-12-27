@@ -11,14 +11,15 @@
      node scripts/check_overflow.mjs --json       # machine-readable
 
    Exits 1 when any page overflows at any width, so CI fails on the defect rather
-   than on a story about it. Widths include 320: it is still a real phone width.
+   than on a story about it. Widths include 320 and 360: both are still real phone
+   widths, and a page that only fits at 390 is a page that fails on a Pixel.
 */
 import { chromium } from 'playwright-core';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, resolve } from 'node:path';
 
-const WIDTHS = [320, 390, 768, 1440];
+const WIDTHS = [320, 360, 390, 768, 1440];
 const LOCAL_PAGES = ['index.html', 'phone.html', 'app.html'];
 const LIVE = {
   loghawk: 'https://samrudh2006.github.io/loghawk/',
