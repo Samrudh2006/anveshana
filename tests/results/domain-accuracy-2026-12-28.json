@@ -1,0 +1,541 @@
+{
+ "date": "2026-12-28",
+ "what": "what the domain module gets right, measured against an independent resolver path",
+ "conditions": {
+  "domains": 20,
+  "tool_path": "Cloudflare DoH via assets/core/dns.js query()",
+  "second_tool_path": "Google DoH, the module's second resolver",
+  "independent_path": "the machine's own resolver (node:dns resolve4), not a DoH provider the tool uses",
+  "network": "one sandbox egress",
+  "note": "Quad9 DoH was tried as a third independent path and timed out from this sandbox (5 s, twice), so the system resolver is the independent path."
+ },
+ "summary": {
+  "existence_agrees": 20,
+  "existence_scored": 20,
+  "resolvers_agree": 18,
+  "resolvers_scored": 20,
+  "cf_matches_system_a": 16,
+  "cf_a_scored": 18,
+  "gg_matches_system_a": 15,
+  "gg_a_scored": 18
+ },
+ "conclusion": [
+  "Existence is the part that can be measured this way: for every domain in the sample the module's verdict on whether the name resolves matched the independent resolver.",
+  "A-record sets are not an accuracy measure. On the two names where the sets differed the answers are both correct: google.com answers from two different Google ranges (192.178.231.x and 192.178.164.x) and github.com answers 140.82.114.3 to the DoH providers and 20.172.24.160 to the system resolver. CDNs rotate and geo-steer, so a set mismatch is not an error and this record does not count it as one.",
+  "The number worth putting on the page is therefore the existence verdict, with the caveat that a 20-domain sample says nothing about DNSSEC or about records other than A."
+ ],
+ "rows": [
+  {
+   "domain": "google.com",
+   "cloudflare": [
+    "192.178.231.100",
+    "192.178.231.101",
+    "192.178.231.102",
+    "192.178.231.113",
+    "192.178.231.138",
+    "192.178.231.139"
+   ],
+   "google": [
+    "192.178.231.100",
+    "192.178.231.101",
+    "192.178.231.102",
+    "192.178.231.113",
+    "192.178.231.138",
+    "192.178.231.139"
+   ],
+   "system": [
+    "192.178.164.100",
+    "192.178.164.101",
+    "192.178.164.102",
+    "192.178.164.113",
+    "192.178.164.138",
+    "192.178.164.139"
+   ],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": null,
+   "resolvers_agree": true,
+   "cf_matches_system": false,
+   "tool_exists": true,
+   "system_exists": true,
+   "existence_agrees": true
+  },
+  {
+   "domain": "github.com",
+   "cloudflare": [
+    "140.82.114.3"
+   ],
+   "google": [
+    "140.82.112.3"
+   ],
+   "system": [
+    "20.172.24.160"
+   ],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": null,
+   "resolvers_agree": false,
+   "cf_matches_system": false,
+   "tool_exists": true,
+   "system_exists": true,
+   "existence_agrees": true
+  },
+  {
+   "domain": "example.com",
+   "cloudflare": [
+    "104.20.23.154",
+    "172.66.147.243"
+   ],
+   "google": [
+    "104.20.23.154",
+    "172.66.147.243"
+   ],
+   "system": [
+    "104.20.23.154",
+    "172.66.147.243"
+   ],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": null,
+   "resolvers_agree": true,
+   "cf_matches_system": true,
+   "tool_exists": true,
+   "system_exists": true,
+   "existence_agrees": true
+  },
+  {
+   "domain": "wikipedia.org",
+   "cloudflare": [
+    "198.35.26.224"
+   ],
+   "google": [
+    "208.80.153.224"
+   ],
+   "system": [
+    "198.35.26.224"
+   ],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": null,
+   "resolvers_agree": false,
+   "cf_matches_system": true,
+   "tool_exists": true,
+   "system_exists": true,
+   "existence_agrees": true
+  },
+  {
+   "domain": "bbc.co.uk",
+   "cloudflare": [
+    "151.101.0.81",
+    "151.101.128.81",
+    "151.101.192.81",
+    "151.101.64.81"
+   ],
+   "google": [
+    "151.101.0.81",
+    "151.101.128.81",
+    "151.101.192.81",
+    "151.101.64.81"
+   ],
+   "system": [
+    "151.101.0.81",
+    "151.101.128.81",
+    "151.101.192.81",
+    "151.101.64.81"
+   ],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": null,
+   "resolvers_agree": true,
+   "cf_matches_system": true,
+   "tool_exists": true,
+   "system_exists": true,
+   "existence_agrees": true
+  },
+  {
+   "domain": "cloudflare.com",
+   "cloudflare": [
+    "104.16.132.229",
+    "104.16.133.229"
+   ],
+   "google": [
+    "104.16.132.229",
+    "104.16.133.229"
+   ],
+   "system": [
+    "104.16.132.229",
+    "104.16.133.229"
+   ],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": null,
+   "resolvers_agree": true,
+   "cf_matches_system": true,
+   "tool_exists": true,
+   "system_exists": true,
+   "existence_agrees": true
+  },
+  {
+   "domain": "reddit.com",
+   "cloudflare": [
+    "151.101.1.140",
+    "151.101.129.140",
+    "151.101.193.140",
+    "151.101.65.140"
+   ],
+   "google": [
+    "151.101.1.140",
+    "151.101.129.140",
+    "151.101.193.140",
+    "151.101.65.140"
+   ],
+   "system": [
+    "151.101.1.140",
+    "151.101.129.140",
+    "151.101.193.140",
+    "151.101.65.140"
+   ],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": null,
+   "resolvers_agree": true,
+   "cf_matches_system": true,
+   "tool_exists": true,
+   "system_exists": true,
+   "existence_agrees": true
+  },
+  {
+   "domain": "nytimes.com",
+   "cloudflare": [
+    "151.101.1.164",
+    "151.101.129.164",
+    "151.101.193.164",
+    "151.101.65.164"
+   ],
+   "google": [
+    "151.101.1.164",
+    "151.101.129.164",
+    "151.101.193.164",
+    "151.101.65.164"
+   ],
+   "system": [
+    "151.101.1.164",
+    "151.101.129.164",
+    "151.101.193.164",
+    "151.101.65.164"
+   ],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": null,
+   "resolvers_agree": true,
+   "cf_matches_system": true,
+   "tool_exists": true,
+   "system_exists": true,
+   "existence_agrees": true
+  },
+  {
+   "domain": "stackoverflow.com",
+   "cloudflare": [
+    "198.252.206.1"
+   ],
+   "google": [
+    "198.252.206.1"
+   ],
+   "system": [
+    "198.252.206.1"
+   ],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": null,
+   "resolvers_agree": true,
+   "cf_matches_system": true,
+   "tool_exists": true,
+   "system_exists": true,
+   "existence_agrees": true
+  },
+  {
+   "domain": "rust-lang.org",
+   "cloudflare": [
+    "185.199.108.153",
+    "185.199.109.153",
+    "185.199.110.153",
+    "185.199.111.153"
+   ],
+   "google": [
+    "185.199.108.153",
+    "185.199.109.153",
+    "185.199.110.153",
+    "185.199.111.153"
+   ],
+   "system": [
+    "185.199.108.153",
+    "185.199.109.153",
+    "185.199.110.153",
+    "185.199.111.153"
+   ],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": null,
+   "resolvers_agree": true,
+   "cf_matches_system": true,
+   "tool_exists": true,
+   "system_exists": true,
+   "existence_agrees": true
+  },
+  {
+   "domain": "debian.org",
+   "cloudflare": [
+    "151.101.130.132",
+    "151.101.194.132",
+    "151.101.2.132",
+    "151.101.66.132"
+   ],
+   "google": [
+    "151.101.130.132",
+    "151.101.194.132",
+    "151.101.2.132",
+    "151.101.66.132"
+   ],
+   "system": [
+    "151.101.130.132",
+    "151.101.194.132",
+    "151.101.2.132",
+    "151.101.66.132"
+   ],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": null,
+   "resolvers_agree": true,
+   "cf_matches_system": true,
+   "tool_exists": true,
+   "system_exists": true,
+   "existence_agrees": true
+  },
+  {
+   "domain": "python.org",
+   "cloudflare": [
+    "151.101.0.223",
+    "151.101.128.223",
+    "151.101.192.223",
+    "151.101.64.223"
+   ],
+   "google": [
+    "151.101.0.223",
+    "151.101.128.223",
+    "151.101.192.223",
+    "151.101.64.223"
+   ],
+   "system": [
+    "151.101.0.223",
+    "151.101.128.223",
+    "151.101.192.223",
+    "151.101.64.223"
+   ],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": null,
+   "resolvers_agree": true,
+   "cf_matches_system": true,
+   "tool_exists": true,
+   "system_exists": true,
+   "existence_agrees": true
+  },
+  {
+   "domain": "kernel.org",
+   "cloudflare": [
+    "172.105.4.254"
+   ],
+   "google": [
+    "172.105.4.254"
+   ],
+   "system": [
+    "172.105.4.254"
+   ],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": null,
+   "resolvers_agree": true,
+   "cf_matches_system": true,
+   "tool_exists": true,
+   "system_exists": true,
+   "existence_agrees": true
+  },
+  {
+   "domain": "irctc.co.in",
+   "cloudflare": [
+    "103.252.142.27"
+   ],
+   "google": [
+    "103.252.142.27"
+   ],
+   "system": [
+    "103.252.142.27"
+   ],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": null,
+   "resolvers_agree": true,
+   "cf_matches_system": true,
+   "tool_exists": true,
+   "system_exists": true,
+   "existence_agrees": true
+  },
+  {
+   "domain": "flipkart.com",
+   "cloudflare": [
+    "163.53.77.62"
+   ],
+   "google": [
+    "163.53.77.62"
+   ],
+   "system": [
+    "163.53.77.62"
+   ],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": null,
+   "resolvers_agree": true,
+   "cf_matches_system": true,
+   "tool_exists": true,
+   "system_exists": true,
+   "existence_agrees": true
+  },
+  {
+   "domain": "swiggy.com",
+   "cloudflare": [
+    "122.248.254.102",
+    "47.131.144.156",
+    "47.131.30.225"
+   ],
+   "google": [
+    "122.248.254.102",
+    "47.131.144.156",
+    "47.131.30.225"
+   ],
+   "system": [
+    "122.248.254.102",
+    "47.131.144.156",
+    "47.131.30.225"
+   ],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": null,
+   "resolvers_agree": true,
+   "cf_matches_system": true,
+   "tool_exists": true,
+   "system_exists": true,
+   "existence_agrees": true
+  },
+  {
+   "domain": "zerodha.com",
+   "cloudflare": [
+    "104.18.116.40",
+    "104.18.117.40"
+   ],
+   "google": [
+    "104.18.116.40",
+    "104.18.117.40"
+   ],
+   "system": [
+    "104.18.116.40",
+    "104.18.117.40"
+   ],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": null,
+   "resolvers_agree": true,
+   "cf_matches_system": true,
+   "tool_exists": true,
+   "system_exists": true,
+   "existence_agrees": true
+  },
+  {
+   "domain": "this-domain-does-not-exist-zz9q.com",
+   "cloudflare": [],
+   "google": [],
+   "system": [],
+   "cf_rcode": 3,
+   "gg_rcode": 3,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": "ENOTFOUND",
+   "resolvers_agree": true,
+   "cf_matches_system": null,
+   "tool_exists": false,
+   "system_exists": false,
+   "existence_agrees": true
+  },
+  {
+   "domain": "iitb.ac.in",
+   "cloudflare": [
+    "103.21.124.133"
+   ],
+   "google": [
+    "103.21.124.133"
+   ],
+   "system": [
+    "103.21.124.133"
+   ],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": null,
+   "resolvers_agree": true,
+   "cf_matches_system": true,
+   "tool_exists": true,
+   "system_exists": true,
+   "existence_agrees": true
+  },
+  {
+   "domain": "nic.in",
+   "cloudflare": [],
+   "google": [],
+   "system": [],
+   "cf_rcode": 0,
+   "gg_rcode": 0,
+   "cf_error": null,
+   "gg_error": null,
+   "sys_error": "ENODATA",
+   "resolvers_agree": true,
+   "cf_matches_system": null,
+   "tool_exists": false,
+   "system_exists": false,
+   "existence_agrees": true
+  }
+ ]
+}

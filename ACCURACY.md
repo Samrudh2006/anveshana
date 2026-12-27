@@ -137,3 +137,19 @@ GitHub answering 403 (access denied) on 8, GitLab 429 (rate limited) on 12, Code
 12, and 6 mastodon.social rows rejected as an illegal username format - so its 14 unscored rows are excluded and named
 rather than counted as wrong. Breadth is not measured here: Maigret's database carries 11,071 sites and Sherlock's about
 480 against this tool's 14.
+
+## The domain module, 28 December 2026
+
+What the domain module gets right, measured against a resolver path it does not use: its own Cloudflare DoH answer compared with the
+machine's own resolver on 20 domains, one of them invented. The record, including every row, is
+`tests/results/domain-accuracy-2026-12-28.json`.
+
+| Measure | Value | What it means |
+| --- | --- | --- |
+| Existence verdicts | 20 of 20 | the module's yes/no on whether the name resolves matched the independent resolver on every domain |
+| Domains in the sample | 20 | one of them invented, so the sample exercises both answers |
+| Resolvers agreeing | 18 of 20 | the module's two resolvers returned the same A set on eighteen names |
+
+A-record sets are not counted as an accuracy measure here: on the two names where the sets differed both answers were right, because
+CDNs rotate and geo-steer (google.com answered from two different Google ranges, github.com from 140.82.114.3 and 20.172.24.160).
+This says nothing about DNSSEC, MX, TXT or the other record types the module reads.
