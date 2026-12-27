@@ -181,6 +181,20 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
     near the right edge pushed the whole document 88 px wide. Flip it inward. */
  .sys-tt .tip{left:auto;right:0;max-width:min(260px, calc(100vw - 32px))}
 }
+
+/* --- mechanisms: one technique, one consequence, one proof --- */
+.mech{list-style:none;margin:var(--sp-5) 0 0;padding:0;border-top:1px solid var(--line)}
+.mech li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:var(--sp-4) var(--sp-6);
+  align-items:baseline;padding:22px 0;border-bottom:1px solid var(--line)}
+.mech h3{font:600 26px/1.1 var(--display);letter-spacing:-.02em;margin:0;color:var(--ink)}
+.mech p{font:400 15px/1.5 var(--sans);color:var(--muted);margin:6px 0 0}
+.mech .proof{font:12.5px/1.6 var(--mono);color:var(--muted);text-align:right;white-space:normal;
+  overflow-wrap:anywhere}
+@media(max-width:900px){
+  .mech li{grid-template-columns:minmax(0,1fr);gap:6px}
+  .mech h3{font-size:21px}
+  .mech .proof{text-align:left;white-space:normal;overflow:visible}
+}
 </style>
 </head><body>
 <div class="topbar"><div class="sys-wrap">
@@ -245,6 +259,36 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
   </aside>
 </div></div></section>
 
+
+<section id="mechanisms"><div class="sys-wrap">
+  <p class="sys-kicker">six mechanisms, each doing one thing</p>
+  <ol class="mech">
+    <li>
+      <div><h3>Chain verification</h3><p>re-hashes every artefact to its manifest.</p></div>
+      <div class="proof">artefact &rarr; sha256 &rarr; chain root &rarr; seal</div>
+    </li>
+    <li>
+      <div><h3>Keyless collection</h3><p>reads 24 public endpoints with no key and no account.</p></div>
+      <div class="proof">24 endpoints &middot; 0 keys</div>
+    </li>
+    <li>
+      <div><h3>Numbering-plan parsing</h3><p>reads the operator and the circle out of the digits.</p></div>
+      <div class="proof">assets/carrier-metadata.json &rarr; operator, circle</div>
+    </li>
+    <li>
+      <div><h3>Declared-target scanning</h3><p>refuses a host until you state why you may scan it.</p></div>
+      <div class="proof">no declaration &rarr; no scan</div>
+    </li>
+    <li>
+      <div><h3>In-page case file</h3><p>keeps the case in the tab, not on a server.</p></div>
+      <div class="proof">0 bytes stored on a server</div>
+    </li>
+    <li>
+      <div><h3>MISP export</h3><p>writes the case out as a standard event.</p></div>
+      <div class="proof">case &rarr; misp-event.json</div>
+    </li>
+  </ol>
+</div></section>
 <section class="band" id="evidence"><div class="sys-wrap">
   <p class="sys-kicker">measured, from the repo</p>
   <h2>What it does, counted.</h2>
