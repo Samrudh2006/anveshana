@@ -44,8 +44,13 @@ class PageNumberTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_the_guard_fails_when_a_scored_count_moves(self):
-        self.assertIn("59 scored", self.page)
-        self.assert_fails(self.page.replace("59 scored", "97 scored", 1), "97")
+        # The first "59 scored" in the file is inside the script-rendered accuracy
+        # block, which visible_text strips, so breaking that copy proved nothing:
+        # on 27 Dec 2026 this test passed a page that said 97 scored. Break the
+        # sentence in the limits list instead, which a reader actually sees, and
+        # use a number no recorded figure rounds to (97 is 96.6% rounded).
+        self.assertIn("59 scored checks.", self.page)
+        self.assert_fails(self.page.replace("59 scored checks.", "98 scored checks.", 1), "98")
 
     def test_the_guard_fails_when_a_precision_claim_moves(self):
         self.assertIn("Precision is 100%", self.page)
