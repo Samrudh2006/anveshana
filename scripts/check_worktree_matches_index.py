@@ -14,6 +14,12 @@ file git reports as clean differs. Ordinary unstaged edits are not failures - gi
 reports those itself - so they are skipped by name, and the coverage line says how
 many were skipped.
 
+A checkout that stores CRLF on disk for a blob that holds LF - a Windows clone
+with core.autocrlf=true - would otherwise look like an edit on every text file, so
+the comparison falls back to a hash of the file with CRLF normalised to LF. The
+cost of that fallback, stated so nobody has to discover it: a change that alters
+only line endings is not caught here. A change to content is.
+
     python3 scripts/check_worktree_matches_index.py
 """
 from __future__ import annotations
@@ -30,14 +36,18 @@ def git(*args: str) -> bytes:
     return subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True).stdout
 
 
-def blob_hash(path: str) -> str | None:
+def git_blob_hash(data: bytes) -> str:
+    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+
+
+def blob_hashes(path: str) -> tuple[str, str] | None:
+    """(hash of the bytes on disk, hash with CRLF normalised to LF)."""
     try:
         with open(path, "rb") as fh:
             data = fh.read()
     except OSError:
         return None
-    head = b"blob %d\0" % len(data)
-    return hashlib.sha1(head + data).hexdigest()
+    return git_blob_hash(data), git_blob_hash(data.replace(b"\r\n", b"\n"))
 
 
 def main() -> int:
@@ -65,16 +75,20 @@ def main() -> int:
         if path in modified:
             skipped += 1
             continue
-        actual = blob_hash(os.path.join(ROOT, path))
-        if actual is None:
+        hashes = blob_hashes(os.path.join(ROOT, path))
+        if hashes is None:
             problems.append("%s is tracked but not on disk" % path)
             continue
+        raw_hash, normalised_hash = hashes
         checked += 1
-        if actual != recorded:
+        # A CRLF checkout hashes differently from an LF blob for the same content,
+        # so the normalised hash is accepted as well. Both are compared against the
+        # blob, so a real edit still fails on both.
+        if recorded not in (raw_hash, normalised_hash):
             problems.append(
                 "%s differs from the blob git holds for it (%s on disk, %s in the index) "
                 "while git reports it clean - a commit of this tree would carry the old bytes"
-                % (path, actual[:8], recorded[:8]))
+                % (path, raw_hash[:8], recorded[:8]))
     for problem in problems:
         print("FAIL " + problem)
     if problems:
