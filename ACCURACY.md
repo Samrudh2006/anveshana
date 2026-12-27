@@ -170,3 +170,18 @@ The difference the first pass found was real and is fixed. flipkart.com holds a 
 it `\010`, which is RFC 1035's decimal escape, and Google returns the byte itself. The module printed the escape, so the same
 record read two ways. `cleanTxt` decodes those escapes now, which SPF and DKIM parsing needs for the same reason: an escape left
 in place is a token that parses wrong. tests/dns-txt.mjs holds the rule offline. Nothing here covers DNSSEC, CAA or SOA.
+
+## The email module, 28 December 2026
+
+The module reads a domain's mail posture from Cloudflare DoH; the comparison reads the same questions from the domain's own
+authoritative nameservers. Record and rows: `tests/results/email-accuracy-2026-12-28.json`.
+
+| Measure | Value | What it means |
+| --- | --- | --- |
+| SPF presence matching the authority | 15 of 15 | the module found an SPF record exactly where the authority publishes one, and said missing where it does not |
+| DMARC presence matching the authority | 15 of 15 | same question for _dmarc |
+| DMARC policy matching the authority | 15 of 15 | the p= tag the module reports is the p= tag the authority publishes |
+| Domains in the sample | 15 | mostly large providers; a domain with a broken record would be the interesting case and this sample has none |
+
+This measures presence and the policy tag. It does not measure whether the SPF record is correct, whether DKIM keys validate, or
+whether the domain actually rejects mail.

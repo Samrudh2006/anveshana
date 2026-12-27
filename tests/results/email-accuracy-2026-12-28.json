@@ -1,0 +1,266 @@
+{
+ "date": "2026-12-28",
+ "what": "what the email module reports about a domain's mail posture, compared with the domain's own authoritative TXT records",
+ "conditions": {
+  "domains": 15,
+  "tool_path": "assets/core/email.js runEmail(\"postmaster@<domain>\") - the same code path the page runs - reading Cloudflare DoH",
+  "independent_path": "each domain's authoritative nameservers, discovered from its NS records and queried directly with node:dns Resolver.setServers()",
+  "normalisation": "SPF and DMARC records matched case-insensitively on their version tag; the policy is the p= tag read from the authoritative record",
+  "network": "one sandbox egress"
+ },
+ "summary": {
+  "spf_agrees": 15,
+  "spf_scored": 15,
+  "dmarc_agrees": 15,
+  "dmarc_scored": 15,
+  "policy_agrees": 15,
+  "policy_scored": 15
+ },
+ "conclusion": [
+  "SPF presence, DMARC presence and the DMARC policy each matched the authoritative records on every domain in the sample, including the domains that publish no DMARC at all - the module says \"missing\" there rather than inventing a policy.",
+  "This measures presence and the p= tag. It does not measure whether the SPF record is correct, whether DKIM keys validate, or whether the domain actually rejects mail; those are different questions and nothing here claims them.",
+  "The sample is 15 domains, most of them large providers. A domain with a broken or unusual record would be the interesting case and this sample does not contain one."
+ ],
+ "rows": [
+  {
+   "domain": "microsoft.com",
+   "truth": {
+    "spf": "v=spf1 include:_spf-a.microsoft.com include:_spf-b.microsoft.com include:_spf-ssg-a.msft.net include:_spf1-meo.microsoft.com -all",
+    "dmarc": "v=DMARC1; p=reject; pct=100; rua=mailto:itex-rua@microsoft.com; ruf=mailto:itex-ruf@microsoft.com; fo=1",
+    "policy": "reject"
+   },
+   "tool": {
+    "spf": "v=spf1 include:_spf-a.microsoft.com include:_spf-b.microsoft.com include:_spf-ssg-a.msft.net include:_spf1-meo.microsoft.com -all",
+    "policy": "reject",
+    "dmarc": "v=DMARC1; p=reject; pct=100; rua=mailto:itex-rua@microsoft.com; ruf=mailto:itex-ruf@microsoft.com; fo=1"
+   },
+   "spf_agrees": true,
+   "dmarc_agrees": true,
+   "policy_agrees": true
+  },
+  {
+   "domain": "github.com",
+   "truth": {
+    "spf": "v=spf1 ip4:192.30.252.0/22 ip4:172.170.10.240/28 ip4:40.78.162.192/28 ip4:172.170.3.48/28 include:spf.protection.outlook.com include:_netblocks.google.com include:_netblocks2.google.com include:mail.zendesk.com include:_spf.salesforce.com include:servers.mcsv.net include:mktomail.com include:sendgrid.net ip4:62.253.227.114 ip4:166.78.69.169 ip4:166.78.69.170 ip4:166.78.71.131 ~all",
+    "dmarc": "v=DMARC1; p=quarantine; sp=reject; pct=100; rua=mailto:dmarc@github.com; ruf=mailto:dmarc@github.com; fo=1",
+    "policy": "quarantine"
+   },
+   "tool": {
+    "spf": "v=spf1 ip4:192.30.252.0/22 ip4:172.170.10.240/28 ip4:40.78.162.192/28 ip4:172.170.3.48/28 include:spf.protection.outlook.com include:_netblocks.google.com include:_netblocks2.google.com include:mail.zendesk.com include:_spf.salesforce.com include:servers.mcsv.net include:mktomail.com include:sendgrid.net ip4:62.253.227.114 ip4:166.78.69.169 ip4:166.78.69.170 ip4:166.78.71.131 ~all",
+    "policy": "quarantine",
+    "dmarc": "v=DMARC1; p=quarantine; sp=reject; pct=100; rua=mailto:dmarc@github.com; ruf=mailto:dmarc@github.com; fo=1"
+   },
+   "spf_agrees": true,
+   "dmarc_agrees": true,
+   "policy_agrees": true
+  },
+  {
+   "domain": "google.com",
+   "truth": {
+    "spf": "v=spf1 include:_spf.google.com ~all",
+    "dmarc": "v=DMARC1; p=reject; rua=mailto:mailauth-reports@google.com",
+    "policy": "reject"
+   },
+   "tool": {
+    "spf": "v=spf1 include:_spf.google.com ~all",
+    "policy": "reject",
+    "dmarc": "v=DMARC1; p=reject; rua=mailto:mailauth-reports@google.com"
+   },
+   "spf_agrees": true,
+   "dmarc_agrees": true,
+   "policy_agrees": true
+  },
+  {
+   "domain": "paypal.com",
+   "truth": {
+    "spf": "v=spf1 include:pp._spf.paypal.com include:3ph1._spf.paypal.com include:3ph2._spf.paypal.com include:3ph3._spf.paypal.com include:3ph4._spf.paypal.com include:sendgrid.net include:aspmx.pardot.com ~all",
+    "dmarc": "v=DMARC1; p=reject; rua=mailto:d@rua.agari.com,mailto:dmarc_agg@vali.email; ruf=mailto:d@ruf.agari.com,mailto:MTc4Mzcw@ruf.vali.email",
+    "policy": "reject"
+   },
+   "tool": {
+    "spf": "v=spf1 include:pp._spf.paypal.com include:3ph1._spf.paypal.com include:3ph2._spf.paypal.com include:3ph3._spf.paypal.com include:3ph4._spf.paypal.com include:sendgrid.net include:aspmx.pardot.com ~all",
+    "policy": "reject",
+    "dmarc": "v=DMARC1; p=reject; rua=mailto:d@rua.agari.com,mailto:dmarc_agg@vali.email; ruf=mailto:d@ruf.agari.com,mailto:MTc4Mzcw@ruf.vali.email"
+   },
+   "spf_agrees": true,
+   "dmarc_agrees": true,
+   "policy_agrees": true
+  },
+  {
+   "domain": "amazon.com",
+   "truth": {
+    "spf": "v=spf1 include:spf1.amazon.com include:spf2.amazon.com include:amazonses.com -all",
+    "dmarc": "v=DMARC1;p=quarantine;pct=100;rua=mailto:report@dmarc.amazon.com;ruf=mailto:report@dmarc.amazon.com",
+    "policy": "quarantine"
+   },
+   "tool": {
+    "spf": "v=spf1 include:spf1.amazon.com include:spf2.amazon.com include:amazonses.com -all",
+    "policy": "quarantine",
+    "dmarc": "v=DMARC1;p=quarantine;pct=100;rua=mailto:report@dmarc.amazon.com;ruf=mailto:report@dmarc.amazon.com"
+   },
+   "spf_agrees": true,
+   "dmarc_agrees": true,
+   "policy_agrees": true
+  },
+  {
+   "domain": "facebook.com",
+   "truth": {
+    "spf": "v=spf1 redirect=_spf.facebook.com",
+    "dmarc": "v=DMARC1; p=reject; rua=mailto:a@dmarc.facebookmail.com; pct=100",
+    "policy": "reject"
+   },
+   "tool": {
+    "spf": "v=spf1 redirect=_spf.facebook.com",
+    "policy": "reject",
+    "dmarc": "v=DMARC1; p=reject; rua=mailto:a@dmarc.facebookmail.com; pct=100"
+   },
+   "spf_agrees": true,
+   "dmarc_agrees": true,
+   "policy_agrees": true
+  },
+  {
+   "domain": "cloudflare.com",
+   "truth": {
+    "spf": "v=spf1 ip4:199.15.212.0/22 ip4:173.245.48.0/20 include:_spf.google.com include:spf1.mcsv.net include:spf.mandrillapp.com include:mail.zendesk.com include:stspg-customer.com include:_spf.salesforce.com -all",
+    "dmarc": "v=DMARC1; p=reject; sp=reject; adkim=r; aspf=r; pct=100; rua=mailto:a1c47f179bc04efd8ee4dcd4d85dfc65@dmarc-reports.cloudflare.net,mailto:rua@cloudflare.com",
+    "policy": "reject"
+   },
+   "tool": {
+    "spf": "v=spf1 ip4:199.15.212.0/22 ip4:173.245.48.0/20 include:_spf.google.com include:spf1.mcsv.net include:spf.mandrillapp.com include:mail.zendesk.com include:stspg-customer.com include:_spf.salesforce.com -all",
+    "policy": "reject",
+    "dmarc": "v=DMARC1; p=reject; sp=reject; adkim=r; aspf=r; pct=100; rua=mailto:a1c47f179bc04efd8ee4dcd4d85dfc65@dmarc-reports.cloudflare.net,mailto:rua@cloudflare.com"
+   },
+   "spf_agrees": true,
+   "dmarc_agrees": true,
+   "policy_agrees": true
+  },
+  {
+   "domain": "python.org",
+   "truth": {
+    "spf": "v=spf1 mx ip4:188.166.95.178/32 ip6:2a03:b0c0:2:d0::71:1 include:stspg-customer.com include:_spf.google.com include:mailgun.org ~all",
+    "dmarc": "v=DMARC1; p=none; pct=100; rua=mailto:re+shb8ybr70a3@dmarc.postmarkapp.com; sp=none; aspf=r;",
+    "policy": "none"
+   },
+   "tool": {
+    "spf": "v=spf1 mx ip4:188.166.95.178/32 ip6:2a03:b0c0:2:d0::71:1 include:stspg-customer.com include:_spf.google.com include:mailgun.org ~all",
+    "policy": "none",
+    "dmarc": "v=DMARC1; p=none; pct=100; rua=mailto:re+shb8ybr70a3@dmarc.postmarkapp.com; sp=none; aspf=r;"
+   },
+   "spf_agrees": true,
+   "dmarc_agrees": true,
+   "policy_agrees": true
+  },
+  {
+   "domain": "netflix.com",
+   "truth": {
+    "spf": "v=spf1 include:_spf_ipv4.netflix.com include:_spf.google.com include:amazonses.com include:servers.mcsv.net include:_spf.salesforce.com include:_spf.createsend.com -all",
+    "dmarc": "v=DMARC1; p=reject; fo=1; rua=mailto:netflix@rua.netcraft.com,mailto:dmarcreports@netflix.com,mailto:dmarc_agg@dmarc.250ok.net;ruf=mailto:netflix@ruf.netcraft.com,mailto:dmarcreports@netflix.com,mailto:dmarc_fr@dmarc.250ok.net",
+    "policy": "reject"
+   },
+   "tool": {
+    "spf": "v=spf1 include:_spf_ipv4.netflix.com include:_spf.google.com include:amazonses.com include:servers.mcsv.net include:_spf.salesforce.com include:_spf.createsend.com -all",
+    "policy": "reject",
+    "dmarc": "v=DMARC1; p=reject; fo=1; rua=mailto:netflix@rua.netcraft.com,mailto:dmarcreports@netflix.com,mailto:dmarc_agg@dmarc.250ok.net;ruf=mailto:netflix@ruf.netcraft.com,mailto:dmarcreports@netflix.com,mailto:dmarc_fr@dmarc.250ok.net"
+   },
+   "spf_agrees": true,
+   "dmarc_agrees": true,
+   "policy_agrees": true
+  },
+  {
+   "domain": "debian.org",
+   "truth": {
+    "spf": "v=spf1 include:_spf.debian.org ~all",
+    "dmarc": "v=DMARC1; p=none; rua=mailto:dmarc-reports@debian.org",
+    "policy": "none"
+   },
+   "tool": {
+    "spf": "v=spf1 include:_spf.debian.org ~all",
+    "policy": "none",
+    "dmarc": "v=DMARC1; p=none; rua=mailto:dmarc-reports@debian.org"
+   },
+   "spf_agrees": true,
+   "dmarc_agrees": true,
+   "policy_agrees": true
+  },
+  {
+   "domain": "kernel.org",
+   "truth": {
+    "spf": "v=spf1 include:_spf.kernel.org ~all",
+    "dmarc": "v=DMARC1; p=quarantine; rua=mailto:dmarc@kernel.org",
+    "policy": "quarantine"
+   },
+   "tool": {
+    "spf": "v=spf1 include:_spf.kernel.org ~all",
+    "policy": "quarantine",
+    "dmarc": "v=DMARC1; p=quarantine; rua=mailto:dmarc@kernel.org"
+   },
+   "spf_agrees": true,
+   "dmarc_agrees": true,
+   "policy_agrees": true
+  },
+  {
+   "domain": "flipkart.com",
+   "truth": {
+    "spf": "v=spf1 ip4:148.139.0.0/16 ip4:199.91.136.0/21 ip4:13.126.94.72 include:eu._netblocks.mimecast.com include:zoho.flipkart.com include:_spf.google.com include:spf.protection.outlook.com include:spf.flipkart.com include:sendclean.net include:_spf-emea.onbmc.com ip4:103.4.255.64/26 ip4:103.4.254.64/26 ip4:103.4.253.64/26 ~all",
+    "dmarc": "v=DMARC1; p=quarantine; rua=mailto:2e945089eaf4697@rep.dmarcanalyzer.com; ruf=mailto:2e945089eaf4697@for.dmarcanalyzer.com; fo=1;",
+    "policy": "quarantine"
+   },
+   "tool": {
+    "spf": "v=spf1 ip4:148.139.0.0/16 ip4:199.91.136.0/21 ip4:13.126.94.72 include:eu._netblocks.mimecast.com include:zoho.flipkart.com include:_spf.google.com include:spf.protection.outlook.com include:spf.flipkart.com include:sendclean.net include:_spf-emea.onbmc.com ip4:103.4.255.64/26 ip4:103.4.254.64/26 ip4:103.4.253.64/26 ~all",
+    "policy": "quarantine",
+    "dmarc": "v=DMARC1; p=quarantine; rua=mailto:2e945089eaf4697@rep.dmarcanalyzer.com; ruf=mailto:2e945089eaf4697@for.dmarcanalyzer.com; fo=1;"
+   },
+   "spf_agrees": true,
+   "dmarc_agrees": true,
+   "policy_agrees": true
+  },
+  {
+   "domain": "zerodha.com",
+   "truth": {
+    "spf": "v=spf1 include:_spf.google.com ip4:180.179.153.155 ip4:124.153.66.254 ip4:180.179.153.181 ip4:35.154.75.169 -all",
+    "dmarc": "v=DMARC1; p=quarantine; sp=quarantine; pct=100; rua=mailto:dmarc@zerodha.com",
+    "policy": "quarantine"
+   },
+   "tool": {
+    "spf": "v=spf1 include:_spf.google.com ip4:180.179.153.155 ip4:124.153.66.254 ip4:180.179.153.181 ip4:35.154.75.169 -all",
+    "policy": "quarantine",
+    "dmarc": "v=DMARC1; p=quarantine; sp=quarantine; pct=100; rua=mailto:dmarc@zerodha.com"
+   },
+   "spf_agrees": true,
+   "dmarc_agrees": true,
+   "policy_agrees": true
+  },
+  {
+   "domain": "iitb.ac.in",
+   "truth": {
+    "spf": "v=spf1 include:_spf.iitb.ac.in -all",
+    "dmarc": "v=DMARC1; p=reject; rua=mailto:dmarc@iitb.ac.in,mailto:rua28m0421@progist.in; ruf=mailto:dmarc@iitb.ac.in,mailto:postmaster@iitb.ac.in,mailto:ruf28m0421@progist.in;  fo=1; pct=100",
+    "policy": "reject"
+   },
+   "tool": {
+    "spf": "v=spf1 include:_spf.iitb.ac.in -all",
+    "policy": "reject",
+    "dmarc": "v=DMARC1; p=reject; rua=mailto:dmarc@iitb.ac.in,mailto:rua28m0421@progist.in; ruf=mailto:dmarc@iitb.ac.in,mailto:postmaster@iitb.ac.in,mailto:ruf28m0421@progist.in;  fo=1; pct=100"
+   },
+   "spf_agrees": true,
+   "dmarc_agrees": true,
+   "policy_agrees": true
+  },
+  {
+   "domain": "nic.in",
+   "truth": {
+    "spf": "v=spf1 mx ip4:164.100.14.0/24 ip4:164.100.2.0/24 ip4:164.100.10.0/24 ip4:164.100.13.0/24 ip4:164.100.17.0/24 ip4:103.70.97.0/24 ip4:164.100.172.0/24  ip4:164.100.13.0/24  include:zoho.in include:mgovcloud.in include:spf.mailcloud.in -all",
+    "dmarc": "v=DMARC1; p=reject; fo=1;rua=mailto:pmaster-rua@nic.in;ruf=mailto:pmaster-ruf@nic.in",
+    "policy": "reject"
+   },
+   "tool": {
+    "spf": "v=spf1 mx ip4:164.100.14.0/24 ip4:164.100.2.0/24 ip4:164.100.10.0/24 ip4:164.100.13.0/24 ip4:164.100.17.0/24 ip4:103.70.97.0/24 ip4:164.100.172.0/24  ip4:164.100.13.0/24  include:zoho.in include:mgovcloud.in include:spf.mailcloud.in -all",
+    "policy": "reject",
+    "dmarc": "v=DMARC1; p=reject; fo=1;rua=mailto:pmaster-rua@nic.in;ruf=mailto:pmaster-ruf@nic.in"
+   },
+   "spf_agrees": true,
+   "dmarc_agrees": true,
+   "policy_agrees": true
+  }
+ ]
+}
