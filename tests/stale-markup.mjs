@@ -63,6 +63,14 @@ try {
   check('the current page shows no stale-copy bar', current.banner === false);
   check('the current page still renders the lookup form', current.form && current.rendered);
 
+  // Loading is not interacting. A helper that recursed shipped a page that
+  // rendered and then died on the first lookup write, and a load-only check
+  // passed it; this one runs a lookup and waits for a section to render.
+  await page.goto(`http://127.0.0.1:${PORT}/app.html?q=example.com`, { waitUntil: 'domcontentloaded' });
+  const rendered = await page.waitForSelector('[data-section]', { timeout: 45000 }).then(() => true).catch(() => false);
+  const sections = rendered ? await page.locator('[data-section]').count() : 0;
+  check('a lookup completes and renders sections on the current page', rendered && sections > 0, `${sections} section(s)`);
+
   // 2. yesterday's markup with today's script: the bar, naming what is missing.
   await page.goto(`http://127.0.0.1:${PORT}/stale-fixture.html`, { waitUntil: 'networkidle' });
   await sleep(400);
