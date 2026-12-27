@@ -292,6 +292,24 @@ async function importCaseFile(file) {
   }
 }
 
+// A list of subjects is the file people actually have: a column of handles from a
+// spreadsheet, one per line. Anything that is not JSON and not an image used to go
+// to the image reader, which answered a question nobody asked.
+async function runListFile(file) {
+  try {
+    const text = await file.text();
+    const lines = text.split(/\r?\n/).map((l) => l.trim())
+      .filter(Boolean).filter((l) => !l.startsWith('#'));
+    if (!lines.length) {
+      $('#hint').textContent = `${file.name} has no subjects in it - one per line, blank lines and # comments ignored.`;
+      return;
+    }
+    await runMany(lines);
+  } catch (err) {
+    $('#hint').textContent = `Could not read that list: ${(err && err.message) || err}`;
+  }
+}
+
 async function runFile(file) {
   app.sections = [];
   app.query = file.name;
@@ -514,7 +532,9 @@ function wireTool() {
   if (file) file.addEventListener('change', () => {
     const f = file.files[0];
     if (!f) return;
-    if (/\.json$/i.test(f.name)) importCaseFile(f); else runFile(f);
+    if (/\.json$/i.test(f.name)) importCaseFile(f);
+    else if (/\.(txt|csv|list)$/i.test(f.name)) runListFile(f);
+    else runFile(f);
   });
 
   const analyse = $('#analyse-headers');
