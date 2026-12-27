@@ -286,7 +286,11 @@ async function runLookup(raw) {
       id: 'findings',
       title: 'Findings',
       verdict: worst,
-      summary: `${findings.length} finding(s) from ${app.sections.length} section(s)`,
+      summary: `${findings.length} finding(s) from ${app.sections.length} section(s). ` +
+        'high: nothing in DNS contradicts someone claiming to be this subject; ' +
+        'medium: a control is missing or weaker than it looks, or something is exposed; ' +
+        'low: a hardening gap, or a fact that changes how the rest should be read; ' +
+        'info: context, not a weakness.',
       rows: findings.map((f) => ({ label: f.severity, value: f.title, note: `${f.id} - ${f.why}` })),
       data: findings,
       sources: []
