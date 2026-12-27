@@ -10,8 +10,8 @@ This is that reading, in three places: a test that runs on every `python -m
 unittest`, a CI step that runs on every push, and a pre-commit hook for a clone
 that has `git config core.hooksPath .githooks`.
 
-    python scripts/check_commit_identity.py                  # the last 50 commits
-    python scripts/check_commit_identity.py --limit 500      # a longer history
+    python scripts/check_commit_identity.py                  # the whole history
+    python scripts/check_commit_identity.py --limit 50       # only the newest 50
     python scripts/check_commit_identity.py --staged-identity # what a commit would use now
 """
 from __future__ import annotations
@@ -75,13 +75,19 @@ def identity_problems(name: str, email: str, role: str, ref: str = "") -> List[s
     return problems
 
 
-def history(limit: int = 50) -> List[Tuple[str, str, str, str, str]]:
-    """(ref, author name, author email, committer name, committer email) per commit."""
-    out = subprocess.run(
-        ["git", "-C", ROOT, "log", "-n", str(limit), "--format=%h%x00%an%x00%ae%x00%cn%x00%ce"],
-        capture_output=True,
-        text=True,
-    )
+def history(limit: int | None = None) -> List[Tuple[str, str, str, str, str]]:
+    """(ref, author name, author email, committer name, committer email) per commit.
+
+    The default is the whole history. A window means the commits made in the longest
+    sessions - the ones most likely to be produced by a clone with no identity set -
+    are the ones it does not read: a 50-commit window missed nothing here only
+    because the repository is short.
+    """
+    args = ["git", "-C", ROOT, "log", "--format=%h%x00%an%x00%ae%x00%cn%x00%ce"]
+    if limit:
+        args.insert(3, "-n")
+        args.insert(4, str(limit))
+    out = subprocess.run(args, capture_output=True, text=True)
     if out.returncode != 0:
         return []
     commits = []
@@ -92,7 +98,7 @@ def history(limit: int = 50) -> List[Tuple[str, str, str, str, str]]:
     return commits
 
 
-def check_history(limit: int = 50) -> List[str]:
+def check_history(limit: int | None = None) -> List[str]:
     problems: List[str] = []
     commits = history(limit)
     if not commits:
@@ -132,7 +138,8 @@ def staged_identity() -> List[str]:
 
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="fail when a commit is not his")
-    parser.add_argument("--limit", type=int, default=50)
+    parser.add_argument("--limit", type=int, default=None,
+                        help="read only the newest N commits (default: all of them)")
     parser.add_argument("--staged-identity", action="store_true")
     args = parser.parse_args(argv)
 
@@ -147,8 +154,13 @@ def main(argv=None) -> int:
     if args.staged_identity:
         print("identity ok: %s <%s>" % (NAME, EMAIL))
     else:
-        print("every one of the last %d commits is %s <%s> as author and committer"
-              % (min(args.limit, len(history(args.limit))), NAME, EMAIL))
+        commits = history(args.limit)
+        merges = sum(1 for _, an, ae, cn, ce in commits
+                     if (cn.strip(), ce.strip().lower()) == MERGE_COMMITTER)
+        tail = (", and %d of them carry GitHub's web-merge identity as committer"
+                % merges) if merges else ""
+        print("every one of the %d commits in this repository carries %s <%s> as author and as "
+              "committer%s" % (len(commits), NAME, EMAIL, tail))
     return 0
 
 

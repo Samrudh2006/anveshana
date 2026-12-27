@@ -116,6 +116,21 @@ def run_all(verbose: bool = True) -> int:
                          {line[3:] for line in before.splitlines()})
         print("\nnote: running the guards rewrote %d file(s): %s"
               % (len(changed), ", ".join(changed[:5])), file=sys.stderr)
+    # A guard that stops being discovered drops out silently: enumerating by glob
+    # stops it being removed from a list, this stops it being removed from the
+    # repository. The floor counts the checks that actually ran, test suite included.
+    ran = len(guards()) + 1
+    floor = 0
+    try:
+        floor = int(json.load(open(CONFIG, encoding="utf-8")).get("guard_floor", 0))
+    except (OSError, ValueError):
+        floor = 0
+    if ran < floor:
+        failures += 1
+        print("FAIL %d checks ran, floor %d: a guard is missing from the repository"
+              % (ran, floor), file=sys.stderr)
+    else:
+        print("ok   %d checks ran, floor %d" % (ran, floor))
     if failures:
         print("\n%d guard(s) failed" % failures, file=sys.stderr)
         return 1

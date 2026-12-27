@@ -407,6 +407,6 @@ gives it, so set it once per clone:
     git config user.name "Venkata Satya Samrudh Dwivedula"
     git config user.email "samrudhdwivedula12@gmail.com"
 
-`scripts/check_commit_identity.py` reads the last fifty commits, the identity the next
+`scripts/check_commit_identity.py` reads the whole history, the identity the next
 commit would use, and the pre-commit hook, and fails on anything that is not his. CI
 runs it on every push.
