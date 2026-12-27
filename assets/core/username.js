@@ -200,11 +200,21 @@ export async function runUsername(handle, ctx = {}) {
   });
 
   const foundCount = results.filter((r) => r.found).length;
+  const failedCount = results.filter((r) => r.verdict === 'error').length;
+  const absentCount = results.length - foundCount - failedCount;
+  // "0 of 14" is two different answers depending on whether the other fourteen
+  // said no or were never asked successfully. Say which one this run is.
+  const summary = foundCount
+    ? `${foundCount} of ${SITES.length} services answered that @${clean} exists` +
+      (failedCount ? `, and ${failedCount} could not be checked` : '') + '.'
+    : (failedCount
+        ? `No service answered that @${clean} exists, but ${failedCount} of ${SITES.length} could not be checked - this is not the same as a clean absence.`
+        : `No service answered that @${clean} exists: all ${absentCount} services that were checked answered no.`);
   sections.push({
     id: 'username-accounts',
     title: 'Accounts found',
-    verdict: foundCount ? 'ok' : 'note',
-    summary: `${foundCount} of ${SITES.length} services answered that @${clean} exists. Only services with a public, keyless API are checked here.`,
+    verdict: foundCount ? 'ok' : (failedCount ? 'warn' : 'note'),
+    summary: summary + ' Only services with a public, keyless API are checked here.',
     rows,
     data: {
       handle: clean,
