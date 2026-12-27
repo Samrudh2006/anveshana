@@ -459,3 +459,30 @@
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', load);
   else load();
 })();
+
+// A tooltip is 260 px wide and hangs off its trigger. Anchored left it pushed the
+// document 31 px wide at 1280 and 124 px at 1024 (a horizontal scrollbar on a
+// laptop); anchored right it fell off the left edge at 390. Neither anchor is
+// right for every trigger, so the offset is measured: keep the tip inside the
+// viewport with a 16 px margin, on load and on resize.
+(function () {
+  function place() {
+    var vw = document.documentElement.clientWidth;
+    var tips = document.querySelectorAll('.sys-tt .tip');
+    for (var i = 0; i < tips.length; i++) {
+      var tip = tips[i];
+      var box = tip.parentNode.getBoundingClientRect();
+      tip.style.left = '0px';
+      tip.style.right = 'auto';
+      var w = Math.min(tip.getBoundingClientRect().width, vw - 32);
+      var want = box.left + box.width / 2 - w / 2;
+      var max = vw - 16 - w;
+      if (want > max) want = max;
+      if (want < 16) want = 16;
+      tip.style.left = Math.round(want - box.left) + 'px';
+    }
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', place);
+  else place();
+  window.addEventListener('resize', place);
+})();

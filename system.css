@@ -217,7 +217,7 @@ html:not(.js) .sys-chips{ display:none; }
 /* a tooltip that names the file and date behind a figure */
 .sys-tt{ position:relative; display:inline-flex; }
 .sys-tt .tip{ position:absolute; left:0; bottom:calc(100% + 8px); z-index:5; width:max-content;
-  max-width:260px; padding:8px 10px; background:var(--band-bg,var(--ink)); color:var(--band-ink,var(--paper));
+  max-width:min(260px, calc(100vw - 32px)); padding:8px 10px; background:var(--band-bg,var(--ink)); color:var(--band-ink,var(--paper));
   font-family:var(--mono); font-size:13.5px; line-height:1.5; letter-spacing:.02em;
   opacity:0; transform:translateY(4px); pointer-events:none;
   transition:opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }

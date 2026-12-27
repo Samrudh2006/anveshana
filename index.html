@@ -13,9 +13,9 @@
 <meta property="og:image" content="https://samrudh2006.github.io/anveshana/docs/banner.png">
 <meta name="twitter:card" content="summary_large_image">
 <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
-<link rel="stylesheet" href="fonts/fonts.css">
-<link rel="stylesheet" href="theme.css">
-<link rel="stylesheet" href="system.css">
+<link rel="stylesheet" href="fonts/fonts.css?v=2b6dd60d">
+<link rel="stylesheet" href="theme.css?v=5a660459">
+<link rel="stylesheet" href="system.css?v=d2205bdc">
 <style>
 section{padding:32px 0}
 section>:first-child,section .wrap>:first-child,section .sys-wrap>:first-child{margin-top:0}section>:last-child,section .wrap>:last-child,section .sys-wrap>:last-child{margin-bottom:0}
@@ -177,9 +177,6 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
  .topbar nav{order:3;width:100%;display:flex;flex-wrap:wrap;gap:14px}
  /* the claims table is 439 px wide; a table may scroll, the page may not. */
  .tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
- /* a tooltip is 260 px wide and anchors to its trigger's left edge, so a trigger
-    near the right edge pushed the whole document 88 px wide. Flip it inward. */
- .sys-tt .tip{left:auto;right:0;max-width:min(260px, calc(100vw - 32px))}
 }
 
 /* the topbar is sticky, so an anchor jump put the section's first line underneath
@@ -601,7 +598,7 @@ npm test                  # 54 source requests, 2.8 s</pre>
 </div></section>
 </main>
 <footer><div class="sys-wrap">anveshana &middot; preview &middot; FACTS.md, ACCURACY.md &middot; corpus 2026-12-24 &middot; last updated 2026-12-24</div></footer>
-<script src="system.js?v=9d5e9047"></script>
+<script src="system.js?v=027974ab"></script>
 <script src="assets/mech.js?v=49c85a72" defer></script>
 <script>/* An in-page jump has to clear the sticky header. Measure it rather than assume a
    number: several of these pages wrap the header to two rows on a narrow screen. */
