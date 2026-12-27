@@ -40,6 +40,7 @@ ALLOWED = {
     "2": "the two resolvers cross-checked",
     "01": "section number", "02": "section number", "03": "section number",
     "04": "section number", "05": "section number", "06": "section number",
+    "07": "section number",
     "2026": "the dates on the page",
     "24": "the day of the measurement date",
     "1.0": "the tool's own version",
