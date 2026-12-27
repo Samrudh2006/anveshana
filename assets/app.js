@@ -102,7 +102,8 @@ function renderResults() {
       <div class="intro">
         <p class="kicker">Evidence workspace &middot; twenty keyless sources</p>
         <h1>One input.<br>Every public record.</h1>
-        <p>Paste a domain, an email address, a phone number, an IP address or a handle. Drop an image to read its metadata.
+        <p>Paste a domain, an email address, a phone number, an IP address or a handle, or drop a file: a .txt or .csv list of
+        subjects runs them one at a time, and an image is read for its metadata.
         Each module talks straight to the public source and keeps the URL, status and timestamp it came from, so a finding
         can be checked rather than believed.</p>
         <ul class="kinds">
