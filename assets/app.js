@@ -15,6 +15,11 @@ import { analyse } from './core/findings.js?v=10';
 import { shortHash } from './core/hash.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
+// The markup and this script are cached separately and Pages serves the page with
+// max-age=600, so a returning reader can run today's script against yesterday's
+// markup. Every control is reached through a lookup that skips a missing element:
+// a hint that is not there is not worth throwing a whole lookup away for.
+const hintEl = () => hintEl() || { textContent: '', hidden: false, setAttribute() {}, removeAttribute() {} };
 const app = { sections: [], query: '', kind: null, running: false };
 
 function esc(v) {
@@ -186,7 +191,7 @@ async function runMany(values) {
   app.kind = 'bulk';
   app.query = `${values.length} subjects`;
   app.running = true;
-  $('#hint').textContent = `Reading ${values.length} subjects, one at a time`;
+  hintEl().textContent = `Reading ${values.length} subjects, one at a time`;
   renderResults();
   renderRail();
 
@@ -237,7 +242,7 @@ async function runMany(values) {
     sources: []
   }, ...all];
   app.running = false;
-  $('#hint').textContent = `${rows.filter((r) => r.sections > 0).length} of ${rows.length} subjects run. Add the sheets you want to the case.`;
+  hintEl().textContent = `${rows.filter((r) => r.sections > 0).length} of ${rows.length} subjects run. Add the sheets you want to the case.`;
   renderResults();
   renderRail();
 }
@@ -251,7 +256,7 @@ async function runLookup(raw) {
   app.query = d.kind === 'headers' ? 'pasted headers' : d.value;
   app.kind = d.kind;
   app.running = true;
-  $('#hint').textContent = `Reading this as ${describeKind(d.kind)}: ${d.value}`;
+  hintEl().textContent = `Reading this as ${describeKind(d.kind)}: ${d.value}`;
   renderResults();
   renderRail();
 
@@ -267,7 +272,7 @@ async function runLookup(raw) {
   };
 
   if (!KINDS.includes(d.kind)) {
-    $('#hint').textContent = 'That does not look like a domain, email, phone number, IP or handle. Drop an image, or check the spelling.';
+    hintEl().textContent = 'That does not look like a domain, email, phone number, IP or handle. Drop an image, or check the spelling.';
     app.running = false;
     renderResults();
     return;
@@ -314,15 +319,15 @@ async function importCaseFile(file) {
     const c = doc.case || doc;
     const v = await store.verifyChain(c);
     if (!v.ok) {
-      $('#hint').textContent = `That case file does not verify: the chain breaks at item ${v.checked}. Nothing was imported.`;
+      hintEl().textContent = `That case file does not verify: the chain breaks at item ${v.checked}. Nothing was imported.`;
       return;
     }
     store.importCase(doc);
     location.hash = `#/case/${c.id}`;
     renderRail();
-    $('#hint').textContent = `Opened ${c.items.length} item(s) from ${file.name}; chain verified.`;
+    hintEl().textContent = `Opened ${c.items.length} item(s) from ${file.name}; chain verified.`;
   } catch (err) {
-    $('#hint').textContent = `Could not read that case file: ${(err && err.message) || err}`;
+    hintEl().textContent = `Could not read that case file: ${(err && err.message) || err}`;
   }
 }
 
@@ -335,12 +340,12 @@ async function runListFile(file) {
     const lines = text.split(/\r?\n/).map((l) => l.trim())
       .filter(Boolean).filter((l) => !l.startsWith('#'));
     if (!lines.length) {
-      $('#hint').textContent = `${file.name} has no subjects in it - one per line, blank lines and # comments ignored.`;
+      hintEl().textContent = `${file.name} has no subjects in it - one per line, blank lines and # comments ignored.`;
       return;
     }
     await runMany(lines);
   } catch (err) {
-    $('#hint').textContent = `Could not read that list: ${(err && err.message) || err}`;
+    hintEl().textContent = `Could not read that list: ${(err && err.message) || err}`;
   }
 }
 
@@ -349,7 +354,7 @@ async function runFile(file) {
   app.query = file.name;
   app.kind = 'image';
   app.running = true;
-  $('#hint').textContent = `Reading metadata from ${file.name}`;
+  hintEl().textContent = `Reading metadata from ${file.name}`;
   renderResults();
   try {
     await runImage(file, { emit: (s) => { app.sections.push(s); renderResults(); } });
@@ -653,10 +658,37 @@ function autoRun() {
 
 // Boot once: the module can be ready before or after DOMContentLoaded, and
 // running both paths started every lookup twice.
+// What the script needs the page to contain before it can connect anything. If a
+// returning reader is running this script against yesterday's markup, these are
+// gone, and the honest answer is to say so and ask for a reload rather than bind
+// nothing and leave the page looking like it has dead controls.
+const REQUIRED_MARKUP = ['#view', '#flash'];
+
+function staleCopy(missing) {
+  if (document.getElementById('stale-copy')) return;
+  const box = document.createElement('div');
+  box.id = 'stale-copy';
+  box.setAttribute('role', 'alert');
+  box.dataset.missing = missing.join(' ');
+  box.style.cssText = 'margin:0;padding:14px 18px;background:#1b1a17;color:#f5f1e8;font:14px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap';
+  const words = document.createElement('span');
+  words.innerHTML = '<b>This page is an older cached copy.</b> The script is newer than the markup it expects, so the controls cannot connect. Reload to get the current page.';
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.textContent = 'Reload';
+  btn.style.cssText = 'padding:6px 12px;font:inherit;cursor:pointer;background:#f5f1e8;color:#1b1a17;border:0';
+  btn.addEventListener('click', () => location.reload());
+  box.appendChild(words);
+  box.appendChild(btn);
+  document.body.prepend(box);
+}
+
 let booted = false;
 function boot() {
   if (booted) return;
   booted = true;
+  const missing = REQUIRED_MARKUP.filter((sel) => !$(sel));
+  if (missing.length) { staleCopy(missing); return; }
   route();
   autoRun();
 }
