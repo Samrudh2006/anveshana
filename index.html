@@ -182,6 +182,10 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
  .sys-tt .tip{left:auto;right:0;max-width:min(260px, calc(100vw - 32px))}
 }
 
+/* the topbar is sticky, so an anchor jump put the section's first line underneath
+   it. Every in-page link gets the header's height back. */
+section[id]{scroll-margin-top:84px}
+@media(max-width:900px){section[id]{scroll-margin-top:120px}}
 /* --- mechanisms: one technique, one consequence, one proof --- */
 .mech{list-style:none;margin:var(--sp-5) 0 0;padding:0;border-top:1px solid var(--line)}
 .mech li{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:var(--sp-4) var(--sp-6);
