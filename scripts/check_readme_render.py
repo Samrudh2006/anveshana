@@ -27,6 +27,7 @@ import os
 import re
 import sys
 import urllib.error
+import time
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -50,12 +51,7 @@ class Net:
         self.cache: dict[str, object] = {}
         self.skipped = 0
 
-    def status(self, url: str):
-        if url in self.cache:
-            return self.cache[url]
-        if self.offline:
-            self.skipped += 1
-            return None
+    def _fetch(self, url: str):
         code = None
         try:
             req = urllib.request.Request(url, method="HEAD",
@@ -73,6 +69,23 @@ class Net:
                     pass
         except Exception:
             code = None
+        return code
+
+    def status(self, url: str):
+        if url in self.cache:
+            return self.cache[url]
+        if self.offline:
+            self.skipped += 1
+            return None
+        # A 5xx from a static host is the host, not the image: a fresh clone at
+        # f5f4291 went red on "image answers 503" from raw.githubusercontent.com and
+        # passed a minute later. One retry, then believe it.
+        code = None
+        for attempt in (1, 2):
+            code = self._fetch(url)
+            if code is None or code < 500:
+                break
+            time.sleep(0.6)
         if code is None:
             self.offline = True
             self.skipped += 1
