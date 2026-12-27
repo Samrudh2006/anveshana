@@ -167,7 +167,7 @@ Measured on a two-subject list: 411 ms cold, 182 ms warm, 15 of 16 requests serv
 | **Email** | MX, SPF, DMARC, DKIM selector discovery, Gravatar, Keybase, published PGP key, GitHub commits authored with the address, HIBP catalogue matches for the domain, role and disposable mailbox checks. **Pasted headers**: delivery path with per-hop delays, the originating public IP, the SPF/DKIM/DMARC verdicts the receiving server recorded, From vs Return-Path vs Reply-To mismatches, display-name spoofing, Message-ID domain, sending client, clock skew |
 | **Phone** | Numbering plan: validity, line type, country, every standard format, national block. Plus the claim validator |
 | **IP** | Network owner and ASN, the announcing prefix and its holder from RIPEstat, city-level geolocation, reverse DNS, RDAP network record, passive port, CPE and CVE observations |
-| **Handle** | Existence on the twelve services whose public APIs answer without a key, with the profile facts each one publishes |
+| **Handle** | Existence on the fourteen services whose public APIs answer without a key, with the profile facts each one publishes (the accuracy run below scored twelve of them) |
 | **Image** | EXIF camera, lens, capture time, software, GPS with a map link, and the SHA-256 of the exact bytes |
 
 Detection is automatic. A phone number never runs the DNS modules, and an image never asks a registry anything.

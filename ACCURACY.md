@@ -20,7 +20,8 @@ checked or re-run rather than believed.
 The accuracy numbers above were measured on **12 services**, the set that existed on 25 December.
 Two more were added on 27 December - Lichess and Codewars - because both publish a keyless API that
 answers CORS, and both were probed live before they went in: a handle that exists comes back found,
-and a name nobody owns comes back not found. They are not in the scored set above, so the 100% is a
+and a name nobody owns comes back not found. Lichess is probed with `thibault`, its founder's account and
+the handle its own API documentation uses, because none of the general sample handles plays chess. They are not in the scored set above, so the 100% is a
 statement about twelve services, not fourteen. `tests/results/services-probe.json` is the record of
 that probe, and `scripts/check_services.py` fails if a service is added without one.
 

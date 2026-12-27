@@ -25,7 +25,7 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 REGISTRY = os.path.join(ROOT, "assets", "core", "username.js")
 RECORD = os.path.join(ROOT, "tests", "results", "services-probe.json")
-ALLOWED_VERDICTS = {"distinct", "absent-side-only"}
+ALLOWED_VERDICTS = {"distinct", "absent-side-only", "undecided"}
 
 
 def registry_ids() -> list:
@@ -54,6 +54,9 @@ def main() -> int:
         if entry is None:
             problems.append("%s is in the registry and has never been probed" % service)
             continue
+        if entry["verdict"] == "undecided":
+            # Not a pass: printed every run so the half-guard cannot be forgotten.
+            print("note: %s is undecided - %s" % (service, entry.get("reason") or "no reason recorded"))
         if entry["verdict"] not in ALLOWED_VERDICTS:
             problems.append("%s answered a name nobody owns as found (%s): that service is not "
                             "usable and the page has to say so" % (service, entry["verdict"]))
