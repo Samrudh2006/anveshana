@@ -36,7 +36,10 @@ import urllib.request
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = "https://samrudh2006.github.io/anveshana/"
 PAGES = ["index.html", "app.html"]
-REF = re.compile(r'(?:src|href)="([^"]+\.(?:js|css))(?:\?v=(\d+))?"')
+# The token is the first 8 hex characters of the file's SHA-256 since 27 Dec, so a
+# digits-only version group stopped matching and every versioned asset fell through
+# to the "carries no ?v=" branch: the guard went quiet instead of red.
+REF = re.compile(r'(?:src|href)="([^"]+\.(?:js|css))(?:\?v=([0-9a-f]+))?"')
 
 
 def fetch(url: str, timeout: float = 20.0):
