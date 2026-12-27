@@ -169,6 +169,12 @@ footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--
  .face{grid-template-columns:1fr} .face .col.us{border-left:0;padding-left:0;border-top:1px solid var(--line)}
  .mods .grid{grid-template-columns:1fr} .mods .stats{grid-template-columns:1fr 1fr}
  .bleed{margin-right:calc(-1 * var(--gutter))}
+ /* the topbar could not fit the brand, eight links and the theme toggle on one
+    line, so at 390 wide the page was 792 px and scrolled sideways by 402. Let it
+    wrap: brand and theme on the first line, the links on their own line. */
+ .topbar .sys-wrap{flex-wrap:wrap;height:auto;padding-block:10px;row-gap:6px}
+ .topbar .sys-theme{order:2}
+ .topbar nav{order:3;width:100%;display:flex;flex-wrap:wrap;gap:14px}
 }
 </style>
 </head><body>
