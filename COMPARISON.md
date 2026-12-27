@@ -104,4 +104,10 @@ Maigret's misses are environmental, not verdicts it got wrong. It could not chec
 
 **The run found a bug in this tool, which is the reason to run it.** At the start of the run `@torvalds` on Hacker News came back `no account` with the detail `HTTP 200`: the API answered `null`, the profile page read came back empty under 14 concurrent fetches, and the fallback treated an unanswered page as an absent account. The fix makes a page that did not answer a `could not check` row, never `no account`, and it is the commit that follows this record. The numbers above are from the run after that fix; the pre-fix numbers (58 scored, 98.3%, one false negative) are in the same JSON under `first_run`.
 
+**A later run, under different conditions.** The head-to-head was re-run on 28 December at 04:27, after the module changed
+(the Codeforces 400 rule, one retry on a rate limit, per-site pacing). On the 48 rows that hour could score it was right on all
+of them; eleven rows were Hacker News refusing the profile-page read with a 403 from that address, which the module reports as a
+failed check rather than as an absence. The 59-row result above stands as the 27 December measurement under its own conditions.
+The block is in `tests/results/head-to-head-2026-12-27.json` under `rerun_2026-12-28_0427`.
+
 **What this does not claim.** That this tool is better than Sherlock or Maigret in general. It is better on two Hacker News rows, on this sample, for a specific reason that can be checked. Both tools check hundreds of sites this one does not, both are installed software with proxies, recursion and reporting this page does not attempt, and Maigret's 95.6% is a measurement of 45 rows on one network, not of Maigret.

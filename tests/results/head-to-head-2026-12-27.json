@@ -1193,5 +1193,34 @@
    "reported": "absent",
    "detail": "HTTP 200"
   }
+ },
+ "rerun_2026-12-28_0427": {
+  "why": "re-run after the module changed tonight (Codeforces 400 rule, 429 retry, per-site pacing) and to check the published numbers still hold",
+  "conditions": {
+   "handles": 12,
+   "sites": "the same ten shared services",
+   "per_request_timeout_s": 10,
+   "network": "one sandbox egress",
+   "note": "Hacker News answered 403 to every profile-page read from this IP at this hour, so its twelve rows are could-not-check rather than scored"
+  },
+  "anveshana": {
+   "tp": 17,
+   "fp": 0,
+   "fn": 0,
+   "tn": 31,
+   "error": 11,
+   "scored": 48,
+   "accuracy": 100.0,
+   "errors_by_site": {
+    "hackernews": "profile page answered HTTP 403 with nothing (12 rows)",
+    "lichess": "HTTP 429 (12 rows, outside the scored set)"
+   }
+  },
+  "median_ms_per_handle": 1918,
+  "conclusion": [
+   "On the 48 rows this hour could score, the module was right on all of them. The eleven missing rows are Hacker News refusing the profile-page read, which the module reports as a failed check rather than as an absence - the rule that came out of the 27 Dec run.",
+   "The published 59-row result stands as the 27 Dec measurement under its own conditions. This block is a later run under different ones, not a correction.",
+   "The harness used for this re-run had to be fixed first: it did not carry the module's pageError into its verdict, so it would have reported a Hacker News 403 as an absence. A harness that re-implements the module's rules will drift from them, and this one had."
+  ]
  }
 }

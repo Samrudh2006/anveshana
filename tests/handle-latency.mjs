@@ -22,7 +22,10 @@ const worker = async () => {
       const unreadable = r.res.ok && r.res.json === undefined && r.res.text !== '';
       const saysAbsent = site.missing ? site.missing(r.res) : r.res.status === 404;
       const unexplained = !r.found && !saysAbsent && !r.res.ok;
-      const err = r.res.error || (unexplained ? `HTTP ${r.res.status}` : null) || (unreadable ? 'not json' : null);
+      // The module's own rule: a page that did not answer is a failed check, so
+      // pageError has to be part of the harness's verdict or the harness reports
+      // an absence the tool never claimed.
+      const err = r.pageError || r.res.error || (unexplained ? `HTTP ${r.res.status}` : null) || (unreadable ? 'not json' : null);
       verdict = r.found ? 'exists' : (err ? 'error' : 'absent');
       detail = err || `HTTP ${r.res.status}`;
     } catch (err) { detail = String(err && err.message || err); }
