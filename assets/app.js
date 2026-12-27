@@ -100,7 +100,7 @@ function renderResults() {
   if (!app.sections.length && !app.running) {
     host.innerHTML = `
       <div class="intro">
-        <p class="kicker">Evidence workspace &middot; twenty keyless sources</p>
+        <p class="kicker">Evidence workspace &middot; twenty-four keyless endpoints</p>
         <h1>One input.<br>Every public record.</h1>
         <p>Paste a domain, an email address, a phone number, an IP address or a handle, or drop a file: a .txt or .csv list of
         subjects runs them one at a time, and an image is read for its metadata.
