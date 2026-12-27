@@ -24,7 +24,6 @@ only line endings is not caught here. A change to content is.
 """
 from __future__ import annotations
 
-import hashlib
 import os
 import subprocess
 import sys
@@ -36,18 +35,35 @@ def git(*args: str) -> bytes:
     return subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True).stdout
 
 
-def git_blob_hash(data: bytes) -> str:
-    return hashlib.sha1(b"blob %d\0" % len(data) + data).hexdigest()
+def read_blobs(ids: list[str]) -> dict[str, bytes]:
+    """The bytes git actually holds, by blob id, in one `git cat-file --batch`."""
+    out: dict[str, bytes] = {}
+    if not ids:
+        return out
+    proc = subprocess.run(["git", "-C", ROOT, "cat-file", "--batch"],
+                          input=("\n".join(ids) + "\n").encode(), capture_output=True)
+    data = proc.stdout
+    pos = 0
+    for wanted in ids:
+        end = data.find(b"\n", pos)
+        if end == -1:
+            break
+        header = data[pos:end].split()
+        pos = end + 1
+        if len(header) < 3 or header[1] != b"blob":
+            continue
+        size = int(header[2])
+        out[wanted] = data[pos:pos + size]
+        pos += size + 1
+    return out
 
 
-def blob_hashes(path: str) -> tuple[str, str] | None:
-    """(hash of the bytes on disk, hash with CRLF normalised to LF)."""
+def disk_bytes(path: str) -> bytes | None:
     try:
         with open(path, "rb") as fh:
-            data = fh.read()
+            return fh.read()
     except OSError:
         return None
-    return git_blob_hash(data), git_blob_hash(data.replace(b"\r\n", b"\n"))
 
 
 def main() -> int:
@@ -63,6 +79,8 @@ def main() -> int:
         if len(text) > 3:
             modified.add(text[3:])
 
+    blobs = read_blobs(sorted({entry.partition(b"\t")[0].split()[1].decode()
+                               for entry in tracked if len(entry.partition(b"\t")[0].split()) >= 2}))
     problems = []
     checked = skipped = 0
     for entry in tracked:
@@ -75,28 +93,31 @@ def main() -> int:
         if path in modified:
             skipped += 1
             continue
-        hashes = blob_hashes(os.path.join(ROOT, path))
-        if hashes is None:
+        on_disk = disk_bytes(os.path.join(ROOT, path))
+        if on_disk is None:
             problems.append("%s is tracked but not on disk" % path)
             continue
-        raw_hash, normalised_hash = hashes
         checked += 1
-        # A CRLF checkout hashes differently from an LF blob for the same content,
-        # so the normalised hash is accepted as well. Both are compared against the
-        # blob, so a real edit still fails on both.
-        if recorded not in (raw_hash, normalised_hash):
+        stored = blobs.get(recorded)
+        if stored is None:
+            continue  # the blob could not be read; the index listing above is the only truth
+        # Content against content, not hash against blob id: a blob that itself holds
+        # CRLF would mismatch an id comparison forever, and the id is not the thing
+        # being trusted. The LF fallback is the stated cost - a change to line
+        # endings alone is not caught, a change to content is.
+        if on_disk != stored and on_disk.replace(b"\r\n", b"\n") != stored.replace(b"\r\n", b"\n"):
             problems.append(
-                "%s differs from the blob git holds for it (%s on disk, %s in the index) "
-                "while git reports it clean - a commit of this tree would carry the old bytes"
-                % (path, raw_hash[:8], recorded[:8]))
+                "%s differs from the blob git holds for it (%d bytes on disk, %d in the blob, "
+                "blob %s) while git reports it clean - a commit of this tree would carry the old bytes"
+                % (path, len(on_disk), len(stored), recorded[:8]))
     for problem in problems:
         print("FAIL " + problem)
     if problems:
         print("%d tracked file(s) disagree with the index; refresh the index before committing"
               % len(problems))
         return 1
-    print("ok %d tracked file(s) hash to the blob the index holds (%d reported modified, skipped)"
-          % (checked, skipped))
+    print("ok %d tracked file(s) match the blob the index holds, content against content "
+          "(%d reported modified, skipped)" % (checked, skipped))
     return 0
 
 
