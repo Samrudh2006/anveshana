@@ -26,6 +26,10 @@ jobs:
         run: node tests/browser.mjs
         env:
           CHROME_PATH: /usr/bin/google-chrome
+      - name: A newer script against older markup says so
+        run: node tests/stale-markup.mjs
+        env:
+          CHROME_PATH: /usr/bin/google-chrome
       # Every width gates now: the 375 px floor was three unshrinkable boxes (the
       # subject input, the sheet's 1fr column and two tables) and they are fixed.
       - name: No page pushes the document wider than the screen

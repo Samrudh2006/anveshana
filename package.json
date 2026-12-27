@@ -36,6 +36,7 @@
     "test:findings": "node tests/findings.mjs",
     "test:bulk": "node tests/bulk.mjs",
     "test:cache": "node tests/cache.mjs",
+    "test:stale": "node tests/stale-markup.mjs",
     "test:bulk-case": "node tests/bulk-case.mjs",
     "test:phone": "node tests/phone.mjs",
     "test:authorize": "node tests/authorize.mjs",
