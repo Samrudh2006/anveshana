@@ -153,3 +153,19 @@ machine's own resolver on 20 domains, one of them invented. The record, includin
 A-record sets are not counted as an accuracy measure here: on the two names where the sets differed both answers were right, because
 CDNs rotate and geo-steer (google.com answered from two different Google ranges, github.com from 140.82.114.3 and 20.172.24.160).
 This says nothing about DNSSEC, MX, TXT or the other record types the module reads.
+
+## Domain records against the authority, 28 December 2026
+
+The same question asked a second way: does what the module shows for mail routing and for TXT match what each domain's own
+nameservers answer? The module reads Cloudflare DoH; the comparison reads the domain's authoritative servers directly, after
+finding them from its NS records. Record and rows: `tests/results/domain-records-2026-12-28.json`.
+
+| Measure | Value | What it means |
+| --- | --- | --- |
+| MX sets matching the authority | 15 of 15 | mail routing agreed on every domain in the sample, null MX included |
+| TXT sets matching the authority | 14 of 15 | one record differs by one byte, and it is the resolver's escaping rather than a missing record |
+| Domains in the sample | 15 | all real, all with their own nameservers |
+
+The one TXT difference is on flipkart.com, where both sides list the same 29 records and Cloudflare returns an escape sequence
+where the authoritative server returns a space. That is written down rather than patched, because decoding DNS presentation
+escapes is a decision that should be made with evidence, not to turn a number green. Nothing here covers DNSSEC, CAA or SOA.

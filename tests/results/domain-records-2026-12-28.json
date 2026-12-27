@@ -1,0 +1,345 @@
+{
+ "date": "2026-12-28",
+ "what": "MX and TXT as the domain module reports them, compared with each domain's own authoritative nameservers",
+ "conditions": {
+  "domains": 15,
+  "tool_path": "Cloudflare DoH via assets/core/dns.js query(), parsed by the module (cleanTxt joins TXT chunks)",
+  "independent_path": "each domain's authoritative nameservers, discovered from its NS records and queried directly with node:dns Resolver.setServers()",
+  "normalisation": "trailing dots stripped, names lowercased, lists sorted; RFC 7505 null MX \"0 .\" treated as \"0\"",
+  "network": "one sandbox egress"
+ },
+ "summary": {
+  "mx_agrees": 15,
+  "mx_scored": 15,
+  "txt_agrees": 14,
+  "txt_scored": 15
+ },
+ "conclusion": [
+  "Mail routing agrees with the authority on every domain in the sample: MX sets matched on all of them, including the null MX on example.com once \"0 .\" and \"0\" are read as the same answer.",
+  "TXT agrees on all but one. On flipkart.com both sides list the same 29 records; one differs by a single byte, and it is the resolver's rendering, not a missing record: Cloudflare returns \"\\010\" where the authoritative server returns a space. The module prints what the resolver gave it. Whether to decode DNS presentation escapes is a decision to make with evidence rather than a patch made to turn a number green, so it is recorded here instead.",
+  "This measures MX and TXT only. Nothing here covers DNSSEC validation, CAA, SOA or the SPF/DMARC interpretation built on top of TXT."
+ ],
+ "rows": [
+  {
+   "domain": "cloudflare.com",
+   "tool_mx": [
+    "10 mxa.global.inbound.cf-emailsecurity.net",
+    "10 mxb.global.inbound.cf-emailsecurity.net",
+    "5 mxa-canary.global.inbound.cf-emailsecurity.net",
+    "5 mxb-canary.global.inbound.cf-emailsecurity.net"
+   ],
+   "auth_mx": [
+    "10 mxa.global.inbound.cf-emailsecurity.net",
+    "10 mxb.global.inbound.cf-emailsecurity.net",
+    "5 mxa-canary.global.inbound.cf-emailsecurity.net",
+    "5 mxb-canary.global.inbound.cf-emailsecurity.net"
+   ],
+   "mx_agrees": true,
+   "txt_agrees": true,
+   "servers": [
+    "162.159.7.226",
+    "162.159.8.55"
+   ],
+   "auth_error": null,
+   "tool_txt_count": 30,
+   "auth_txt_count": 30
+  },
+  {
+   "domain": "github.com",
+   "tool_mx": [
+    "0 github-com.mail.protection.outlook.com"
+   ],
+   "auth_mx": [
+    "0 github-com.mail.protection.outlook.com"
+   ],
+   "mx_agrees": true,
+   "txt_agrees": true,
+   "servers": [
+    "198.51.44.8",
+    "198.51.45.8"
+   ],
+   "auth_error": null,
+   "tool_txt_count": 24,
+   "auth_txt_count": 24
+  },
+  {
+   "domain": "google.com",
+   "tool_mx": [
+    "10 smtp.google.com"
+   ],
+   "auth_mx": [
+    "10 smtp.google.com"
+   ],
+   "mx_agrees": true,
+   "txt_agrees": true,
+   "servers": [
+    "216.239.34.10",
+    "216.239.38.10"
+   ],
+   "auth_error": null,
+   "tool_txt_count": 14,
+   "auth_txt_count": 14
+  },
+  {
+   "domain": "wikipedia.org",
+   "tool_mx": [
+    "10 mx-in1001.wikimedia.org",
+    "10 mx-in2001.wikimedia.org"
+   ],
+   "auth_mx": [
+    "10 mx-in1001.wikimedia.org",
+    "10 mx-in2001.wikimedia.org"
+   ],
+   "mx_agrees": true,
+   "txt_agrees": true,
+   "servers": [
+    "208.80.154.238",
+    "208.80.153.231"
+   ],
+   "auth_error": null,
+   "tool_txt_count": 3,
+   "auth_txt_count": 3
+  },
+  {
+   "domain": "bbc.co.uk",
+   "tool_mx": [
+    "10 cluster1.eu.messagelabs.com",
+    "20 cluster1a.eu.messagelabs.com"
+   ],
+   "auth_mx": [
+    "10 cluster1.eu.messagelabs.com",
+    "20 cluster1a.eu.messagelabs.com"
+   ],
+   "mx_agrees": true,
+   "txt_agrees": true,
+   "servers": [
+    "198.51.44.9",
+    "198.51.44.73"
+   ],
+   "auth_error": null,
+   "tool_txt_count": 22,
+   "auth_txt_count": 22
+  },
+  {
+   "domain": "debian.org",
+   "tool_mx": [
+    "0 mailly.debian.org",
+    "0 mitropoulos.debian.org",
+    "0 muffat.debian.org"
+   ],
+   "auth_mx": [
+    "0 mailly.debian.org",
+    "0 mitropoulos.debian.org",
+    "0 muffat.debian.org"
+   ],
+   "mx_agrees": true,
+   "txt_agrees": true,
+   "servers": [
+    "194.58.198.32",
+    "64.68.197.10"
+   ],
+   "auth_error": null,
+   "tool_txt_count": 3,
+   "auth_txt_count": 3
+  },
+  {
+   "domain": "kernel.org",
+   "tool_mx": [
+    "10 smtp1.kernel.org",
+    "10 smtp2.kernel.org",
+    "10 smtp3.kernel.org"
+   ],
+   "auth_mx": [
+    "10 smtp1.kernel.org",
+    "10 smtp2.kernel.org",
+    "10 smtp3.kernel.org"
+   ],
+   "mx_agrees": true,
+   "txt_agrees": true,
+   "servers": [
+    "46.31.237.1",
+    "43.247.171.1"
+   ],
+   "auth_error": null,
+   "tool_txt_count": 2,
+   "auth_txt_count": 2
+  },
+  {
+   "domain": "rust-lang.org",
+   "tool_mx": [
+    "10 mxa.mailgun.org",
+    "10 mxb.mailgun.org"
+   ],
+   "auth_mx": [
+    "10 mxa.mailgun.org",
+    "10 mxb.mailgun.org"
+   ],
+   "mx_agrees": true,
+   "txt_agrees": true,
+   "servers": [
+    "205.251.197.213",
+    "205.251.192.177"
+   ],
+   "auth_error": null,
+   "tool_txt_count": 6,
+   "auth_txt_count": 6
+  },
+  {
+   "domain": "python.org",
+   "tool_mx": [
+    "50 mail.python.org"
+   ],
+   "auth_mx": [
+    "50 mail.python.org"
+   ],
+   "mx_agrees": true,
+   "txt_agrees": true,
+   "servers": [
+    "205.251.196.110",
+    "205.251.199.254"
+   ],
+   "auth_error": null,
+   "tool_txt_count": 13,
+   "auth_txt_count": 13
+  },
+  {
+   "domain": "zerodha.com",
+   "tool_mx": [
+    "1 aspmx.l.google.com",
+    "10 aspmx2.googlemail.com",
+    "10 aspmx3.googlemail.com",
+    "5 alt1.aspmx.l.google.com",
+    "5 alt2.aspmx.l.google.com"
+   ],
+   "auth_mx": [
+    "1 aspmx.l.google.com",
+    "10 aspmx2.googlemail.com",
+    "10 aspmx3.googlemail.com",
+    "5 alt1.aspmx.l.google.com",
+    "5 alt2.aspmx.l.google.com"
+   ],
+   "mx_agrees": true,
+   "txt_agrees": true,
+   "servers": [
+    "108.162.192.123",
+    "172.64.33.127"
+   ],
+   "auth_error": null,
+   "tool_txt_count": 6,
+   "auth_txt_count": 6
+  },
+  {
+   "domain": "flipkart.com",
+   "tool_mx": [
+    "1 eu-smtp-inbound-1.mimecast.com",
+    "1 eu-smtp-inbound-2.mimecast.com"
+   ],
+   "auth_mx": [
+    "1 eu-smtp-inbound-1.mimecast.com",
+    "1 eu-smtp-inbound-2.mimecast.com"
+   ],
+   "mx_agrees": true,
+   "txt_agrees": false,
+   "servers": [
+    "156.154.142.14",
+    "156.154.140.14"
+   ],
+   "auth_error": null,
+   "tool_txt_count": 29,
+   "auth_txt_count": 29
+  },
+  {
+   "domain": "example.com",
+   "tool_mx": [
+    "0"
+   ],
+   "auth_mx": [
+    "0"
+   ],
+   "mx_agrees": true,
+   "txt_agrees": true,
+   "servers": [
+    "172.64.32.162",
+    "172.64.35.228"
+   ],
+   "auth_error": null,
+   "tool_txt_count": 2,
+   "auth_txt_count": 2
+  },
+  {
+   "domain": "stackoverflow.com",
+   "tool_mx": [
+    "1 aspmx.l.google.com",
+    "10 alt3.aspmx.l.google.com",
+    "10 alt4.aspmx.l.google.com",
+    "5 alt1.aspmx.l.google.com",
+    "5 alt2.aspmx.l.google.com"
+   ],
+   "auth_mx": [
+    "1 aspmx.l.google.com",
+    "10 alt3.aspmx.l.google.com",
+    "10 alt4.aspmx.l.google.com",
+    "5 alt1.aspmx.l.google.com",
+    "5 alt2.aspmx.l.google.com"
+   ],
+   "mx_agrees": true,
+   "txt_agrees": true,
+   "servers": [
+    "108.162.195.50",
+    "162.159.38.126"
+   ],
+   "auth_error": null,
+   "tool_txt_count": 22,
+   "auth_txt_count": 22
+  },
+  {
+   "domain": "nic.in",
+   "tool_mx": [
+    "10 mx.mgovcloud.in",
+    "20 mx2.mgovcloud.in",
+    "50 mx3.mgovcloud.in"
+   ],
+   "auth_mx": [
+    "10 mx.mgovcloud.in",
+    "20 mx2.mgovcloud.in",
+    "50 mx3.mgovcloud.in"
+   ],
+   "mx_agrees": true,
+   "txt_agrees": true,
+   "servers": [
+    "164.100.11.2",
+    "164.100.4.2"
+   ],
+   "auth_error": null,
+   "tool_txt_count": 4,
+   "auth_txt_count": 4
+  },
+  {
+   "domain": "iitb.ac.in",
+   "tool_mx": [
+    "10 fmlr1.iitb.ac.in",
+    "10 fmlr2.iitb.ac.in",
+    "10 fmlr3.iitb.ac.in",
+    "10 fmlr4.iitb.ac.in"
+   ],
+   "auth_mx": [
+    "10 fmlr1.iitb.ac.in",
+    "10 fmlr2.iitb.ac.in",
+    "10 fmlr3.iitb.ac.in",
+    "10 fmlr4.iitb.ac.in"
+   ],
+   "mx_agrees": true,
+   "txt_agrees": true,
+   "servers": [
+    "103.21.125.129",
+    "103.21.126.129"
+   ],
+   "auth_error": null,
+   "tool_txt_count": 3,
+   "auth_txt_count": 3
+  }
+ ],
+ "txt_differences": [
+  "flipkart.com"
+ ]
+}
