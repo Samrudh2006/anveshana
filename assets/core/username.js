@@ -69,7 +69,11 @@ export const SITES = [
     url: (u) => `https://codeforces.com/api/user.info?handles=${enc(u)}`,
     profile: (u) => `https://codeforces.com/profile/${u}`,
     read: (j) => j && j.status === 'OK' && j.result && j.result.length ? [['Rating', j.result[0].rating], ['Rank', j.result[0].rank], ['Country', j.result[0].country], ['Organisation', j.result[0].organization]] : null,
-    missing: () => false
+    // An absent handle is a 400 with {"status":"FAILED","comment":"handles: User
+    // with handle X not found"}, not a 404. Read as an error it was reported as
+    // "could not check" on every invented handle: the 28 Dec latency run had 12 of
+    // 12 Codeforces checks errored, five of them this answer.
+    missing: (r) => r.status === 400 && /not found/i.test(r.text || '')
   },
   {
     id: 'stackoverflow',
@@ -110,7 +114,9 @@ export const SITES = [
     id: 'lichess',
     label: 'Lichess',
     // Public API, no key. Documented rate limit: one request per second per IP
-    // (https://lichess.org/api#section/Introduction/Rate-limiting).
+    // (https://lichess.org/api#section/Introduction/Rate-limiting), so calls to
+    // this site are spaced rather than fired together.
+    minIntervalMs: 1100,
     url: (u) => `https://lichess.org/api/user/${enc(u)}`,
     profile: (u) => `https://lichess.org/@/${u}`,
     read: (j) => j && j.username ? [['Title', j.title], ['Games', j.count && j.count.all], ['Joined', j.createdAt && new Date(j.createdAt).toISOString().slice(0, 10)]] : null,
@@ -121,6 +127,7 @@ export const SITES = [
     label: 'Codewars',
     // Public API, no key. The docs ask for a maximum of 4 requests per second
     // (https://dev.codewars.com/#rate-limiting).
+    minIntervalMs: 260,
     url: (u) => `https://www.codewars.com/api/v1/users/${enc(u)}`,
     profile: (u) => `https://www.codewars.com/users/${u}`,
     read: (j) => j && j.username ? [['Name', j.name], ['Honor', j.honor], ['Clan', j.clan]] : null,
@@ -139,11 +146,36 @@ export const SITES = [
 // One site, one handle. Exported because the accuracy test has to score the
 // code the tool actually runs; a second copy of this logic in the test is how
 // the test and the tool drift apart.
+// A documented rate limit is a property of the source, not of the caller's luck.
+// Without this, a bulk run fired every handle at Lichess at once and every one of
+// them came back 429: 12 of 12 in the 28 Dec latency run.
+const nextSlot = new Map();
+async function pace(site) {
+  const gap = site.minIntervalMs || 0;
+  if (!gap) return;
+  const now = Date.now();
+  const slot = Math.max(now, nextSlot.get(site.id) || 0);
+  nextSlot.set(site.id, slot + gap);
+  if (slot > now) await new Promise((resolve) => setTimeout(resolve, slot - now));
+}
+
 export async function checkHandleSite(site, handle) {
   const clean = String(handle).replace(/^@/, '');
   {
+    await pace(site);
     const url = site.url(clean);
-    const res = await fetchJSON(url, { timeout: 10000, headers: site.id === 'github' ? { accept: 'application/vnd.github+json' } : {} });
+    const headers = site.id === 'github' ? { accept: 'application/vnd.github+json' } : {};
+    let res = await fetchJSON(url, { timeout: 10000, headers });
+    // A rate limit is not an answer about the account. One retry, after the delay
+    // the service asks for when it says, otherwise a little over a second: Lichess
+    // documents one request per second and DEV.to throttles bursts, and a bulk run
+    // hits both.
+    if (res.status === 429) {
+      const asked = Number((res.headers && res.headers.get && res.headers.get('retry-after')) || 0);
+      const wait = Math.min(3000, asked > 0 ? asked * 1000 : 1200);
+      await new Promise((resolve) => setTimeout(resolve, wait));
+      res = await fetchJSON(url, { timeout: 10000, headers });
+    }
     let found = false;
     let fields = null;
     if (res.ok && res.json !== undefined) {

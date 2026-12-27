@@ -1,0 +1,533 @@
+{
+ "date": "2026-12-28",
+ "what": "what a handle run costs, per source, before and after two fixes found by measuring it",
+ "conditions": {
+  "handles": [
+   "anveshana-probe-7f3k9",
+   "gaearon",
+   "ghost-user-77qq",
+   "kentcdodds",
+   "mathiasbynens",
+   "nonexistent-8k2lp",
+   "probe-handle-0000z",
+   "qqvv-xyz-9931a",
+   "sindresorhus",
+   "tj",
+   "torvalds",
+   "zzq-nonexistent-4t8m2"
+  ],
+  "sites": 14,
+  "workers": 4,
+  "per_request_timeout_s": 10,
+  "network": "one sandbox egress, no proxy",
+  "node": "v22.24.0",
+  "runs": "three passes over the same 12 handles and 14 sites: 168 checks each"
+ },
+ "passes": {
+  "before": {
+   "per_site": {
+    "github": {
+     "checks": 12,
+     "median_ms": 296,
+     "p90_ms": 660,
+     "max_ms": 747,
+     "errors": 0,
+     "verdicts": {
+      "absent": 6,
+      "exists": 6
+     }
+    },
+    "gitlab": {
+     "checks": 12,
+     "median_ms": 134,
+     "p90_ms": 164,
+     "max_ms": 178,
+     "errors": 0,
+     "verdicts": {
+      "absent": 7,
+      "exists": 5
+     }
+    },
+    "keybase": {
+     "checks": 12,
+     "median_ms": 94,
+     "p90_ms": 167,
+     "max_ms": 229,
+     "errors": 0,
+     "verdicts": {
+      "absent": 8,
+      "exists": 4
+     }
+    },
+    "devto": {
+     "checks": 12,
+     "median_ms": 70,
+     "p90_ms": 113,
+     "max_ms": 124,
+     "errors": 7,
+     "verdicts": {
+      "absent": 3,
+      "exists": 2,
+      "error": 7
+     }
+    },
+    "huggingface": {
+     "checks": 12,
+     "median_ms": 108,
+     "p90_ms": 146,
+     "max_ms": 224,
+     "errors": 0,
+     "verdicts": {
+      "absent": 9,
+      "exists": 3
+     }
+    },
+    "bluesky": {
+     "checks": 12,
+     "median_ms": 237,
+     "p90_ms": 258,
+     "max_ms": 272,
+     "errors": 0,
+     "verdicts": {
+      "absent": 10,
+      "exists": 2
+     }
+    },
+    "codeforces": {
+     "checks": 12,
+     "median_ms": 216,
+     "p90_ms": 261,
+     "max_ms": 264,
+     "errors": 12,
+     "verdicts": {
+      "error": 12
+     }
+    },
+    "stackoverflow": {
+     "checks": 12,
+     "median_ms": 106,
+     "p90_ms": 296,
+     "max_ms": 307,
+     "errors": 0,
+     "verdicts": {
+      "absent": 9,
+      "exists": 3
+     }
+    },
+    "hackernews": {
+     "checks": 12,
+     "median_ms": 66,
+     "p90_ms": 166,
+     "max_ms": 167,
+     "errors": 0,
+     "verdicts": {
+      "absent": 10,
+      "exists": 2
+     }
+    },
+    "codeberg": {
+     "checks": 12,
+     "median_ms": 576,
+     "p90_ms": 886,
+     "max_ms": 1314,
+     "errors": 0,
+     "verdicts": {
+      "absent": 11,
+      "exists": 1
+     }
+    },
+    "mastodon": {
+     "checks": 12,
+     "median_ms": 355,
+     "p90_ms": 880,
+     "max_ms": 5009,
+     "errors": 0,
+     "verdicts": {
+      "absent": 8,
+      "exists": 4
+     }
+    },
+    "lichess": {
+     "checks": 12,
+     "median_ms": 185,
+     "p90_ms": 223,
+     "max_ms": 632,
+     "errors": 10,
+     "verdicts": {
+      "absent": 2,
+      "error": 10
+     }
+    },
+    "codewars": {
+     "checks": 12,
+     "median_ms": 113,
+     "p90_ms": 169,
+     "max_ms": 174,
+     "errors": 0,
+     "verdicts": {
+      "absent": 9,
+      "exists": 3
+     }
+    },
+    "npm": {
+     "checks": 12,
+     "median_ms": 181,
+     "p90_ms": 201,
+     "max_ms": 211,
+     "errors": 0,
+     "verdicts": {
+      "absent": 7,
+      "exists": 5
+     }
+    }
+   },
+   "all": {
+    "checks": 168,
+    "median_ms": 166,
+    "p90_ms": 465,
+    "max_ms": 5009,
+    "errors": 29
+   }
+  },
+  "after_codeforces_fix": {
+   "per_site": {
+    "github": {
+     "checks": 12,
+     "median_ms": 299,
+     "p90_ms": 628,
+     "max_ms": 675,
+     "errors": 0,
+     "verdicts": {
+      "absent": 6,
+      "exists": 6
+     }
+    },
+    "gitlab": {
+     "checks": 12,
+     "median_ms": 132,
+     "p90_ms": 169,
+     "max_ms": 170,
+     "errors": 0,
+     "verdicts": {
+      "absent": 7,
+      "exists": 5
+     }
+    },
+    "keybase": {
+     "checks": 12,
+     "median_ms": 96,
+     "p90_ms": 174,
+     "max_ms": 229,
+     "errors": 0,
+     "verdicts": {
+      "absent": 8,
+      "exists": 4
+     }
+    },
+    "devto": {
+     "checks": 12,
+     "median_ms": 1135,
+     "p90_ms": 1158,
+     "max_ms": 1173,
+     "errors": 3,
+     "verdicts": {
+      "absent": 5,
+      "exists": 4,
+      "error": 3
+     }
+    },
+    "huggingface": {
+     "checks": 12,
+     "median_ms": 69,
+     "p90_ms": 85,
+     "max_ms": 163,
+     "errors": 0,
+     "verdicts": {
+      "absent": 9,
+      "exists": 3
+     }
+    },
+    "bluesky": {
+     "checks": 12,
+     "median_ms": 49,
+     "p90_ms": 74,
+     "max_ms": 90,
+     "errors": 0,
+     "verdicts": {
+      "exists": 2,
+      "absent": 10
+     }
+    },
+    "codeforces": {
+     "checks": 12,
+     "median_ms": 275,
+     "p90_ms": 1484,
+     "max_ms": 1487,
+     "errors": 1,
+     "verdicts": {
+      "absent": 10,
+      "exists": 1,
+      "error": 1
+     }
+    },
+    "stackoverflow": {
+     "checks": 12,
+     "median_ms": 78,
+     "p90_ms": 110,
+     "max_ms": 270,
+     "errors": 0,
+     "verdicts": {
+      "absent": 9,
+      "exists": 3
+     }
+    },
+    "hackernews": {
+     "checks": 12,
+     "median_ms": 55,
+     "p90_ms": 126,
+     "max_ms": 140,
+     "errors": 0,
+     "verdicts": {
+      "absent": 10,
+      "exists": 2
+     }
+    },
+    "codeberg": {
+     "checks": 12,
+     "median_ms": 337,
+     "p90_ms": 518,
+     "max_ms": 521,
+     "errors": 0,
+     "verdicts": {
+      "absent": 11,
+      "exists": 1
+     }
+    },
+    "mastodon": {
+     "checks": 12,
+     "median_ms": 561,
+     "p90_ms": 683,
+     "max_ms": 1375,
+     "errors": 0,
+     "verdicts": {
+      "exists": 4,
+      "absent": 8
+     }
+    },
+    "lichess": {
+     "checks": 12,
+     "median_ms": 1945,
+     "p90_ms": 2006,
+     "max_ms": 2389,
+     "errors": 12,
+     "verdicts": {
+      "error": 12
+     }
+    },
+    "codewars": {
+     "checks": 12,
+     "median_ms": 114,
+     "p90_ms": 142,
+     "max_ms": 180,
+     "errors": 0,
+     "verdicts": {
+      "absent": 9,
+      "exists": 3
+     }
+    },
+    "npm": {
+     "checks": 12,
+     "median_ms": 25,
+     "p90_ms": 52,
+     "max_ms": 175,
+     "errors": 0,
+     "verdicts": {
+      "absent": 7,
+      "exists": 5
+     }
+    }
+   },
+   "all": {
+    "checks": 168,
+    "median_ms": 127,
+    "p90_ms": 1375,
+    "max_ms": 2389,
+    "errors": 16
+   }
+  },
+  "after_pacing": {
+   "per_site": {
+    "github": {
+     "checks": 12,
+     "median_ms": 66,
+     "p90_ms": 234,
+     "max_ms": 235,
+     "errors": 0,
+     "verdicts": {
+      "absent": 6,
+      "exists": 6
+     }
+    },
+    "gitlab": {
+     "checks": 12,
+     "median_ms": 144,
+     "p90_ms": 177,
+     "max_ms": 182,
+     "errors": 0,
+     "verdicts": {
+      "absent": 7,
+      "exists": 5
+     }
+    },
+    "keybase": {
+     "checks": 12,
+     "median_ms": 99,
+     "p90_ms": 184,
+     "max_ms": 232,
+     "errors": 0,
+     "verdicts": {
+      "absent": 8,
+      "exists": 4
+     }
+    },
+    "devto": {
+     "checks": 12,
+     "median_ms": 71,
+     "p90_ms": 1140,
+     "max_ms": 1145,
+     "errors": 3,
+     "verdicts": {
+      "absent": 7,
+      "exists": 2,
+      "error": 3
+     }
+    },
+    "huggingface": {
+     "checks": 12,
+     "median_ms": 70,
+     "p90_ms": 85,
+     "max_ms": 150,
+     "errors": 0,
+     "verdicts": {
+      "absent": 9,
+      "exists": 3
+     }
+    },
+    "bluesky": {
+     "checks": 12,
+     "median_ms": 39,
+     "p90_ms": 83,
+     "max_ms": 89,
+     "errors": 0,
+     "verdicts": {
+      "exists": 2,
+      "absent": 10
+     }
+    },
+    "codeforces": {
+     "checks": 12,
+     "median_ms": 844,
+     "p90_ms": 1469,
+     "max_ms": 1469,
+     "errors": 0,
+     "verdicts": {
+      "absent": 11,
+      "exists": 1
+     }
+    },
+    "stackoverflow": {
+     "checks": 12,
+     "median_ms": 77,
+     "p90_ms": 206,
+     "max_ms": 291,
+     "errors": 0,
+     "verdicts": {
+      "absent": 9,
+      "exists": 3
+     }
+    },
+    "hackernews": {
+     "checks": 12,
+     "median_ms": 55,
+     "p90_ms": 123,
+     "max_ms": 150,
+     "errors": 0,
+     "verdicts": {
+      "absent": 10,
+      "exists": 2
+     }
+    },
+    "codeberg": {
+     "checks": 12,
+     "median_ms": 216,
+     "p90_ms": 517,
+     "max_ms": 607,
+     "errors": 0,
+     "verdicts": {
+      "absent": 11,
+      "exists": 1
+     }
+    },
+    "mastodon": {
+     "checks": 12,
+     "median_ms": 230,
+     "p90_ms": 435,
+     "max_ms": 553,
+     "errors": 0,
+     "verdicts": {
+      "exists": 4,
+      "absent": 8
+     }
+    },
+    "lichess": {
+     "checks": 12,
+     "median_ms": 4385,
+     "p90_ms": 4434,
+     "max_ms": 5177,
+     "errors": 12,
+     "verdicts": {
+      "error": 12
+     }
+    },
+    "codewars": {
+     "checks": 12,
+     "median_ms": 391,
+     "p90_ms": 539,
+     "max_ms": 770,
+     "errors": 0,
+     "verdicts": {
+      "absent": 9,
+      "exists": 3
+     }
+    },
+    "npm": {
+     "checks": 12,
+     "median_ms": 24,
+     "p90_ms": 1231,
+     "max_ms": 1233,
+     "errors": 2,
+     "verdicts": {
+      "absent": 6,
+      "exists": 4,
+      "error": 2
+     }
+    }
+   },
+   "all": {
+    "checks": 168,
+    "median_ms": 138,
+    "p90_ms": 1414,
+    "max_ms": 5177,
+    "errors": 17
+   }
+  }
+ },
+ "findings": [
+  "Codeforces answers an absent handle with HTTP 400 and {\"status\":\"FAILED\",\"comment\":\"handles: User with handle X not found\"}, not a 404. The module read that as a failed check, so every invented handle was reported as \"could not check\" instead of \"no account\": 12 of 12 Codeforces checks errored in the before pass, five of them this answer. After the fix, 11 of 12 are absences and 1 error remains.",
+  "Lichess answers 429 from this sandbox even for a single request made minutes apart, so it is unusable from this IP right now rather than slow. The tool reports it as \"could not check\", which is the correct answer; it is not evidence about any account.",
+  "DEV.to throttled 7 of 12 checks before the retry and 3 after; a single retry after the delay the service asks for (or 1.2 s) recovers most of them.",
+  "Lichess and Codewars document rate limits, so calls to them are now spaced (1.1 s and 260 ms) instead of fired together. That did not help Lichess from this IP, because the limit is already exceeded here, but it stops the tool from causing the limit itself.",
+  "The median check is 138 ms across all 168; the tail is one slow source, not the volume. A single handle is bound by its slowest source, not by the sum."
+ ],
+ "how_to_reproduce": "node tests/handle-latency.mjs writes this shape of record; the passes above were produced by the same harness against assets/core/username.js before and after the two commits."
+}

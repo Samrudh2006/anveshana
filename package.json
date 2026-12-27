@@ -38,6 +38,7 @@
     "test:cache": "node tests/cache.mjs",
     "test:stale": "node tests/stale-markup.mjs",
     "test:redirects": "node tests/redirects.mjs",
+    "test:handle-sites": "node tests/handle-sites.mjs",
     "test:bulk-case": "node tests/bulk-case.mjs",
     "test:phone": "node tests/phone.mjs",
     "test:authorize": "node tests/authorize.mjs",
