@@ -74,3 +74,34 @@ avoid. Both stay on the list until a repository is identified.
 
 Breadth. Maigret and Sherlock check hundreds of sites; this tool checks fourteen services whose public APIs answer, and says so. Every one of the fourteen is probed with an Origin header, a handle that exists and a name nobody owns, and the probe is committed at tests/results/services-probe.json: all fourteen separate a real account from an absent one on both sides as of 2026-12-27. Lichess needed a handle of its own - `thibault`, the account its own API documentation uses - because none of the general sample plays chess, and it allows about one request per second, so `scripts/probe_services.mjs --only lichess` measures it on a quiet pass and merges the result into the same record.
 SpiderFoot, IntelOwl and GHOST do whole-platform work this tool does not attempt. The sample in ACCURACY.md is 12 handles.
+
+## The head-to-head, 27 December 2026
+
+The eleven-tool reading above says what each tool does. This section is the measurement that goes with it: the same subjects, run through this tool, Sherlock and Maigret on one machine, on one day, scored against the same truth.
+
+**Conditions, fixed before the run.** 12 handles - the six real ones and the six invented ones from [ACCURACY.md](ACCURACY.md)'s sample. Ten services all three tools can address: github, gitlab, keybase, huggingface, hackernews, mastodon.social, codeforces, codeberg, npm, bluesky. A 10-second timeout on every request, 10 concurrent connections, one egress with no proxy and no browser bypass, 27 December 2026. Sherlock 0.16.2 and Maigret 0.6.7 from PyPI; this tool's `checkHandleSite()` from `assets/core/username.js`, called directly under Node 22 so it is the code the page runs and not a copy. Truth is the per-handle, per-service verdict already committed in `tests/results/accuracy-2026-12-26.json`, which none of the three tools produced. Every row, including the ones lost, is in `tests/results/head-to-head-2026-12-27.json` with the exact commands.
+
+| Tool | Scored checks | Accuracy | Precision | Recall | Could not check | Wall clock, 12 handles |
+| --- | --- | --- | --- | --- | --- | --- |
+| anveshana (handle module) | 59 | **100.0%** | 100.0% | 100.0% | 0 | 10.3 s |
+| Sherlock 0.16.2 | 59 | **96.6%** | 100.0% | 89.5% | 0 | 11.4 s |
+| Maigret 0.6.7 | 45 | **95.6%** | 100.0% | 86.7% | 14 | 10.7 s |
+
+**Where this tool loses.** On this sample it loses nothing: 19 accounts found and 40 absences reported, all matching truth. That is a claim about 59 checks on 10 services, not about the tools. What it does not do: Maigret's database carries 11,071 sites and Sherlock's about 480; this tool carries 14, and no row of this table measures breadth.
+
+**Where the other two lose, and why.**
+
+| Handle | Service | Truth | Sherlock | Maigret | Cause |
+| --- | --- | --- | --- | --- | --- |
+| tj | hackernews | exists | absent | absent | Hacker News' Firebase API answers `null` for an account that has never posted. Both tools read that as absence; this tool reads the profile page, which carries the account. |
+| torvalds | hackernews | exists | absent | absent | Same cause. |
+| mathiasbynens | github | exists | exists | could not check | GitHub answered 403 (access denied) to Maigret from this IP. |
+| sindresorhus | github | exists | exists | could not check | Same cause. |
+| tj | github | exists | exists | could not check | Same cause. |
+| torvalds | github | exists | exists | could not check | Same cause. |
+
+Maigret's misses are environmental, not verdicts it got wrong. It could not check 38 of its 120 cells - GitHub answering 403 (access denied) on 8, GitLab 429 (rate limited) on 12, Codeforces serving a Cloudflare challenge on 12, and 6 mastodon.social rows rejected as an illegal username format - and 14 of those fall on rows that would otherwise be scored. Its own output asks for a proxy or `--cloudflare-bypass` for exactly these. Scoring them as failures would be dishonest, so they are excluded and named; the 45 rows it could score are the like-for-like part of the table.
+
+**The run found a bug in this tool, which is the reason to run it.** At the start of the run `@torvalds` on Hacker News came back `no account` with the detail `HTTP 200`: the API answered `null`, the profile page read came back empty under 14 concurrent fetches, and the fallback treated an unanswered page as an absent account. The fix makes a page that did not answer a `could not check` row, never `no account`, and it is the commit that follows this record. The numbers above are from the run after that fix; the pre-fix numbers (58 scored, 98.3%, one false negative) are in the same JSON under `first_run`.
+
+**What this does not claim.** That this tool is better than Sherlock or Maigret in general. It is better on two Hacker News rows, on this sample, for a specific reason that can be checked. Both tools check hundreds of sites this one does not, both are installed software with proxies, recursion and reporting this page does not attempt, and Maigret's 95.6% is a measurement of 45 rows on one network, not of Maigret.

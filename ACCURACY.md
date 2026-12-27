@@ -117,3 +117,23 @@ The guard refuses any figure on the page that no record states. It cannot tell w
 "60" is a real number in this file (the earlier 60-check run), so a page that said "60 scored of 144" would pass the
 number sweep while being wrong. The break tests use a number no record states for that reason, and the figures that matter
 most are checked beside their own words rather than anywhere on the page.
+
+## Head-to-head, 27 December 2026
+
+The same 12 handles and the same 10 services through this tool, Sherlock and Maigret from one machine: a 10-second
+timeout on every request, 10 concurrent connections, one egress with no proxy, scored against the truth already in
+`tests/results/accuracy-2026-12-26.json`. Every row, including the ones this tool lost, is in
+`tests/results/head-to-head-2026-12-27.json` with the commands that reproduce it.
+
+| Tool | Scored checks | Accuracy | Recall |
+| --- | --- | --- | --- |
+| anveshana handle module | 59 | **100.0%** | **100.0%** |
+| Sherlock | 59 | **96.6%** | **89.5%** |
+| Maigret | 45 | **95.6%** | **86.7%** |
+
+Sherlock's 2 misses are both Hacker News accounts that have never posted: the Firebase API answers null for those and
+Sherlock reads that as absence, while this tool reads the profile page. Maigret could not check 38 of its 120 cells -
+GitHub answering 403 (access denied) on 8, GitLab 429 (rate limited) on 12, Codeforces serving a Cloudflare challenge on
+12, and 6 mastodon.social rows rejected as an illegal username format - so its 14 unscored rows are excluded and named
+rather than counted as wrong. Breadth is not measured here: Maigret's database carries 11,071 sites and Sherlock's about
+480 against this tool's 14.
