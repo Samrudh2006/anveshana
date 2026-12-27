@@ -68,9 +68,14 @@ try {
   // The section exists only if the module ran in this tab; what the registry
   // answers can vary (it rate limits), so the check is that the browser ran it
   // and either got the answer or recorded the failure with its reason.
+  // The reason matters as much as the answer: on 28 Dec this check went red in CI
+  // because the registry timed out and the section said so in words the regex did
+  // not know - "No registry answer (timeout after 10000ms)" - while the same test
+  // passed locally. A recorded reason of any kind is the pass; a bare section with
+  // neither an answer nor a reason is the failure.
   check('the browser runs the IP registry section too',
-    /Announcing network/.test(prefix) && (/AS\d+/.test(prefix) || /error|rate|HTTP/i.test(prefix)),
-    prefix.split('\n').slice(0, 2).join(' '));
+    /Announcing network/.test(prefix) && (/AS\d+/.test(prefix) || /error|rate|HTTP|timeout|No registry answer|refused|abort/i.test(prefix)),
+    prefix.split('\n').slice(0, 3).join(' | '));
   await ipPage.close();
 
   // A case made on the command line has to open here, with its chain checked
