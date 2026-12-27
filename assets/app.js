@@ -19,7 +19,7 @@ const $ = (sel, root = document) => root.querySelector(sel);
 // max-age=600, so a returning reader can run today's script against yesterday's
 // markup. Every control is reached through a lookup that skips a missing element:
 // a hint that is not there is not worth throwing a whole lookup away for.
-const hintEl = () => hintEl() || { textContent: '', hidden: false, setAttribute() {}, removeAttribute() {} };
+const hintEl = () => $('#hint') || { textContent: '', hidden: false, setAttribute() {}, removeAttribute() {} };
 const app = { sections: [], query: '', kind: null, running: false };
 
 function esc(v) {
