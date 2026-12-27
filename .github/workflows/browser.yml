@@ -30,6 +30,8 @@ jobs:
         run: node tests/stale-markup.mjs
         env:
           CHROME_PATH: /usr/bin/google-chrome
+      - name: A redirect out of the public internet is refused
+        run: node tests/redirects.mjs
       # Every width gates now: the 375 px floor was three unshrinkable boxes (the
       # subject input, the sheet's 1fr column and two tables) and they are fixed.
       - name: No page pushes the document wider than the screen
