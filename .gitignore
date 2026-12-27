@@ -4,3 +4,4 @@ dist/
 __pycache__/
 .anveshana-cache/
 bulk-out/
+.pw-scripts/
