@@ -125,7 +125,36 @@ function renderResults() {
   // Render one sheet per section id, whatever races happened while they arrived.
   const seen = new Set();
   const unique = app.sections.filter((s) => (seen.has(s.id) ? false : (seen.add(s.id), true)));
-  host.innerHTML = unique.map(sectionHTML).join('');
+  host.innerHTML = runLine(unique) + unique.map(sectionHTML).join('');
+}
+
+// What the run as a whole says, built only from verdicts the sections already
+// carry. It never asserts anything a section did not: if every section listed
+// data and none concluded, the line says that instead of inventing a judgement.
+function runLine(sections) {
+  if (!sections.length) return '';
+  // "ok" here means the source answered, not that the tool concluded anything.
+  // Only warn and risk carry a judgement; note is a listing; error is a check
+  // that could not be made. The line reports those four counts and nothing else.
+  const raised = sections.filter((s) => ['warn', 'risk'].includes(s.verdict) && !(s.id && /:findings$/.test(s.id)));
+  const answered = sections.filter((s) => s.verdict === 'ok' && !(s.id && /:findings$/.test(s.id)));
+  const listed = sections.filter((s) => s.verdict === 'note');
+  const failed = sections.filter((s) => s.verdict === 'error');
+  const findingSection = sections.find((s) => s.id && /:findings$/.test(s.id));
+  const findings = findingSection ? (findingSection.rows || []).length : 0;
+
+  const parts = [];
+  parts.push(findings ? `${findings} finding${findings === 1 ? '' : 's'}` : 'no findings');
+  if (raised.length) parts.push(`${raised.length} section${raised.length === 1 ? '' : 's'} raised something to look at`);
+  if (answered.length) parts.push(`${answered.length} answered`);
+  if (listed.length) parts.push(`${listed.length} listed data only`);
+  if (failed.length) parts.push(`${failed.length} could not be checked`);
+  if (!raised.length && !failed.length && !findings) {
+    parts.push('nothing here is a verdict on the subject');
+  }
+
+  const tone = failed.length ? 'warn' : (findings || raised.length ? 'warn' : 'note');
+  return `<p class="run-line ${tone}">${esc(parts.join(' · '))}</p>`;
 }
 
 

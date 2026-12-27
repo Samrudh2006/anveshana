@@ -283,3 +283,8 @@ button { font-family: var(--sans); cursor: pointer; }
   .topbar nav { gap: 16px; }
   .intro h1 { font-size: 31px; }
 }
+
+/* One line above the sheets: what the run concluded, listed, and could not check. */
+.run-line { margin: 0 0 14px; padding: 10px 14px; border-radius: 8px; font-size: 14px; line-height: 1.5;
+  border: 1px solid #d9dee7; background: #f7f9fc; color: #1b2430; }
+.run-line.warn { border-color: #e6c07b; background: #fdf6e7; }
