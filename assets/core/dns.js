@@ -16,12 +16,25 @@ export const RESOLVERS = {
 
 const TYPES = { 1: 'A', 2: 'NS', 5: 'CNAME', 6: 'SOA', 15: 'MX', 16: 'TXT', 28: 'AAAA', 257: 'CAA', 43: 'DS', 48: 'DNSKEY' };
 
+// RFC 1035 writes a byte a zone file cannot print as \DDD, decimal: \010 is a
+// newline. Cloudflare's DoH keeps that escape and Google's returns the byte, so a
+// record holding a newline read as "\010" from one resolver and as a newline from
+// the other - which is how flipkart.com's TXT set came to differ by one byte in the
+// 28 Dec comparison. Decoding it here is what makes the two resolvers agree, and it
+// matters for SPF and DKIM too: an escape left in place is a token that parses wrong.
+export function decodeTxtEscapes(text) {
+  return String(text).replace(/\\(\d{3}|.)/g, (match, esc) => {
+    if (/^\d{3}$/.test(esc)) return String.fromCharCode(parseInt(esc, 10));
+    return esc;
+  });
+}
+
 export function cleanTxt(data) {
   if (typeof data !== 'string') return '';
   // A TXT record can come back as several quoted strings that belong together.
   const parts = data.match(/"([^"]*)"/g);
-  if (parts && parts.length) return parts.map((p) => p.slice(1, -1)).join('');
-  return data.replace(/^"|"$/g, '');
+  if (parts && parts.length) return decodeTxtEscapes(parts.map((p) => p.slice(1, -1)).join(''));
+  return decodeTxtEscapes(data.replace(/^"|"$/g, ''));
 }
 
 export async function query(name, type, resolver = 'cloudflare') {

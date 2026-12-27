@@ -11,12 +11,12 @@
  "summary": {
   "mx_agrees": 15,
   "mx_scored": 15,
-  "txt_agrees": 14,
+  "txt_agrees": 15,
   "txt_scored": 15
  },
  "conclusion": [
-  "Mail routing agrees with the authority on every domain in the sample: MX sets matched on all of them, including the null MX on example.com once \"0 .\" and \"0\" are read as the same answer.",
-  "TXT agrees on all but one. On flipkart.com both sides list the same 29 records; one differs by a single byte, and it is the resolver's rendering, not a missing record: Cloudflare returns \"\\010\" where the authoritative server returns a space. The module prints what the resolver gave it. Whether to decode DNS presentation escapes is a decision to make with evidence rather than a patch made to turn a number green, so it is recorded here instead.",
+  "Mail routing agrees with the authority on every domain in the sample, null MX included.",
+  "TXT agrees on every domain after decoding RFC 1035 decimal escapes. Before that decode it agreed on 14 of 15: flipkart.com holds a newline inside a TXT record, Cloudflare spells it \\010 and Google returns the byte, and the module was printing the escape. The escape is decoded now, which is also what SPF and DKIM parsing needs - an escape left in place is a token that parses wrong.",
   "This measures MX and TXT only. Nothing here covers DNSSEC validation, CAA, SOA or the SPF/DMARC interpretation built on top of TXT."
  ],
  "rows": [
@@ -339,7 +339,10 @@
    "auth_txt_count": 3
   }
  ],
- "txt_differences": [
-  "flipkart.com"
- ]
+ "txt_differences": [],
+ "before_decode": {
+  "txt_agrees": 14,
+  "txt_scored": 15,
+  "difference": "flipkart.com: Cloudflare returned the RFC 1035 escape \\010 where the authoritative answer held the newline it stands for, so one record differed by one byte"
+ }
 }

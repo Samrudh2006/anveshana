@@ -34,6 +34,8 @@ jobs:
         run: node tests/redirects.mjs
       - name: Handle sites report absence the way their own API does
         run: node tests/handle-sites.mjs
+      - name: TXT records decode RFC 1035 escapes
+        run: node tests/dns-txt.mjs
       # Every width gates now: the 375 px floor was three unshrinkable boxes (the
       # subject input, the sheet's 1fr column and two tables) and they are fixed.
       - name: No page pushes the document wider than the screen

@@ -163,9 +163,10 @@ finding them from its NS records. Record and rows: `tests/results/domain-records
 | Measure | Value | What it means |
 | --- | --- | --- |
 | MX sets matching the authority | 15 of 15 | mail routing agreed on every domain in the sample, null MX included |
-| TXT sets matching the authority | 14 of 15 | one record differs by one byte, and it is the resolver's escaping rather than a missing record |
+| TXT sets matching the authority | 15 of 15 | after decoding RFC 1035 decimal escapes; before that it was 14 of 15, see below |
 | Domains in the sample | 15 | all real, all with their own nameservers |
 
-The one TXT difference is on flipkart.com, where both sides list the same 29 records and Cloudflare returns an escape sequence
-where the authoritative server returns a space. That is written down rather than patched, because decoding DNS presentation
-escapes is a decision that should be made with evidence, not to turn a number green. Nothing here covers DNSSEC, CAA or SOA.
+The difference the first pass found was real and is fixed. flipkart.com holds a newline inside one TXT record; Cloudflare spells
+it `\010`, which is RFC 1035's decimal escape, and Google returns the byte itself. The module printed the escape, so the same
+record read two ways. `cleanTxt` decodes those escapes now, which SPF and DKIM parsing needs for the same reason: an escape left
+in place is a token that parses wrong. tests/dns-txt.mjs holds the rule offline. Nothing here covers DNSSEC, CAA or SOA.
