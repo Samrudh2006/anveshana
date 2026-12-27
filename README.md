@@ -1,6 +1,13 @@
 <div align="center">
-  <img src="docs/banner.png" alt="anveshana - one input, every public record" width="100%">
+  <img src="https://raw.githubusercontent.com/Samrudh2006/anveshana/main/docs/img/anveshana-header.svg" alt="anveshana: 14 handle services probed, 24 public endpoints with 0 keys, 12 services in the 100% accuracy with two added on 27 Dec still unscored" width="940">
 </div>
+
+**[Live page: samrudh2006.github.io/anveshana](https://samrudh2006.github.io/anveshana/)** &nbsp;·&nbsp; runs in the browser, no install, no account, no key
+
+Measured: **14 services**, every one probed on both sides on 2026-12-27 (a handle that exists and a name nobody owns), and 144 scored accuracy checks on the twelve that were scored.
+
+**One input, every public record: fourteen services that answer without a key, each probed on both sides.**
+
 
 <p align="center">
   <a href="https://samrudh2006.github.io/anveshana/"><img src="https://img.shields.io/badge/web-live%20%2C%20no%20install-1b3a6b?style=flat-square" alt="web version"></a>
@@ -14,6 +21,41 @@
 <h1 align="center">అన్వేషణ · anveshana</h1>
 <p align="center"><b>One input. Every public record.</b><br>
 Paste a domain, an email, a phone number, an IP, a handle or an image. Anveshana works out what it is, runs the modules that apply, and shows what public sources actually say, with the URL, HTTP status, round-trip time and timestamp behind every line.</p>
+
+### Try it now
+
+**<https://samrudh2006.github.io/anveshana/>** - paste a domain, an email, a phone number, an IP, a handle or an image and read what the public sources actually said, with the URL, HTTP status, round-trip time and timestamp behind every line. No install, no account, no key.
+
+### Screenshots
+
+| The page, with the measured strip | The six modules and the accuracy behind them |
+| --- | --- |
+| <img src="https://raw.githubusercontent.com/Samrudh2006/anveshana/main/docs/img/anv-hero-1440.png" alt="anveshana landing page at 1440" width="640"> | <img src="https://raw.githubusercontent.com/Samrudh2006/anveshana/main/docs/img/anv-mods-1440.png" alt="The six modules, each with its measured accuracy" width="640"> |
+| What a visitor sees: one input, the modules it will run, and the numbers that say how often each one is right - including the two services added on 27 December that are not scored yet. | The modules and their measurements side by side, so a reader can see which parts of the answer are proven and which are new. Captured from <https://samrudh2006.github.io/anveshana/>, not from a local build. |
+
+### Architecture
+
+```mermaid
+flowchart LR
+  A[one input] --> B[detect.js<br/>what kind of string is this]
+  B --> C{modules that apply}
+  C --> D[username.js]
+  C --> E[domain.js · email.js<br/>phone.js · ip.js]
+  D --> F[findings.js<br/>every claim with status and file]
+  E --> F
+  F --> G[report.js<br/>the page, JSON and CSV]
+  F --> H[misp.js<br/>events and attributes]
+```
+
+| Module | What it does | Where |
+| --- | --- | --- |
+| `detect.js` | decides what the input is, and therefore which modules run | `assets/core/detect.js` |
+| `username.js` | fourteen keyless handle services, each probed on both sides | `assets/core/username.js` |
+| `domain.js`, `email.js`, `phone.js`, `ip.js` | the per-type collectors: DNS, RDAP, certificates, headers, metadata | `assets/core/` |
+| `claims.js` | the claim validator: rejects what no public source can support | `assets/core/claims.js` |
+| `findings.js` | every finding carries a status and the file it came from | `assets/core/findings.js` |
+| `misp.js` | the export, checked by parsing it back | `assets/core/misp.js` |
+| `bin/anveshana.mjs` | the CLI: the same modules as the page, no browser, no build step | `bin/anveshana.mjs` |
 
 ```bash
 git clone https://github.com/Samrudh2006/anveshana && cd anveshana && npm install
