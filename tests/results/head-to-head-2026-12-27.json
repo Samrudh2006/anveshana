@@ -1,0 +1,1197 @@
+{
+ "date": "2026-12-27",
+ "generated_at": "2026-12-27T23:48+05:30",
+ "conditions": {
+  "handles": [
+   "anveshana-probe-7f3k9",
+   "gaearon",
+   "ghost-user-77qq",
+   "kentcdodds",
+   "mathiasbynens",
+   "nonexistent-8k2lp",
+   "probe-handle-0000z",
+   "qqvv-xyz-9931a",
+   "sindresorhus",
+   "tj",
+   "torvalds",
+   "zzq-nonexistent-4t8m2"
+  ],
+  "sites": [
+   "github",
+   "gitlab",
+   "keybase",
+   "huggingface",
+   "hackernews",
+   "mastodon",
+   "codeforces",
+   "codeberg",
+   "npm",
+   "bluesky"
+  ],
+  "per_request_timeout_s": 10,
+  "concurrency": 10,
+  "retries": 1,
+  "network": "one sandbox egress, no proxy, no browser bypass",
+  "anveshana": "assets/core/username.js checkHandleSite, 14 sites probed, 10 shared sites scored",
+  "sherlock": "sherlock 0.16.2, --site x10 --timeout 10 --csv --print-all",
+  "maigret": "maigret 0.6.7, --site x10 --timeout 10 -n 10 --no-recursion --no-extracting --print-not-found --print-errors",
+  "truth_source": "tests/results/accuracy-2026-12-26.json (per handle+site truth, independent of all three tools)"
+ },
+ "wall_clock": {
+  "anveshana_median_ms_per_handle": 515,
+  "anveshana_total_ms": 10266,
+  "sherlock_ms": 11424,
+  "maigret_ms": 10734
+ },
+ "scores": {
+  "anveshana": {
+   "tp": 19,
+   "fp": 0,
+   "fn": 0,
+   "tn": 40,
+   "error": 0,
+   "unverifiable": 61,
+   "scored": 59,
+   "accuracy": 100.0,
+   "precision": 100.0,
+   "recall": 100.0
+  },
+  "sherlock": {
+   "tp": 17,
+   "fp": 0,
+   "fn": 2,
+   "tn": 40,
+   "error": 0,
+   "unverifiable": 61,
+   "scored": 59,
+   "accuracy": 96.6,
+   "precision": 100.0,
+   "recall": 89.5
+  },
+  "maigret": {
+   "tp": 13,
+   "fp": 0,
+   "fn": 2,
+   "tn": 30,
+   "error": 14,
+   "unverifiable": 61,
+   "scored": 45,
+   "accuracy": 95.6,
+   "precision": 100.0,
+   "recall": 86.7
+  }
+ },
+ "rows": [
+  {
+   "handle": "anveshana-probe-7f3k9",
+   "site": "bluesky",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "anveshana-probe-7f3k9",
+   "site": "codeberg",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "anveshana-probe-7f3k9",
+   "site": "codeforces",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Bot protection error: Cloudflare challenge page"
+  },
+  {
+   "handle": "anveshana-probe-7f3k9",
+   "site": "github",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "anveshana-probe-7f3k9",
+   "site": "gitlab",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Rate limited error: 429 status code"
+  },
+  {
+   "handle": "anveshana-probe-7f3k9",
+   "site": "hackernews",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "anveshana-probe-7f3k9",
+   "site": "huggingface",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "anveshana-probe-7f3k9",
+   "site": "keybase",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "anveshana-probe-7f3k9",
+   "site": "mastodon",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Illegal Username Format For This Site!"
+  },
+  {
+   "handle": "anveshana-probe-7f3k9",
+   "site": "npm",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": null,
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "gaearon",
+   "site": "bluesky",
+   "truth": "unverifiable",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "exists",
+   "maigret_detail": "https://bsky.app/profile/gaearon.bsky.social"
+  },
+  {
+   "handle": "gaearon",
+   "site": "codeberg",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "gaearon",
+   "site": "codeforces",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Bot protection error: Cloudflare challenge page"
+  },
+  {
+   "handle": "gaearon",
+   "site": "github",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "exists",
+   "maigret_detail": "https://github.com/gaearon"
+  },
+  {
+   "handle": "gaearon",
+   "site": "gitlab",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "exists",
+   "maigret": "error",
+   "maigret_detail": "Rate limited error: 429 status code"
+  },
+  {
+   "handle": "gaearon",
+   "site": "hackernews",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "gaearon",
+   "site": "huggingface",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "gaearon",
+   "site": "keybase",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "gaearon",
+   "site": "mastodon",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "gaearon",
+   "site": "npm",
+   "truth": "unverifiable",
+   "anveshana": "exists",
+   "sherlock": null,
+   "maigret": "exists",
+   "maigret_detail": "https://www.npmjs.com/~gaearon"
+  },
+  {
+   "handle": "ghost-user-77qq",
+   "site": "bluesky",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "ghost-user-77qq",
+   "site": "codeberg",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "ghost-user-77qq",
+   "site": "codeforces",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Bot protection error: Cloudflare challenge page"
+  },
+  {
+   "handle": "ghost-user-77qq",
+   "site": "github",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "ghost-user-77qq",
+   "site": "gitlab",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Rate limited error: 429 status code"
+  },
+  {
+   "handle": "ghost-user-77qq",
+   "site": "hackernews",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "ghost-user-77qq",
+   "site": "huggingface",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "ghost-user-77qq",
+   "site": "keybase",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "ghost-user-77qq",
+   "site": "mastodon",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Illegal Username Format For This Site!"
+  },
+  {
+   "handle": "ghost-user-77qq",
+   "site": "npm",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": null,
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "kentcdodds",
+   "site": "bluesky",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "kentcdodds",
+   "site": "codeberg",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "kentcdodds",
+   "site": "codeforces",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Bot protection error: Cloudflare challenge page"
+  },
+  {
+   "handle": "kentcdodds",
+   "site": "github",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "exists",
+   "maigret_detail": "https://github.com/kentcdodds"
+  },
+  {
+   "handle": "kentcdodds",
+   "site": "gitlab",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "exists",
+   "maigret": "error",
+   "maigret_detail": "Rate limited error: 429 status code"
+  },
+  {
+   "handle": "kentcdodds",
+   "site": "hackernews",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "exists",
+   "maigret_detail": "https://news.ycombinator.com/user?id=kentcdodds"
+  },
+  {
+   "handle": "kentcdodds",
+   "site": "huggingface",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "kentcdodds",
+   "site": "keybase",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "exists",
+   "maigret_detail": "https://keybase.io/kentcdodds"
+  },
+  {
+   "handle": "kentcdodds",
+   "site": "mastodon",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "exists",
+   "maigret_detail": "https://mastodon.social/@kentcdodds"
+  },
+  {
+   "handle": "kentcdodds",
+   "site": "npm",
+   "truth": "unverifiable",
+   "anveshana": "exists",
+   "sherlock": null,
+   "maigret": "exists",
+   "maigret_detail": "https://www.npmjs.com/~kentcdodds"
+  },
+  {
+   "handle": "mathiasbynens",
+   "site": "bluesky",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "mathiasbynens",
+   "site": "codeberg",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "mathiasbynens",
+   "site": "codeforces",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Bot protection error: Cloudflare challenge page"
+  },
+  {
+   "handle": "mathiasbynens",
+   "site": "github",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "error",
+   "maigret_detail": "Access denied error: 403 status code, it's recommended to use --cloudflare-bypass or a proxy, e.g. https://www.rapidprox"
+  },
+  {
+   "handle": "mathiasbynens",
+   "site": "gitlab",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "exists",
+   "maigret": "error",
+   "maigret_detail": "Rate limited error: 429 status code"
+  },
+  {
+   "handle": "mathiasbynens",
+   "site": "hackernews",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "mathiasbynens",
+   "site": "huggingface",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "mathiasbynens",
+   "site": "keybase",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "mathiasbynens",
+   "site": "mastodon",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "mathiasbynens",
+   "site": "npm",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": null,
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "nonexistent-8k2lp",
+   "site": "bluesky",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "nonexistent-8k2lp",
+   "site": "codeberg",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "nonexistent-8k2lp",
+   "site": "codeforces",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Bot protection error: Cloudflare challenge page"
+  },
+  {
+   "handle": "nonexistent-8k2lp",
+   "site": "github",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Access denied error: 403 status code, it's recommended to use --cloudflare-bypass or a proxy, e.g. https://www.rapidprox"
+  },
+  {
+   "handle": "nonexistent-8k2lp",
+   "site": "gitlab",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Rate limited error: 429 status code"
+  },
+  {
+   "handle": "nonexistent-8k2lp",
+   "site": "hackernews",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "nonexistent-8k2lp",
+   "site": "huggingface",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "nonexistent-8k2lp",
+   "site": "keybase",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "nonexistent-8k2lp",
+   "site": "mastodon",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Illegal Username Format For This Site!"
+  },
+  {
+   "handle": "nonexistent-8k2lp",
+   "site": "npm",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": null,
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "probe-handle-0000z",
+   "site": "bluesky",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "probe-handle-0000z",
+   "site": "codeberg",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "probe-handle-0000z",
+   "site": "codeforces",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Bot protection error: Cloudflare challenge page"
+  },
+  {
+   "handle": "probe-handle-0000z",
+   "site": "github",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Access denied error: 403 status code, it's recommended to use --cloudflare-bypass or a proxy, e.g. https://www.rapidprox"
+  },
+  {
+   "handle": "probe-handle-0000z",
+   "site": "gitlab",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Rate limited error: 429 status code"
+  },
+  {
+   "handle": "probe-handle-0000z",
+   "site": "hackernews",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "probe-handle-0000z",
+   "site": "huggingface",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "probe-handle-0000z",
+   "site": "keybase",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "probe-handle-0000z",
+   "site": "mastodon",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Illegal Username Format For This Site!"
+  },
+  {
+   "handle": "probe-handle-0000z",
+   "site": "npm",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": null,
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "qqvv-xyz-9931a",
+   "site": "bluesky",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "qqvv-xyz-9931a",
+   "site": "codeberg",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "qqvv-xyz-9931a",
+   "site": "codeforces",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Bot protection error: Cloudflare challenge page"
+  },
+  {
+   "handle": "qqvv-xyz-9931a",
+   "site": "github",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Access denied error: 403 status code, it's recommended to use --cloudflare-bypass or a proxy, e.g. https://www.rapidprox"
+  },
+  {
+   "handle": "qqvv-xyz-9931a",
+   "site": "gitlab",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Rate limited error: 429 status code"
+  },
+  {
+   "handle": "qqvv-xyz-9931a",
+   "site": "hackernews",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "qqvv-xyz-9931a",
+   "site": "huggingface",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "qqvv-xyz-9931a",
+   "site": "keybase",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "qqvv-xyz-9931a",
+   "site": "mastodon",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Illegal Username Format For This Site!"
+  },
+  {
+   "handle": "qqvv-xyz-9931a",
+   "site": "npm",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": null,
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "sindresorhus",
+   "site": "bluesky",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "sindresorhus",
+   "site": "codeberg",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "sindresorhus",
+   "site": "codeforces",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Bot protection error: Cloudflare challenge page"
+  },
+  {
+   "handle": "sindresorhus",
+   "site": "github",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "error",
+   "maigret_detail": "Access denied error: 403 status code, it's recommended to use --cloudflare-bypass or a proxy, e.g. https://www.rapidprox"
+  },
+  {
+   "handle": "sindresorhus",
+   "site": "gitlab",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "exists",
+   "maigret": "error",
+   "maigret_detail": "Rate limited error: 429 status code"
+  },
+  {
+   "handle": "sindresorhus",
+   "site": "hackernews",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "sindresorhus",
+   "site": "huggingface",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "exists",
+   "maigret_detail": "https://huggingface.co/sindresorhus"
+  },
+  {
+   "handle": "sindresorhus",
+   "site": "keybase",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "exists",
+   "maigret_detail": "https://keybase.io/sindresorhus"
+  },
+  {
+   "handle": "sindresorhus",
+   "site": "mastodon",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "exists",
+   "maigret_detail": "https://mastodon.social/@sindresorhus"
+  },
+  {
+   "handle": "sindresorhus",
+   "site": "npm",
+   "truth": "unverifiable",
+   "anveshana": "exists",
+   "sherlock": null,
+   "maigret": "exists",
+   "maigret_detail": "https://www.npmjs.com/~sindresorhus"
+  },
+  {
+   "handle": "tj",
+   "site": "bluesky",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "tj",
+   "site": "codeberg",
+   "truth": "unverifiable",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "exists",
+   "maigret_detail": "https://codeberg.org/tj"
+  },
+  {
+   "handle": "tj",
+   "site": "codeforces",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Bot protection error: Cloudflare challenge page"
+  },
+  {
+   "handle": "tj",
+   "site": "github",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "error",
+   "maigret_detail": "Access denied error: 403 status code, it's recommended to use --cloudflare-bypass or a proxy, e.g. https://www.rapidprox"
+  },
+  {
+   "handle": "tj",
+   "site": "gitlab",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "exists",
+   "maigret": "error",
+   "maigret_detail": "Rate limited error: 429 status code"
+  },
+  {
+   "handle": "tj",
+   "site": "hackernews",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "tj",
+   "site": "huggingface",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "exists",
+   "maigret_detail": "https://huggingface.co/tj"
+  },
+  {
+   "handle": "tj",
+   "site": "keybase",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "exists",
+   "maigret_detail": "https://keybase.io/tj"
+  },
+  {
+   "handle": "tj",
+   "site": "mastodon",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "exists",
+   "maigret_detail": "https://mastodon.social/@tj"
+  },
+  {
+   "handle": "tj",
+   "site": "npm",
+   "truth": "unverifiable",
+   "anveshana": "exists",
+   "sherlock": null,
+   "maigret": "exists",
+   "maigret_detail": "https://www.npmjs.com/~tj"
+  },
+  {
+   "handle": "torvalds",
+   "site": "bluesky",
+   "truth": "unverifiable",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "exists",
+   "maigret_detail": "https://bsky.app/profile/torvalds.bsky.social"
+  },
+  {
+   "handle": "torvalds",
+   "site": "codeberg",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "torvalds",
+   "site": "codeforces",
+   "truth": "unverifiable",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "error",
+   "maigret_detail": "Bot protection error: Cloudflare challenge page"
+  },
+  {
+   "handle": "torvalds",
+   "site": "github",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "error",
+   "maigret_detail": "Access denied error: 403 status code, it's recommended to use --cloudflare-bypass or a proxy, e.g. https://www.rapidprox"
+  },
+  {
+   "handle": "torvalds",
+   "site": "gitlab",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Rate limited error: 429 status code"
+  },
+  {
+   "handle": "torvalds",
+   "site": "hackernews",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "torvalds",
+   "site": "huggingface",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "exists",
+   "maigret_detail": "https://huggingface.co/torvalds"
+  },
+  {
+   "handle": "torvalds",
+   "site": "keybase",
+   "truth": "exists",
+   "anveshana": "exists",
+   "sherlock": "exists",
+   "maigret": "exists",
+   "maigret_detail": "https://keybase.io/torvalds"
+  },
+  {
+   "handle": "torvalds",
+   "site": "mastodon",
+   "truth": "unverifiable",
+   "anveshana": "exists",
+   "sherlock": "absent",
+   "maigret": "exists",
+   "maigret_detail": "https://mastodon.social/@torvalds"
+  },
+  {
+   "handle": "torvalds",
+   "site": "npm",
+   "truth": "unverifiable",
+   "anveshana": "exists",
+   "sherlock": null,
+   "maigret": "exists",
+   "maigret_detail": "https://www.npmjs.com/~torvalds"
+  },
+  {
+   "handle": "zzq-nonexistent-4t8m2",
+   "site": "bluesky",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "zzq-nonexistent-4t8m2",
+   "site": "codeberg",
+   "truth": "unverifiable",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "zzq-nonexistent-4t8m2",
+   "site": "codeforces",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Bot protection error: Cloudflare challenge page"
+  },
+  {
+   "handle": "zzq-nonexistent-4t8m2",
+   "site": "github",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Access denied error: 403 status code, it's recommended to use --cloudflare-bypass or a proxy, e.g. https://www.rapidprox"
+  },
+  {
+   "handle": "zzq-nonexistent-4t8m2",
+   "site": "gitlab",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Rate limited error: 429 status code"
+  },
+  {
+   "handle": "zzq-nonexistent-4t8m2",
+   "site": "hackernews",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "zzq-nonexistent-4t8m2",
+   "site": "huggingface",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "zzq-nonexistent-4t8m2",
+   "site": "keybase",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  },
+  {
+   "handle": "zzq-nonexistent-4t8m2",
+   "site": "mastodon",
+   "truth": "absent",
+   "anveshana": "absent",
+   "sherlock": "absent",
+   "maigret": "error",
+   "maigret_detail": "Illegal Username Format For This Site!"
+  },
+  {
+   "handle": "zzq-nonexistent-4t8m2",
+   "site": "npm",
+   "truth": "unverifiable",
+   "anveshana": "error",
+   "sherlock": null,
+   "maigret": "absent",
+   "maigret_detail": "Not found!"
+  }
+ ],
+ "how_to_reproduce": {
+  "anveshana": "node /tmp/h2h/run_anv.mjs \"$(cat handles.json)\"  # imports assets/core/username.js checkHandleSite directly",
+  "sherlock": "sherlock $(jq -r '.[]' handles.json) --site GitHub --site GitLab --site Keybase --site 'Hugging Face' --site HackerNews --site mastodon.social --site Codeforces --site Codeberg --site npm --site Bluesky --timeout 10 --csv --folderoutput OUT --print-all",
+  "maigret": "maigret $(jq -r '.[]' handles.json) --site GitHub --site GitLab --site Keybase --site HuggingFace --site HackerNews --site mastodon.social --site codeforces.com --site codeberg.org --site NPM --site Bluesky --timeout 10 -n 10 --no-recursion --no-extracting --print-not-found --print-errors"
+ },
+ "notes": [
+  "Maigret's unscored rows are environmental: GitHub answered 403 (access denied) for 8 rows, GitLab 429 (rate limited) for 12, Codeforces served a Cloudflare challenge for 12, and 6 mastodon.social rows were rejected as an illegal username format. With a proxy or --cloudflare-bypass those rows would likely score; this run had neither, and the file says so rather than dropping them silently.",
+  "Both Sherlock misses are Hacker News accounts that have never posted: the Firebase API answers null for those, Sherlock reads that as absence, and this tool falls back to the profile page, which carries the account. That fallback is why this tool scores 2 rows Sherlock does not - and the same fallback reported @torvalds as absent at the start of this run, from a page read that came back empty under concurrency. That was fixed in the commit that follows this record: a page that did not answer is now 'could not check', never 'no account'.",
+  "Maigret checks 11071 sites and Sherlock about 480 against this tool's 14. Breadth is not measured here and is not claimed."
+ ],
+ "first_run": {
+  "what": "anveshana column before the Hacker News page-read fix",
+  "scores": {
+   "tp": 18,
+   "fp": 0,
+   "fn": 1,
+   "tn": 40,
+   "error": 0,
+   "scored": 59,
+   "accuracy": 98.3,
+   "precision": 100.0,
+   "recall": 94.7
+  },
+  "lost_row": {
+   "handle": "torvalds",
+   "site": "hackernews",
+   "truth": "exists",
+   "reported": "absent",
+   "detail": "HTTP 200"
+  }
+ }
+}

@@ -159,16 +159,24 @@ export async function checkHandleSite(site, handle) {
     // The Firebase endpoint answers null for an account that has never posted,
     // while the profile page still carries it. Before reporting absence, read
     // the page: a real account is not a "no account".
+    // A page that did not answer is a check that did not run. The 2026-12-27
+    // head-to-head run reported @torvalds as "no account" on Hacker News from a
+    // page read that came back empty under concurrency, while the page itself
+    // carried the account - absence has to be the service saying so, never a
+    // read that failed.
+    let pageError = null;
     if (!found && site.id === 'hackernews' && res.ok && res.json === null) {
       const page = await fetchText(site.profile(clean), { timeout: 10000, headers: { accept: 'text/html' } });
-      if (page.status === 200 && !/no such user/i.test(page.text)) {
+      if (page.status === 200 && !/no such user/i.test(page.text) && /karma:<\/td>/.test(page.text)) {
         const created = /created:<\/td><td><span class="age"><a[^>]*>([^<]+)<\/a>/.exec(page.text);
         const karma = /karma:<\/td><td>(\d+)/.exec(page.text);
         found = true;
         fields = [['Karma', karma ? karma[1] : null], ['Joined', created ? created[1] : null], ['Source', 'profile page, the API returned no record']];
+      } else if (page.error || page.status !== 200 || !page.text) {
+        pageError = page.error || `profile page answered HTTP ${page.status} with nothing`;
       }
     }
-    return { site, res, found, fields };
+    return { site, res, found, fields, pageError };
   }
 }
 
@@ -178,7 +186,7 @@ export async function runUsername(handle, ctx = {}) {
   const clean = String(handle).replace(/^@/, '');
   const results = await Promise.all(SITES.map((site) => checkHandleSite(site, clean)));
 
-  const rows = results.map(({ site, res, found, fields }) => {
+  const rows = results.map(({ site, res, found, fields, pageError }) => {
     // Absence has to be the service saying so (its own 404 or its own null
     // body). A rate limit or any other status means the check did not run, and
     // reporting that as "no account" would be a wrong answer dressed as one.
@@ -188,7 +196,7 @@ export async function runUsername(handle, ctx = {}) {
     const unreadable = res.ok && res.json === undefined && res.text !== '';
     const saysAbsent = site.missing ? site.missing(res) : res.status === 404;
     const unexplained = !found && !saysAbsent && !res.ok;
-    const err = res.error || (unexplained ? `HTTP ${res.status}` : null)
+    const err = pageError || res.error || (unexplained ? `HTTP ${res.status}` : null)
       || (unreadable ? 'response was not JSON' : null);
     return {
       label: site.label,
