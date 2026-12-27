@@ -8,6 +8,18 @@
 //
 // The servers here are on loopback on purpose: the first URL is the one the tool
 // chose and is not policed, every redirect target is.
+//
+// That is also why there is no "a redirect to a public host is followed" case in
+// this file. Any host a test can serve locally is loopback, and loopback is
+// exactly what the policy refuses, so the allowed hop cannot be shown offline
+// without stubbing DNS. Its absence is deliberate, not an oversight: the followed
+// case is covered by the live lookups in tests/browser.mjs, which fetch public
+// hosts, and by running the CLI against a domain.
+//
+// What this file does not cover at all: the check resolves the hostname and then
+// fetch resolves it again, so a DNS answer that changes between the two calls -
+// rebinding - could pass the check. Closing that needs a connection to the
+// address that was checked rather than to the name.
 import { createServer } from 'node:http';
 import { fetchJSON, source } from '../assets/core/http.js';
 
