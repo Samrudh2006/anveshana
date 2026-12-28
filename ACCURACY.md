@@ -185,3 +185,17 @@ authoritative nameservers. Record and rows: `tests/results/email-accuracy-2026-1
 
 This measures presence and the policy tag. It does not measure whether the SPF record is correct, whether DKIM keys validate, or
 whether the domain actually rejects mail.
+
+## The IP module, 28 December 2026
+
+The module reports who owns an address from ipwho.is. The comparison asks the routing table: Team Cymru's DNS interface answers the
+origin AS for an address from the routing table, not from a geo database. Record and rows:
+`tests/results/ip-accuracy-2026-12-28.json`.
+
+| Measure | Value | What it means |
+| --- | --- | --- |
+| ASN matching the routing table | 12 of 12 | the ASN the module reports was the origin AS the routing table answers for that address |
+| Addresses in the sample | 12 | anycast resolvers, clouds and hosting providers; a small regional ISP would be the harder case |
+
+This measures the network owner and nothing else. The city, the coordinates and the ISP name have no authority to check against,
+which is why no number is given for them here.

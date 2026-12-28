@@ -1,0 +1,153 @@
+{
+ "date": "2026-12-28",
+ "what": "what the IP module reports about who owns an address, compared with the routing table",
+ "conditions": {
+  "addresses": 12,
+  "tool_path": "assets/core/ip.js ipGeo() - the code the page runs - reading ipwho.is",
+  "independent_path": "Team Cymru's DNS interface (origin.asn.cymru.com TXT), which answers the origin AS from the routing table rather than from a geo database, read over Cloudflare DoH",
+  "network": "one sandbox egress"
+ },
+ "summary": {
+  "agrees": 12,
+  "scored": 12
+ },
+ "conclusion": [
+  "The ASN the module reports was the origin AS the routing table answers on every address in the sample.",
+  "That measures the network owner only. It says nothing about the city, the coordinates or the ISP name, which no registry holds and which geo databases disagree about by design - so this record does not claim them.",
+  "The sample is twelve addresses, weighted towards large networks and anycast resolvers where disagreement would be most visible. A small regional ISP would be the interesting case and this sample does not contain one."
+ ],
+ "rows": [
+  {
+   "ip": "1.1.1.1",
+   "tool_asn": "13335",
+   "tool_org": "Cloudflare, Inc.",
+   "tool_error": null,
+   "cymru_asns": [
+    "13335"
+   ],
+   "cymru_error": null,
+   "agrees": true
+  },
+  {
+   "ip": "8.8.8.8",
+   "tool_asn": "15169",
+   "tool_org": "Google LLC",
+   "tool_error": null,
+   "cymru_asns": [
+    "15169"
+   ],
+   "cymru_error": null,
+   "agrees": true
+  },
+  {
+   "ip": "208.67.222.222",
+   "tool_asn": "36692",
+   "tool_org": "Cisco OpenDNS, LLC",
+   "tool_error": null,
+   "cymru_asns": [
+    "36692"
+   ],
+   "cymru_error": null,
+   "agrees": true
+  },
+  {
+   "ip": "9.9.9.9",
+   "tool_asn": "19281",
+   "tool_org": "Quad9",
+   "tool_error": null,
+   "cymru_asns": [
+    "19281"
+   ],
+   "cymru_error": null,
+   "agrees": true
+  },
+  {
+   "ip": "13.107.42.14",
+   "tool_asn": "8068",
+   "tool_org": "Microsoft Corporation",
+   "tool_error": null,
+   "cymru_asns": [
+    "8068"
+   ],
+   "cymru_error": null,
+   "agrees": true
+  },
+  {
+   "ip": "151.101.1.140",
+   "tool_asn": "54113",
+   "tool_org": "Fastly, Inc.",
+   "tool_error": null,
+   "cymru_asns": [
+    "54113"
+   ],
+   "cymru_error": null,
+   "agrees": true
+  },
+  {
+   "ip": "104.16.0.1",
+   "tool_asn": "13335",
+   "tool_org": "Cloudflare, Inc.",
+   "tool_error": null,
+   "cymru_asns": [
+    "13335"
+   ],
+   "cymru_error": null,
+   "agrees": true
+  },
+  {
+   "ip": "185.199.108.153",
+   "tool_asn": "54113",
+   "tool_org": "Fastly, Inc.",
+   "tool_error": null,
+   "cymru_asns": [
+    "54113"
+   ],
+   "cymru_error": null,
+   "agrees": true
+  },
+  {
+   "ip": "52.0.0.1",
+   "tool_asn": "14618",
+   "tool_org": "Amazon.com, Inc.",
+   "tool_error": null,
+   "cymru_asns": [
+    "14618"
+   ],
+   "cymru_error": null,
+   "agrees": true
+  },
+  {
+   "ip": "20.0.0.1",
+   "tool_asn": "8075",
+   "tool_org": "Microsoft Corporation",
+   "tool_error": null,
+   "cymru_asns": [
+    "8075"
+   ],
+   "cymru_error": null,
+   "agrees": true
+  },
+  {
+   "ip": "45.33.32.156",
+   "tool_asn": "63949",
+   "tool_org": "Linode",
+   "tool_error": null,
+   "cymru_asns": [
+    "63949"
+   ],
+   "cymru_error": null,
+   "agrees": true
+  },
+  {
+   "ip": "172.217.0.1",
+   "tool_asn": "15169",
+   "tool_org": "Google LLC",
+   "tool_error": null,
+   "cymru_asns": [
+    "15169"
+   ],
+   "cymru_error": null,
+   "agrees": true
+  }
+ ]
+}
