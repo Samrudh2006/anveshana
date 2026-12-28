@@ -95,6 +95,16 @@
    "derivable": true
   },
   {
+   "name": "Modules",
+   "value": "6",
+   "file": "FACTS.md",
+   "keys": [
+    "Modules"
+   ],
+   "note": "the six the console lists and the landing page counts; an ASN lookup runs inside the IP module",
+   "derivable": true
+  },
+  {
    "name": "Public endpoints queried",
    "value": "24",
    "file": "FACTS.md",

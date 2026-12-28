@@ -4,7 +4,8 @@ Numbers here were produced by running the tool on 24 December 2026, not estimate
 
 | Fact | Value | How it was measured |
 | --- | --- | --- |
-| Modules | 7 | domain, email, phone, IP, handle, image, email headers |
+| Modules | 6 | the six the console lists and the landing page counts: domain, email, phone, IP, handle, image. An ASN lookup runs inside the IP module and is not counted separately. |
+| Email-header analyser | 1 tool, not a module | reads the top of a message down to the first blank line and reports the Received chain, Authentication-Results, DKIM, SPF and DMARC; `node tests/headers.mjs`, 19 of 19 |
 | Public endpoints queried | 24 | `grep -rhoE 'https://[a-z0-9.-]+' assets/` and keeping only endpoints the tool fetches from |
 | API keys required | 0 | no request carries a key, a token or a cookie |
 | Paid services used | 0 | every endpoint is free and keyless |
