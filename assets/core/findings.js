@@ -122,7 +122,12 @@ const rules = [
     severity: 'low',
     title: 'The address has no reverse DNS name',
     why: 'A missing PTR is common on cloud ranges and says nothing on its own, but it removes one of the few independent checks on what a host claims to be.',
-    test: (s) => has(s, 'ip-ptr') && rowsOf(s, 'ip-ptr').length === 0
+    // "None published" is the resolver having answered that there is no PTR. A
+    // failed PTR query writes an unknown row and must not raise this.
+    test: (s) => {
+      const row = find(s, 'ip-ptr', 'ptr');
+      return !!row && /^none published/.test(String(row.value).trim());
+    }
   },
   {
     id: 'mail-role-account',

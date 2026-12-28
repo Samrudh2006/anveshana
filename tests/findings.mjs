@@ -64,6 +64,15 @@ const gravatar = (value) => ({ sections: [
 check('a Gravatar row that says the lookup failed raises nothing', !ids(analyse(gravatar('unknown: HTTP 429'))).includes('id-gravatar'));
 check('a Gravatar row that says the profile exists raises the finding', ids(analyse(gravatar('profile exists'))).includes('id-gravatar'));
 
+// The reverse-DNS rule has the same two shapes: the resolver saying there is no
+// PTR, and the resolver not answering at all.
+const ptr = (value) => ({ sections: [
+  { id: 'subject', value: '203.0.113.9' },
+  { id: 'ip-ptr', title: 'Reverse DNS', rows: [{ label: 'PTR', value }] }
+] });
+check('a PTR row that says none is published raises the finding', ids(analyse(ptr('none published'))).includes('ip-no-ptr'));
+check('a PTR row that says the query failed raises nothing', !ids(analyse(ptr('unknown: the PTR query did not answer (HTTP 500)'))).includes('ip-no-ptr'));
+
 const overBudget = clone();
 overBudget.sections.find((s) => s.id === 'spf-budget').rows[0].value = '12 lookups';
 check('a 12-lookup SPF raises the budget finding', ids(analyse(overBudget)).includes('mail-spf-budget'));

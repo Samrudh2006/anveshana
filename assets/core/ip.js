@@ -1,7 +1,7 @@
 // IP intelligence: geolocation and ASN, reverse DNS, and the ports Shodan has
 // already observed on the address (passive, no scan is performed).
 import { fetchJSON, source } from './http.js';
-import { query, ipToArpa } from './dns.js';
+import { query, ipToArpa, answeredQuery, whyUnanswered } from './dns.js';
 
 export async function ipGeo(ip) {
   const res = await fetchJSON(`https://ipwho.is/${encodeURIComponent(ip)}`, { timeout: 10000 });
@@ -81,9 +81,21 @@ export async function reverseDns(ip) {
   const res = await query(arpa, 'PTR');
   section.sources.push(source(res.record, `PTR for ${arpa}`));
   const names = res.answers.map((a) => a.data.replace(/\.$/, ''));
+  // An answered PTR query with no records is "no reverse name". A PTR query that
+  // failed is not, and the finding that says the address has no reverse name
+  // reads this row, so the two have to be different rows.
+  const known = answeredQuery(res);
   if (!names.length) {
-    section.verdict = 'note';
-    section.summary = 'No PTR record. The address has no published reverse name.';
+    section.rows = [{
+      label: 'PTR',
+      value: known ? 'none published' : `unknown: the PTR query did not answer (${whyUnanswered(res)})`,
+      verdict: known ? 'note' : 'error',
+      note: arpa
+    }];
+    section.verdict = known ? 'note' : 'warn';
+    section.summary = known
+      ? 'No PTR record. The address has no published reverse name.'
+      : 'The PTR query did not answer, so whether the address has a reverse name is unknown.';
     return section;
   }
   section.rows = names.map((n) => ({ label: 'PTR', value: n, mono: true, note: `TTL ${res.answers[0].ttl}s` }));

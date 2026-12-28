@@ -139,8 +139,12 @@ export async function rdapDomain(domain) {
     sources: [source(res, `RDAP at ${via}`)]
   };
   if (!res.ok || !res.json) {
-    section.verdict = 'error';
-    section.summary = `The registry RDAP endpoint did not answer (${res.error || `HTTP ${res.status}`}).`;
+    // 404 is the registry answering: it holds no record for this name. Anything
+    // else is the endpoint failing to answer, which says nothing about the domain.
+    section.verdict = res.status === 404 ? 'note' : 'error';
+    section.summary = res.status === 404
+      ? `The registry answered HTTP 404: it publishes no registration record for ${domain}.`
+      : `The registry RDAP endpoint did not answer (${res.error || `HTTP ${res.status}`}).`;
     return section;
   }
   const d = res.json;
@@ -190,8 +194,10 @@ export async function rdapIp(ip) {
     sources: [source(res, `RDAP at ${via}`)]
   };
   if (!res.ok || !res.json) {
-    section.verdict = 'error';
-    section.summary = `No RDAP answer for this address (${res.error || `HTTP ${res.status}`}).`;
+    section.verdict = res.status === 404 ? 'note' : 'error';
+    section.summary = res.status === 404
+      ? `The registry answered HTTP 404: it publishes no record for ${ip}.`
+      : `No RDAP answer for this address (${res.error || `HTTP ${res.status}`}).`;
     return section;
   }
   const d = res.json;
@@ -223,8 +229,10 @@ export async function rdapAsn(asn) {
     sources: [source(res, `RDAP at ${via}`)]
   };
   if (!res.ok || !res.json) {
-    section.verdict = 'error';
-    section.summary = `No RDAP answer for AS${id} (${res.error || `HTTP ${res.status}`}).`;
+    section.verdict = res.status === 404 ? 'note' : 'error';
+    section.summary = res.status === 404
+      ? `The registry answered HTTP 404: it publishes no record for AS${id}.`
+      : `No RDAP answer for AS${id} (${res.error || `HTTP ${res.status}`}).`;
     return section;
   }
   const d = res.json;
