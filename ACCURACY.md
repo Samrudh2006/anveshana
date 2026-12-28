@@ -214,3 +214,17 @@ a published length and the pattern is what says whether those digits are a numbe
 
 This is implementation fidelity against the plan the tool ships, not accuracy against a regulator. Whether libphonenumber's plan
 matches what a country actually allocates is a different question and nothing here answers it.
+
+## The image module, 28 December 2026
+
+Completeness, not accuracy: a file is its own authority about what it contains. Five fixtures built with PIL and piexif - a JPEG
+with camera, date, orientation and GPS; a JPEG with none; a PNG; the first 300 bytes of the first JPEG; and a text file named .jpg -
+driven through the page's own file input in Chrome. Record and rows: `tests/results/image-completeness-2026-12-28.json`.
+
+| Measure | Value | What it means |
+| --- | --- | --- |
+| Files described correctly | 5 of 5 | EXIF and coordinates where they exist, no EXIF where there is none, header fields for a PNG, and "could not be read as an image" for a file that is not one |
+| Fixtures | 5 | each one is a different claim, not five copies of the same one |
+
+Two things were wrong before this and are fixed: a text file named .jpg was described as an image carrying no metadata, and a PNG's
+header fields were called EXIF tags. Nothing here says whether EXIF is true - a camera can write anything into it.

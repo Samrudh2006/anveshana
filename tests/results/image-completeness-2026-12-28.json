@@ -1,0 +1,84 @@
+{
+ "date": "2026-12-28",
+ "what": "what the image module says about a file, against what the file actually contains",
+ "conditions": {
+  "fixtures": 5,
+  "files": "built with PIL and piexif: a JPEG with camera, date, orientation and GPS; a JPEG with none; a PNG; the first 300 bytes of the first JPEG; and a text file named .jpg",
+  "tool_path": "app.html in Chrome, the file input driven with each fixture, the rendered sheet read back",
+  "truth": "the bytes each fixture was written with - this is a completeness measurement, not an accuracy one: the file is its own authority",
+  "browser": "Chrome via playwright, viewport 1280"
+ },
+ "summary": {
+  "claims_correct": 5,
+  "fixtures": 5,
+  "page_errors": 0
+ },
+ "before_after": {
+  "before": "a text file named .jpg was described as an image carrying no metadata, and a PNG's header fields were called EXIF tags",
+  "after": "a file the browser cannot decode says so, and a PNG reports file fields rather than EXIF"
+ },
+ "conclusion": [
+  "Every fixture is now described by what it is: EXIF and coordinates where they exist, no EXIF where there is none, header fields for a PNG, and \"could not be read as an image\" for a file that is not one.",
+  "This measures completeness against the file's own bytes. It says nothing about whether the EXIF itself is true - a camera can write anything into it - and nothing about formats the browser cannot decode, which are reported as unreadable rather than guessed at.",
+  "The truncated JPEG still reports its EXIF because the metadata sits in the first bytes and survives the truncation; that is the file being right, not the tool being clever."
+ ],
+ "rows": [
+  {
+   "file": "photo-exif.jpg",
+   "expected": "EXIF present, with coordinates",
+   "sections": [
+    "image-file",
+    "image-exif",
+    "image-gps"
+   ],
+   "statement": "Camera and capture data ATTENTION 11 EXIF tags. The file carries the coordinates where it was taken. Camera make AnveshanaCam Camera model Model One Software fixture-builder Captured Mon Dec 28 2026 0",
+   "claim_correct": true,
+   "page_errors": []
+  },
+  {
+   "file": "photo-plain.jpg",
+   "expected": "no EXIF",
+   "sections": [
+    "image-file",
+    "image-exif"
+   ],
+   "statement": "Metadata FOUND No EXIF metadata found. The image carries no camera, time or location data. Add to case Sources and raw data",
+   "claim_correct": true,
+   "page_errors": []
+  },
+  {
+   "file": "plain.png",
+   "expected": "no EXIF: header fields only, no camera data",
+   "sections": [
+    "image-file",
+    "image-exif"
+   ],
+   "statement": "Camera and capture data FOUND 7 file fields (dimensions and format), no camera or capture data. Pixel size 64 x 48 Add to case Sources and raw data",
+   "claim_correct": true,
+   "page_errors": []
+  },
+  {
+   "file": "truncated.jpg",
+   "expected": "EXIF present, with coordinates (the header survives truncation at 300 bytes)",
+   "sections": [
+    "image-file",
+    "image-exif",
+    "image-gps"
+   ],
+   "statement": "Camera and capture data ATTENTION 11 EXIF tags. The file carries the coordinates where it was taken. Camera make AnveshanaCam Camera model Model One Software fixture-builder Captured Mon Dec 28 2026 0",
+   "claim_correct": true,
+   "page_errors": []
+  },
+  {
+   "file": "not-an-image.jpg",
+   "expected": "not an image: the file cannot be read as one",
+   "sections": [
+    "image-file",
+    "image-exif"
+   ],
+   "statement": "Metadata ATTENTION This file could not be read as an image, so no metadata could be checked. The bytes were still hashed above. Add to case Sources and raw data",
+   "claim_correct": true,
+   "page_errors": []
+  }
+ ]
+}

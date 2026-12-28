@@ -64,12 +64,18 @@ export async function runImage(file, ctx = {}) {
   }
 
   if (!tags || !Object.keys(tags).length) {
+    // A file that the browser could not decode is not an image with no metadata.
+    // A text file named .jpg reached this branch and was described as "the image
+    // carries no camera data", which reads as a photograph with nothing attached.
+    const readable = !!bitmap;
     push({
       id: 'image-exif',
-      title: 'Metadata',
-      verdict: 'ok',
-      summary: 'No EXIF metadata found. The image carries no camera, time or location data.',
-      rows: [], data: { tags: {} }, sources: []
+      title: readable ? 'Metadata' : 'Metadata',
+      verdict: readable ? 'ok' : 'warn',
+      summary: readable
+        ? 'No EXIF metadata found. The image carries no camera, time or location data.'
+        : 'This file could not be read as an image, so no metadata could be checked. The bytes were still hashed above.',
+      rows: [], data: { tags: {}, readable }, sources: []
     });
     return sections;
   }
@@ -104,13 +110,20 @@ export async function runImage(file, ctx = {}) {
   }
 
   const tagCount = Object.keys(tags).length;
+  // exifr also answers for formats that carry no EXIF at all: a PNG comes back with
+  // its header fields (width, height, bit depth, colour type) and nothing about a
+  // camera. Calling those "EXIF tags" overstates what the file holds.
+  const exifish = ['Make', 'Model', 'DateTimeOriginal', 'CreateDate', 'Software', 'Artist',
+    'Copyright', 'Orientation', 'ExposureTime', 'FNumber', 'ISO'].some((k) => tags[k] != null);
   push({
     id: 'image-exif',
     title: 'Camera and capture data',
     verdict: gpsRows.length ? 'warn' : 'ok',
     summary: gpsRows.length
       ? `${tagCount} EXIF tags. The file carries the coordinates where it was taken.`
-      : `${tagCount} EXIF tags, no location.`,
+      : exifish
+        ? `${tagCount} EXIF tags, no location.`
+        : `${tagCount} file fields (dimensions and format), no camera or capture data.`,
     rows,
     data: {
       tags: Object.fromEntries(Object.entries(tags).filter(([, v]) => typeof v !== 'object' || v === null).slice(0, 60)),
