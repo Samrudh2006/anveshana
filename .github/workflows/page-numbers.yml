@@ -49,3 +49,14 @@ jobs:
           python scripts/check_cited_sources.py
 
           python scripts/check_assets.py
+
+      # The two guards added on 28 Dec: one that the front door reaches a real
+      # run, one that no page paints with a colour literal outside theme.css.
+      # Each is run against the repository and then against broken copies of it,
+      # because a guard that cannot fail is a script that prints OK.
+      - name: the page paints from tokens, and Use now runs something
+        run: |
+          python scripts/check_no_raw_hex.py
+          python scripts/check_use_now.py
+          python scripts/check_no_raw_hex.py --self-test
+          python scripts/check_use_now.py --self-test
