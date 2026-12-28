@@ -14,8 +14,8 @@
 <meta name="twitter:card" content="summary_large_image">
 <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 <link rel="stylesheet" href="fonts/fonts.css?v=2b6dd60d">
-<link rel="stylesheet" href="theme.css?v=6622d1d8">
-<link rel="stylesheet" href="system.css?v=d2205bdc">
+<link rel="stylesheet" href="theme.css?v=e4314dad">
+<link rel="stylesheet" href="system.css?v=2c763813">
 <style>
 section{padding:32px 0}
 section>:first-child,section .wrap>:first-child,section .sys-wrap>:first-child{margin-top:0}section>:last-child,section .wrap>:last-child,section .sys-wrap>:last-child{margin-bottom:0}
@@ -253,7 +253,10 @@ section[id]{scroll-margin-top:84px}
     modules apply and fetches the public record behind it: DNS from two resolvers, RDAP, Certificate
     Transparency, passive scan data, service APIs, EXIF. Every line keeps its source URL and fetch time.</p>
     <form class="subject" action="./app.html" method="get">
-      <input name="subject" placeholder="example.com" aria-label="subject to look up">
+      <input name="subject" placeholder="example.com" aria-label="subject to look up" autocomplete="off" spellcheck="false">
+      <!-- run=1 is what makes an empty box still a run: the console reads it and
+           looks up the worked example instead of opening with nothing to do. -->
+      <input type="hidden" name="run" value="1">
       <button class="sys-btn" type="submit">Use now</button>
     </form>
     <div class="sheet" data-mo="hero-rows">

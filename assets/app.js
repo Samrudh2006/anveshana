@@ -617,8 +617,12 @@ function wireTool() {
   if (form) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const value = $('#q').value.trim();
-      if (!value) return;
+      const box = $('#q');
+      // An empty Investigate used to return in silence, which reads as a broken
+      // button. It now runs the worked example, and the box shows what it ran.
+      const typed = box.value.trim();
+      const value = typed || DEFAULT_SUBJECT;
+      if (!typed) box.value = value;
       const lines = value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       if (lines.length > 1) runMany(lines); else runLookup(value);
     });
@@ -713,12 +717,20 @@ async function addAll() {
   flash(`Added ${unique.length} sheets to the case.`);
 }
 
+// The subject an empty box runs. It is the worked example the landing page and
+// the chips both show, so "Use now" on a blank box still produces a real lookup.
+const DEFAULT_SUBJECT = 'example.com';
+
 // A shareable link: ?q=<subject> runs the lookup on load.
 function autoRun() {
-  // The landing page's "Use now" form posts ?subject=; the app's own links use
-  // ?q=. Both have to run, or the front door opens an empty page.
+  // The landing page's "Use now" form posts ?subject= and ?run=1; the app's own
+  // links use ?q=. All three have to run. With ?run=1 and an empty subject - the
+  // reader pressed Use now without typing - the console runs the worked example
+  // rather than opening with nothing to look up, which is what a dead front door
+  // looked like.
   const params = new URLSearchParams(location.search);
-  const q = params.get('q') || params.get('subject');
+  const asked = (params.get('q') || params.get('subject') || '').trim();
+  const q = asked || (params.has('run') ? DEFAULT_SUBJECT : '');
   if (!q) return;
   const input = document.getElementById('q');
   if (input) input.value = q;

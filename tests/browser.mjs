@@ -52,8 +52,10 @@ try {
   const landing = await context.newPage();
   await landing.goto(`http://localhost:${PORT}/index.html`, { waitUntil: 'domcontentloaded' });
   const action = await landing.locator('form.subject').getAttribute('action');
-  const field = await landing.locator('form.subject input').getAttribute('name');
-  await landing.fill('form.subject input', 'example.com');
+  // The form carries a hidden run flag beside the subject box, so the locator
+  // names the field it means instead of taking "the first input".
+  const field = await landing.locator('form.subject input[name="subject"]').getAttribute('name');
+  await landing.fill('form.subject input[name="subject"]', 'example.com');
   await landing.click('form.subject button[type=submit]');
   await landing.waitForSelector('[data-section]', { timeout: 45000 }).catch(() => {});
   const landingSheets = await landing.locator('[data-section]').count();
