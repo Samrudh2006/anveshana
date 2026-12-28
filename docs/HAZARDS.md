@@ -90,11 +90,31 @@ module a page imports by hand-written token gets the same treatment: `findings.j
 carries `?v=55683670` after `6d5745f`, because it changed and the page's `app.js`
 imports it.
 
-## Still open
+## 7. A check that reports a pass without running
 
-`scripts/check_misp_export.py` prints "PyMISP is not installed; the MISP export
-check did not run" and the suite counts it as a pass. That is a check reporting
-success without checking, which is the shape of entry 3. It needs either a
-dependency the guard can install or a line in `check_all` that distinguishes "did
-not run" from "passed" - until then the MISP export is unverified in this
-repository, and this file says so rather than implying otherwise.
+`scripts/check_misp_export.py` printed "PyMISP is not installed; the MISP export
+check did not run" and returned 0, so the suite counted a pass for a check that
+had not looked at anything. That is entry 3's shape in the guard suite itself:
+a status that is true about the run and false about the work.
+
+**The check:** the half that needs no library now runs. Without PyMISP the script
+validates the exported events' required keys and attributes and compares the
+committed `docs/interop/misp-summary.json` against a recount of the file, then
+prints a line beginning `PARTIAL` that says which half it could not do. `check_all`
+prints that line as `partial` and only accepts it from a guard named in
+`partial_allow` in `scripts/check_all.json`; any other PARTIAL fails the run, and
+the floor still counts the check so a guard cannot be dropped.
+
+Both paths were run: with PyMISP installed, 5 events and 26 attributes round-tripped
+through `MISPEvent` with every (type, category) pair accepted against MISP's own
+matrix, and the committed summary matched; without it, the structural half passes
+and says what it did not verify. Two mutations prove the guard can fail: a summary
+claiming 6 events against a file holding 5 fails, and a PARTIAL from a guard not on
+the allow-list fails the suite.
+
+## What is still not covered
+
+The PyMISP round trip is unverified on any machine without the library, and the
+run says so on its own line rather than in a footnote. The MISP export has never
+been imported into a live MISP instance; that needs a server, and nothing here
+claims it.

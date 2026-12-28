@@ -42,6 +42,15 @@ def _run(path: str, *extra: str) -> subprocess.CompletedProcess:
                           capture_output=True, text=True)
 
 
+def _partial_allow_list() -> set:
+    """Guards allowed to report PARTIAL, and why, from scripts/check_all.json."""
+    try:
+        with open(CONFIG, encoding="utf-8") as fh:
+            return set(json.load(fh).get("partial_allow", []))
+    except (OSError, ValueError):
+        return set()
+
+
 def _supports(path: str, flag: str) -> bool:
     try:
         with open(path, encoding="utf-8") as fh:
@@ -84,6 +93,7 @@ def _tree_state() -> str:
 def run_all(verbose: bool = True) -> int:
     failures = 0
     before = _tree_state()
+    partial_allow = _partial_allow_list()
     for path, extra in guards():
         result = _run(path, *extra)
         name = os.path.relpath(path, ROOT)
@@ -97,9 +107,21 @@ def run_all(verbose: bool = True) -> int:
             print("FAIL %s" % name, file=sys.stderr)
             for line in (result.stdout + result.stderr).strip().splitlines()[-6:]:
                 print("     " + line, file=sys.stderr)
-        elif verbose:
-            tail = (result.stdout or result.stderr).strip().splitlines()
-            print("ok   %s%s" % (name, ("  " + tail[-1]) if tail else ""))
+        else:
+            # A guard that says PARTIAL did part of its job and says which part it
+            # could not do. That is honest, but it must not pass for a full check:
+            # a named allow-list says which partial is a known missing dependency,
+            # and any other one is a failure rather than a quiet ok.
+            lines = (result.stdout or result.stderr).strip().splitlines()
+            last = lines[-1] if lines else ""
+            if last.startswith("PARTIAL"):
+                if name in partial_allow:
+                    print("partial %s  %s" % (name, last))
+                else:
+                    failures += 1
+                    print("FAIL %s  reported PARTIAL and is not on the allow-list" % name, file=sys.stderr)
+            elif verbose:
+                print("ok   %s%s" % (name, ("  " + last) if last else ""))
     tests = subprocess.run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-q"],
                            cwd=ROOT, capture_output=True, text=True)
     if tests.returncode != 0:

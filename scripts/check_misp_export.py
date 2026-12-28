@@ -44,8 +44,12 @@ def main() -> int:
         if args.require:
             print("PyMISP is not installed, so nothing was measured: %s" % exc)
             return 2
-        print("PyMISP is not installed; the MISP export check did not run")
-        return 0
+        # Printing "ok" and exiting 0 with nothing checked is the shape of bug this
+        # repository keeps finding: a check reporting a pass without running. So the
+        # half that needs no library still runs, and the line says which half it was.
+        # check_all accepts a PARTIAL only from a guard on its allow-list, so a new
+        # guard cannot quietly join it.
+        return structural()
 
     if not os.path.exists(EVENTS):
         print("no exported events at docs/interop/misp-events.jsonl; run node tests/misp.mjs --write")
@@ -116,6 +120,55 @@ def main() -> int:
               % (json.dumps(committed, sort_keys=True), json.dumps(measured, sort_keys=True)))
         return 1
     print("docs/interop/misp-summary.json matches the measurement")
+    return 0
+
+
+def structural() -> int:
+    """What can be checked without PyMISP: shape, and the committed count.
+
+    Not a substitute for the round trip - it cannot see MISP's type/category
+    matrix - but it does catch a truncated export, an event missing a required
+    key, and a summary that no longer describes the file beside it.
+    """
+    if not os.path.exists(EVENTS):
+        print("no exported events at docs/interop/misp-events.jsonl; run node tests/misp.mjs --write")
+        return 2
+    if not os.path.exists(SUMMARY):
+        print("docs/interop/misp-summary.json does not exist; run this script with --write")
+        return 2
+    failures = []
+    events = attributes = 0
+    for line in open(EVENTS, encoding="utf-8"):
+        line = line.strip()
+        if not line:
+            continue
+        event = json.loads(line).get("Event", {})
+        name = event.get("info", "unnamed event")
+        missing = [key for key in REQUIRED_EVENT_KEYS if key not in event]
+        if missing:
+            failures.append("%s: event is missing %s" % (name, ", ".join(missing)))
+            continue
+        rows = event["Attribute"]
+        if not rows:
+            failures.append("%s: event carries no attributes" % name)
+            continue
+        bad = [r for r in rows if not all(k in r for k in ("type", "category", "value"))]
+        if bad:
+            failures.append("%s: %d attribute(s) without type, category and value" % (name, len(bad)))
+            continue
+        events += 1
+        attributes += len(rows)
+    committed = json.load(open(SUMMARY, encoding="utf-8"))
+    if (committed.get("events"), committed.get("attributes")) != (events, attributes):
+        failures.append("the committed summary says %s events and %s attributes; the file holds %d and %d"
+                        % (committed.get("events"), committed.get("attributes"), events, attributes))
+    for failure in failures:
+        print("  - " + failure)
+    if failures:
+        return 1
+    print("PARTIAL %d event(s), %d attribute(s) have the required fields and match the committed "
+          "summary; the PyMISP round trip and MISP's type/category matrix were NOT checked "
+          "(pip install pymisp)" % (events, attributes))
     return 0
 
 
