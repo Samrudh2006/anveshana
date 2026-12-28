@@ -13,6 +13,7 @@ import * as store from './core/case.js';
 import { buildReportHTML, buildReportJSON, download } from './core/report.js?v=13';
 import { analyse } from './core/findings.js?v=8a8d8507';
 import { notChecked, reliabilityLine } from './core/reliability.js';
+import { sourceLedger, sourceRows, sourceSummary } from './core/sources.js';
 import { shortHash } from './core/hash.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -259,10 +260,27 @@ async function runMany(values) {
     data: rows,
     sources: []
   }, ...all];
+  emitLedger(all);
   app.running = false;
   hintEl().textContent = `${rows.filter((r) => r.sections > 0).length} of ${rows.length} subjects run. Add the sheets you want to the case.`;
   renderResults();
   renderRail();
+}
+
+// One sheet per run, built from every source the sections recorded. It is not a
+// score: an answered source says nothing about whether the module read it right.
+function emitLedger(sections) {
+  const ledger = sourceLedger(sections);
+  if (!ledger.total) return;
+  app.sections.push({
+    id: 'run-sources',
+    title: 'Sources asked',
+    verdict: ledger.failed.length ? 'warn' : 'ok',
+    summary: sourceSummary(ledger),
+    rows: sourceRows(ledger),
+    data: ledger,
+    sources: []
+  });
 }
 
 let runToken = 0;
@@ -322,6 +340,9 @@ async function runLookup(raw) {
   }
   const claims = claimValidation(d.kind);
   if (claims) emit(claims);
+  // Last, so it can see every source the run touched: one row per endpoint, the
+  // ones that did not answer first.
+  emitLedger(app.sections.filter((s) => s.id !== 'run-sources'));
   app.running = false;
   renderResults();
   renderRail();
