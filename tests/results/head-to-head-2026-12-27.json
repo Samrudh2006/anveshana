@@ -1222,5 +1222,34 @@
    "The published 59-row result stands as the 27 Dec measurement under its own conditions. This block is a later run under different ones, not a correction.",
    "The harness used for this re-run had to be fixed first: it did not carry the module's pageError into its verdict, so it would have reported a Hacker News 403 as an absence. A harness that re-implements the module's rules will drift from them, and this one had."
   ]
+ },
+ "rerun_2026-12-28_1020": {
+  "why": "the handle module changed after the last run (per-site pacing, a remembered 429, a 600 ms retry wait), so the anveshana column was re-measured under the same conditions",
+  "conditions": {
+   "handles": 12,
+   "sites": "the same ten shared services",
+   "per_request_timeout_s": 10,
+   "network": "one sandbox egress",
+   "wall_clock": "48.1 s for the twelve handles, 4.0 s each on average, consistent with the 3.4 s median in tests/results/handle-run-cost-2026-12-28.json"
+  },
+  "anveshana": {
+   "tp": 19,
+   "fp": 0,
+   "fn": 0,
+   "tn": 40,
+   "error": 0,
+   "scored": 59,
+   "accuracy": 100.0,
+   "errors_by_site": {
+    "lichess": "HTTP 429 on 9 rows, none of them in the scored set"
+   },
+   "misses_against_truth": []
+  },
+  "other_tools": "Sherlock and Maigret could not be re-run at this hour: both were still working after 100 seconds with ten of the twelve subjects written, so their columns in this record remain the 27 December measurement under its own conditions. That is a statement about this hour on this network, not about the tools.",
+  "conclusion": [
+   "The module changes did not cost accuracy: 19 found, 40 absences, 59 scored, no errors in the scored rows.",
+   "Hacker News answered again at this hour; at 04:27 it was refusing the profile-page read with 403, which is why the earlier block scores 48 rows and this one scores 59.",
+   "A published number is a statement about conditions. Two runs on the same day differ by eleven rows because a source changed its answer, not because the tool did."
+  ]
  }
 }

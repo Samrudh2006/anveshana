@@ -110,4 +110,9 @@ of them; eleven rows were Hacker News refusing the profile-page read with a 403 
 failed check rather than as an absence. The 59-row result above stands as the 27 December measurement under its own conditions.
 The block is in `tests/results/head-to-head-2026-12-27.json` under `rerun_2026-12-28_0427`.
 
+**And again at 10:20, after the module changed.** Per-site pacing, a remembered 429 and a shorter retry wait do not cost accuracy:
+the same twelve handles and ten services score 59 rows, 19 found and 40 absences, with no errors among them. Sherlock and Maigret
+could not be re-run at that hour - both were still working after a hundred seconds with ten of the twelve subjects written - so
+their columns remain the 27 December measurement. The block is `rerun_2026-12-28_1020` in the same record.
+
 **What this does not claim.** That this tool is better than Sherlock or Maigret in general. It is better on two Hacker News rows, on this sample, for a specific reason that can be checked. Both tools check hundreds of sites this one does not, both are installed software with proxies, recursion and reporting this page does not attempt, and Maigret's 95.6% is a measurement of 45 rows on one network, not of Maigret.
