@@ -5,3 +5,4 @@ __pycache__/
 .anveshana-cache/
 bulk-out/
 .pw-scripts/
+.paste*.js
