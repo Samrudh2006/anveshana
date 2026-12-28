@@ -64,5 +64,10 @@ jobs:
       # A guard nothing invokes cannot fail. This one compares what CI runs with
       # what scripts/check_all.py runs, so a check added to a workflow from the web
       # editor - or a lane that pushes without running the runner - is caught here.
+      # Every figure the tool publishes, checked against the file that owns it at
+      # HEAD. This is what a citation reads now; a commit is provenance.
+      - name: every published figure matches its owner file
+        run: python scripts/render_figures.py --check
+
       - name: CI runs no check that the local runner cannot run
         run: python scripts/check_ci_parity.py

@@ -1,0 +1,148 @@
+{
+ "_comment": "Every figure this tool publishes, with the file it lives in and the key inside it. A citation reads this file at HEAD; a commit is provenance, not the gate. Keys are dot paths into a JSON record, or the first cell of a row in FACTS.md.",
+ "tool": "anveshana",
+ "version": "1.0.0",
+ "measurement_generated": "2026-12-26",
+ "figures": [
+  {
+   "name": "Handle module accuracy",
+   "value": "100.0%",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.accuracy"
+   ],
+   "note": "correct verdicts over the scored checks",
+   "derivable": true
+  },
+  {
+   "name": "Handle module precision",
+   "value": "100.0%",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.precision"
+   ],
+   "note": "of the accounts reported, the profile page confirmed",
+   "derivable": true
+  },
+  {
+   "name": "Handle module recall",
+   "value": "100.0%",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.recall"
+   ],
+   "note": "of the accounts that exist, the tool found",
+   "derivable": true
+  },
+  {
+   "name": "Scored checks",
+   "value": "59",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.scored"
+   ],
+   "note": "the checks a profile page could settle",
+   "derivable": true
+  },
+  {
+   "name": "Checks run",
+   "value": "144",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.checksRun"
+   ],
+   "note": "every check the harness attempted",
+   "derivable": true
+  },
+  {
+   "name": "True positives",
+   "value": "19",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.tp"
+   ],
+   "note": "accounts the tool found that exist",
+   "derivable": true
+  },
+  {
+   "name": "True negatives",
+   "value": "40",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.tn"
+   ],
+   "note": "absences the tool reported that are absent",
+   "derivable": true
+  },
+  {
+   "name": "Unverifiable checks",
+   "value": "74",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.unverifiable"
+   ],
+   "note": "the profile page could not settle the question either way",
+   "derivable": true
+  },
+  {
+   "name": "Errored checks",
+   "value": "11",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.toolErrors"
+   ],
+   "note": "rate limits and refusals, reported as failed checks, never as absence",
+   "derivable": true
+  },
+  {
+   "name": "Public endpoints queried",
+   "value": "24",
+   "file": "FACTS.md",
+   "keys": [
+    "Public endpoints queried"
+   ],
+   "note": "grep over assets/, keeping the endpoints the tool fetches from",
+   "derivable": true
+  },
+  {
+   "name": "API keys required",
+   "value": "0",
+   "file": "FACTS.md",
+   "keys": [
+    "API keys required"
+   ],
+   "note": "no request carries a key, a token or a cookie",
+   "derivable": true
+  },
+  {
+   "name": "Source requests in a full test run",
+   "value": "54",
+   "file": "FACTS.md",
+   "keys": [
+    "Source requests in a full test run"
+   ],
+   "note": "npm test, summed across the subjects",
+   "derivable": true
+  },
+  {
+   "name": "Total payload gzipped",
+   "value": "128,363 bytes",
+   "file": "FACTS.md",
+   "keys": [
+    "Total payload gzipped"
+   ],
+   "note": "gzip -9 over the first-party files and the vendored libraries",
+   "derivable": true
+  },
+  {
+   "name": "Server-side storage",
+   "value": "0 bytes",
+   "file": "FACTS.md",
+   "keys": [
+    "Server-side storage"
+   ],
+   "note": "there is no backend; cases live in the browser",
+   "derivable": true
+  }
+ ]
+}

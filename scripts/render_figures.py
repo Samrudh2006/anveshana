@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Publish every figure this tool stands behind as a file a reader can open at HEAD.
+
+A figure used to be cited by the commit that produced it. A commit is provenance:
+it says where a number came from, and it stops being a useful gate the moment a
+history is rewritten or a clone is shallow, because then a correct number looks
+untraceable. This file is the gate instead. Each figure names the file it lives in
+and the key inside it, so anyone - a person, a hub page, a guard - can read the
+value at HEAD and compare.
+
+Two kinds of owner file, because this repository has both:
+
+* a JSON record (tests/results/accuracy-*.json): keys are dot paths into it;
+* a markdown table (FACTS.md): keys are the row's first cell, and the value is
+  the row's second cell. A prose claim with no cell to read is not published
+  here at all - it belongs in the prose, where it already is.
+
+    python3 scripts/render_figures.py            # write results/figures.json
+    python3 scripts/render_figures.py --check    # fail when a value disagrees
+"""
+
+from __future__ import annotations
+
+import glob
+import json
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "results", "figures.json")
+
+# The newest committed run record, which is what ACCURACY.md is written from.
+def run_record() -> str:
+    runs = sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "tests", "results", "accuracy-*.json")))
+    if not runs:
+        raise SystemExit("no run record at tests/results/accuracy-*.json")
+    return runs[-1]
+
+
+RECORD = run_record()
+
+# (name, file, keys, note). The value is read from the file, never typed here.
+FIGURES = [
+    ("Handle module accuracy", RECORD, ["summary.accuracy"], "correct verdicts over the scored checks"),
+    ("Handle module precision", RECORD, ["summary.precision"], "of the accounts reported, the profile page confirmed"),
+    ("Handle module recall", RECORD, ["summary.recall"], "of the accounts that exist, the tool found"),
+    ("Scored checks", RECORD, ["summary.scored"], "the checks a profile page could settle"),
+    ("Checks run", RECORD, ["summary.checksRun"], "every check the harness attempted"),
+    ("True positives", RECORD, ["summary.tp"], "accounts the tool found that exist"),
+    ("True negatives", RECORD, ["summary.tn"], "absences the tool reported that are absent"),
+    ("Unverifiable checks", RECORD, ["summary.unverifiable"], "the profile page could not settle the question either way"),
+    ("Errored checks", RECORD, ["summary.toolErrors"], "rate limits and refusals, reported as failed checks, never as absence"),
+    ("Public endpoints queried", "FACTS.md", ["Public endpoints queried"], "grep over assets/, keeping the endpoints the tool fetches from"),
+    ("API keys required", "FACTS.md", ["API keys required"], "no request carries a key, a token or a cookie"),
+    ("Source requests in a full test run", "FACTS.md", ["Source requests in a full test run"], "npm test, summed across the subjects"),
+    ("Total payload gzipped", "FACTS.md", ["Total payload gzipped"], "gzip -9 over the first-party files and the vendored libraries"),
+    ("Server-side storage", "FACTS.md", ["Server-side storage"], "there is no backend; cases live in the browser"),
+]
+
+
+def read(rel: str) -> str:
+    with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
+        return handle.read()
+
+
+def resolve_json(document, key: str):
+    node = document
+    for part in key.split("."):
+        node = node[part]
+    return node
+
+
+def resolve_markdown(body: str, row: str):
+    """The second cell of the table row whose first cell is `row`, or None."""
+    for line in body.splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 2 and cells[0] == row:
+            return cells[1]
+    return None
+
+
+def resolve(rel: str, key: str):
+    body = read(rel)
+    if rel.endswith(".json"):
+        return resolve_json(json.loads(body), key)
+    return resolve_markdown(body, key)
+
+
+def display(value) -> str:
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, float):
+        return ("%.1f" % value).rstrip("0").rstrip(".")
+    return str(value)
+
+
+def build() -> dict:
+    figures = []
+    for name, rel, keys, note in FIGURES:
+        values = [resolve(rel, key) for key in keys]
+        if any(v is None for v in values):
+            raise SystemExit("figures: %r names a key that is not in %s: %s" % (name, rel, keys))
+        computed = values[0] if len(values) == 1 else sum(values)
+        figures.append({
+            "name": name,
+            "value": display(computed),
+            "file": rel,
+            "keys": keys,
+            "note": note,
+            "derivable": True,
+        })
+    record = json.loads(read(RECORD))["summary"]
+    return {
+        "_comment": "Every figure this tool publishes, with the file it lives in and the key inside it. "
+                    "A citation reads this file at HEAD; a commit is provenance, not the gate. Keys are dot "
+                    "paths into a JSON record, or the first cell of a row in FACTS.md.",
+        "tool": "anveshana",
+        "version": json.loads(read("package.json"))["version"],
+        "measurement_generated": record.get("date"),
+        "figures": figures,
+    }
+
+
+def check() -> int:
+    if not os.path.exists(OUT):
+        print("results/figures.json is missing (run python3 scripts/render_figures.py)", file=sys.stderr)
+        return 1
+    published = json.loads(read(os.path.relpath(OUT, ROOT)))
+    wanted = build()
+    problems = []
+    for figure in wanted["figures"]:
+        match = next((f for f in published["figures"] if f["name"] == figure["name"]), None)
+        if not match:
+            problems.append("%r is not published in results/figures.json" % figure["name"])
+            continue
+        if match.get("value") != figure["value"]:
+            problems.append("%r publishes %s; %s says %s"
+                            % (figure["name"], match.get("value"), figure["file"], figure["value"]))
+        if match.get("file") != figure["file"]:
+            problems.append("%r publishes file %s; it is read from %s"
+                            % (figure["name"], match.get("file"), figure["file"]))
+    extra = [f["name"] for f in published["figures"]
+             if f["name"] not in {w["name"] for w in wanted["figures"]}]
+    if extra:
+        problems.append("results/figures.json publishes %s, which no longer resolves in any owner file"
+                        % ", ".join(repr(name) for name in extra))
+    if problems:
+        for problem in problems:
+            print("figures: " + problem, file=sys.stderr)
+        return 1
+    print("figures: %d published, every value matches its file at HEAD" % len(published["figures"]))
+    return 0
+
+
+def main() -> int:
+    if "--check" in sys.argv[1:]:
+        return check()
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8") as handle:
+        json.dump(build(), handle, indent=1)
+        handle.write("\n")
+    print("wrote results/figures.json")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
