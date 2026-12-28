@@ -66,3 +66,8 @@ jobs:
       # editor - or a lane that pushes without running the runner - is caught here.
       - name: CI runs no check that the local runner cannot run
         run: python scripts/check_ci_parity.py
+
+      # TEMPORARY, reverted in the next commit: a check CI runs that the runner
+      # does not, to watch the parity guard above fail in CI rather than only here.
+      - name: probe - a check CI runs that the runner does not
+        run: python scripts/build_phone_metadata.py --check
