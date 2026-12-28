@@ -66,10 +66,21 @@ for site, v in by.items():
     want(page, f">{site}</text>", f"index.html chart bar for {site}")
     width = round(470 * n / 12, 1)
     want(page, f'width="{width}" height="14" {BAR}', f"index.html bar width for {site}")
-# and the page must not carry the accent as a literal: a chart that paints the hex
-# passes a colour check while ignoring the palette it is supposed to read.
-if accent in page.lower():
-    bad.append(f"index.html: the chart states {accent} instead of var(--accent)")
+# And the chart itself must not paint a literal: a chart that names the hex passes a
+# colour check while ignoring the palette it is supposed to read. This reads the
+# chart's own subtree, not the page - the first version tested the hex against the
+# whole document and went red on the comment above the chart that explains why the
+# fills are tokens. A guard that cannot tell a note from a violation gets turned
+# off the first time it is inconvenient.
+chart = re.search(r'<svg\b[^>]*aria-label="Correct verdicts[^"]*".*?</svg>', page, re.S)
+if not chart:
+    sys.exit("index.html has no accuracy chart for this guard to read")
+chart_svg = chart.group(0)
+if re.search(r"#[0-9a-fA-F]{3,8}\b", chart_svg):
+    bad.append("index.html: the accuracy chart paints a colour literal; every fill and "
+               "stroke in it must name a token from theme.css")
+if BAR not in chart_svg:
+    bad.append(f"index.html: the accuracy chart does not name {BAR}")
 want(page, ">all six</button>", "index.html service filter")
 # The repo facts are filled from the GitHub API by system.js, which is the only
 # script index.html loads. A loader in a file the page never loads looks fine and
