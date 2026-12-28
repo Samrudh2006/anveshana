@@ -1,34 +1,48 @@
 /* theme.css - anveshana. The only file that differs between projects.
    Both this project's landing page and its tool console link this file.
-   Colour and display face only; structure comes from system.css. */
-:root{ --band-bg:#141826; --band-ink:#F2EAD9; --glow-a:.17; --glow:222,138,43;
-  --paper:#F2EAD9;
-  --card:#F9F6EE;
-  --ink:#141826;
-  --soft:#141826;
-  --muted:#4E4E53;
-  --line:#D5CFC2;
-  --line2:#B8B3AA;
-  --accent:#DE8A2B;
-  --accent-ink:#734A1C;
+   Colour and display face only; structure comes from system.css.
+
+   Palette: burnt orange and sand.
+   ground  #F7EFDF sand        card   #FFFBF2
+   text    #241A12 umber       soft   #33251A
+   rule    #E2D3B8 / #C4AE8C  accent #B04A16 burnt orange
+   state   ok #2F6B46 green    bad #A3301C oxide
+   The accent marks what happened - a settled verdict, a fired check - never decoration. */
+:root{ --band-bg:#EFE1C6; --band-ink:#241A12; --glow-a:.14; --glow:176,74,22;
+  --paper:#F7EFDF;
+  --card:#FFFBF2;
+  --ink:#241A12;
+  --soft:#33251A;
+  --muted:#6E6050;
+  --line:#E2D3B8;
+  --line2:#C4AE8C;
+  --accent:#B04A16;
+  --accent-ink:#7A3210;
   --display:'Fraunces',Georgia,serif;
   --sans:'Archivo',system-ui,sans-serif;
   --mono:'JetBrains Mono',ui-monospace,monospace;
 }
 
-:root{ --ok:#24573E; --bad:#8E2F22; }
+:root{ --ok:#2F6B46; --bad:#A3301C; }
 
 @media (max-width:640px){
   .hero .phone{ display:none; }
   .mods .artband{ display:none; }
 }
 
-/* dark mode: the same paper-and-amber family, inverted to a warm ink ground.
-   Not a grey inversion - the amber stays amber, the paper becomes night paper. */
-html[data-theme="dark"]{ --band-bg:#0E0B09; --band-ink:#F2E9D8; --glow-a:.15; --glow:227,162,76;
-  --paper:#171310; --card:#211B16; --ink:#F2E9D8; --soft:#EDE4D2; --muted:#BEB3A0;
-  --line:#332C25; --line2:#463C31; --accent:#E3A24C; --accent-ink:#F0C583;
+/* dark mode is opt-in only (html[data-theme="dark"]); the page ships light.
+   Same sand-and-burnt-orange family, inverted to a warm night ground. */
+html[data-theme="dark"]{ --band-bg:#150E09; --band-ink:#F6EADA; --glow-a:.13; --glow:224,138,60;
+  --paper:#1A120C; --card:#241A12; --ink:#F6EADA; --soft:#EDDFCB; --muted:#C0B09A;
+  --line:#3A2C21; --line2:#4E3B2B; --accent:#E08A3C; --accent-ink:#F2BC85;
   --ok:#8FC7A6; --bad:#E8A08E; }
-html[data-theme="dark"] .sys-btn{ background:#F2E9D8; color:#171310; border-color:#F2E9D8; }
-html[data-theme="dark"] .sys-btn--secondary{ background:transparent; color:#F2E9D8; border-color:#463C31; }
-html[data-theme="dark"] .sys-card--art .shot{ background:#211B16; }
+html[data-theme="dark"] .sys-btn{ background:#F6EADA; color:#1A120C; border-color:#F6EADA; }
+html[data-theme="dark"] .sys-btn--secondary{ background:transparent; color:#F6EADA; border-color:#4E3B2B; }
+html[data-theme="dark"] .sys-card--art .shot{ background:#241A12; }
+
+/* the accent belongs where something happens: the primary action and the verdict marks.
+   (structure stays in system.css; this only recolours it.) */
+html .sys-btn{ background:var(--accent); border-color:var(--accent); color:#FFFBF2; }
+html .sys-btn:hover{ background:var(--accent-ink); border-color:var(--accent-ink); }
+html .sys-btn--secondary{ background:transparent; color:var(--accent-ink); border-color:var(--line2); }
+html .sys-btn--secondary:hover{ background:var(--card); color:var(--accent); border-color:var(--accent); }
