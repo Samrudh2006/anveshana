@@ -6,7 +6,7 @@
 // as an error every invented handle was reported as "could not check" instead of
 // "no account". A site that documents a rate limit has to declare it, or a bulk run
 // fires every handle at it at once and earns a 429 for each.
-import { SITES } from '../assets/core/username.js';
+import { SITES, summariseAccounts } from '../assets/core/username.js';
 
 let pass = 0, fail = 0;
 const check = (name, ok, detail = '') => {
@@ -34,6 +34,22 @@ const noRule = SITES.filter((s) => typeof s.missing !== 'function').map((s) => s
 check('every site says how it reports an absence', noRule.length === 0, noRule.join(', ') || 'all declared');
 const badUrl = SITES.filter((s) => !/^https:\/\//.test(s.url('probe'))).map((s) => s.id);
 check('every site is fetched over https', badUrl.length === 0, badUrl.join(', ') || 'all https');
+
+// The summary is what a reader skims. "3 could not be checked" without naming them
+// leaves the reader to scroll, and the names are the difference between "the tool
+// looked and found nothing" and "three sources refused to answer".
+const withFailures = summariseAccounts({ handle: 'x', total: 14, found: 11, absent: 2,
+  failed: [{ label: 'Lichess', reason: 'HTTP 429' }, { label: 'DEV.to', reason: 'HTTP 429' }] });
+check('the summary names the sources that refused', /Lichess \(HTTP 429\)/.test(withFailures) && /DEV\.to/.test(withFailures), withFailures.slice(0, 90));
+check('the summary still gives the count', /11 of 14 services answered/.test(withFailures));
+const noneWithFailures = summariseAccounts({ handle: 'x', total: 14, found: 0, absent: 12,
+  failed: [{ label: 'Lichess', reason: 'HTTP 429' }] });
+check('a run where nothing was found says it is not a clean absence', /not the same as a clean absence/.test(noneWithFailures), noneWithFailures.slice(0, 90));
+const clean = summariseAccounts({ handle: 'x', total: 14, found: 0, absent: 14, failed: [] });
+check('a clean absence says all services answered no', /all 14 services that were checked answered no/.test(clean), clean.slice(0, 90));
+const many = summariseAccounts({ handle: 'x', total: 14, found: 1, absent: 0,
+  failed: [1, 2, 3, 4, 5].map((i) => ({ label: 'S' + i, reason: 'HTTP 500' })) });
+check('more than three refusals are counted, not listed', /and 2 more/.test(many), many.slice(0, 120));
 
 console.log(`\n${pass}/${pass + fail} handle-site checks passed`);
 process.exit(fail ? 1 : 0);

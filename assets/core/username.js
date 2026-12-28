@@ -218,6 +218,23 @@ export async function checkHandleSite(site, handle) {
   }
 }
 
+// "0 of 14" is two different answers depending on whether the other fourteen said
+// no or were never asked successfully, and "3 could not be checked" is not much use
+// to a reader who cannot see which three. The count stays, and the sources are named.
+export function summariseAccounts({ handle, total, found, absent, failed = [] }) {
+  const names = failed.slice(0, 3).map((f) => `${f.label} (${f.reason})`).join(', ');
+  const more = failed.length > 3 ? ` and ${failed.length - 3} more` : '';
+  const refused = failed.length ? `; refused: ${names}${more}` : '';
+  if (found) {
+    return `${found} of ${total} services answered that @${handle} exists` +
+      (failed.length ? `, and ${failed.length} could not be checked${refused}` : '') + '.';
+  }
+  if (failed.length) {
+    return `No service answered that @${handle} exists, but ${failed.length} of ${total} could not be checked${refused} - this is not the same as a clean absence.`;
+  }
+  return `No service answered that @${handle} exists: all ${absent} services that were checked answered no.`;
+}
+
 export async function runUsername(handle, ctx = {}) {
   const emit = ctx.emit || (() => {});
   const sections = [];
@@ -246,16 +263,10 @@ export async function runUsername(handle, ctx = {}) {
   });
 
   const foundCount = results.filter((r) => r.found).length;
-  const failedCount = results.filter((r) => r.verdict === 'error').length;
+  const failed = results.filter((r) => r.verdict === 'error').map((r) => ({ label: r.site.label, reason: r.res.error || (r.res.status ? `HTTP ${r.res.status}` : 'no answer') }));
+  const failedCount = failed.length;
   const absentCount = results.length - foundCount - failedCount;
-  // "0 of 14" is two different answers depending on whether the other fourteen
-  // said no or were never asked successfully. Say which one this run is.
-  const summary = foundCount
-    ? `${foundCount} of ${SITES.length} services answered that @${clean} exists` +
-      (failedCount ? `, and ${failedCount} could not be checked` : '') + '.'
-    : (failedCount
-        ? `No service answered that @${clean} exists, but ${failedCount} of ${SITES.length} could not be checked - this is not the same as a clean absence.`
-        : `No service answered that @${clean} exists: all ${absentCount} services that were checked answered no.`);
+  const summary = summariseAccounts({ handle: clean, total: SITES.length, found: foundCount, absent: absentCount, failed });
   sections.push({
     id: 'username-accounts',
     title: 'Accounts found',
