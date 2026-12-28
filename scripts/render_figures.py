@@ -59,6 +59,25 @@ FIGURES = [
     ("Server-side storage", "FACTS.md", ["Server-side storage"], "there is no backend; cases live in the browser"),
 ]
 
+# A figure that is superseded on purpose, kept because the correction is the point:
+# the first run's accuracy is in ACCURACY.md's prose, and a reader comparing the two
+# runs needs it to stay there. It is not derivable from a cell, so the check is that
+# the value still appears in the file that explains it.
+SUPERSEDED = [
+    ("Accuracy before the profile-page fallback", "95.0%", "ACCURACY.md",
+     "the first run, 24 December, published 95.0% accuracy and 82.4% recall over 60 scored checks; "
+     "the current run is 100.0% over 59, after two real fixes and a measurement that stopped counting "
+     "unverifiable wins as wins"),
+]
+
+# The label the hub publishes this figure under, where it differs from ours. The hub
+# reads this file by name; a label here is the one place the two vocabularies meet.
+HUB_NAME = {
+    "Handle module recall": "Username recall",
+    "Scored checks": "Checks that can be scored",
+    "Accuracy before the profile-page fallback": "Accuracy before the fix",
+}
+
 
 def read(rel: str) -> str:
     with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
@@ -107,14 +126,30 @@ def build() -> dict:
         if any(v is None for v in values):
             raise SystemExit("figures: %r names a key that is not in %s: %s" % (name, rel, keys))
         computed = values[0] if len(values) == 1 else sum(values)
-        figures.append({
+        entry = {
             "name": name,
             "value": display(computed),
             "file": rel,
             "keys": keys,
             "note": note,
             "derivable": True,
-        })
+        }
+        if name in HUB_NAME:
+            entry["hub_name"] = HUB_NAME[name]
+        figures.append(entry)
+    for name, value, rel, note in SUPERSEDED:
+        entry = {
+            "name": name,
+            "value": value,
+            "file": rel,
+            "keys": [],
+            "computed": None,
+            "note": note,
+            "derivable": False,
+        }
+        if name in HUB_NAME:
+            entry["hub_name"] = HUB_NAME[name]
+        figures.append(entry)
     record = json.loads(read(RECORD))["summary"]
     return {
         "_comment": "Every figure this tool publishes, with the file it lives in and the key inside it. "
@@ -145,6 +180,13 @@ def check() -> int:
         if match.get("file") != figure["file"]:
             problems.append("%r publishes file %s; it is read from %s"
                             % (figure["name"], match.get("file"), figure["file"]))
+        if match.get("hub_name") != figure.get("hub_name"):
+            problems.append("%r publishes hub_name %r; it should be %r"
+                            % (figure["name"], match.get("hub_name"), figure.get("hub_name")))
+        if not figure["derivable"]:
+            if figure["value"] not in read(figure["file"]):
+                problems.append("%r is superseded prose in %s, and %s is no longer in it"
+                                % (figure["name"], figure["file"], figure["value"]))
     extra = [f["name"] for f in published["figures"]
              if f["name"] not in {w["name"] for w in wanted["figures"]}]
     if extra:

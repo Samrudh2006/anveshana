@@ -32,7 +32,8 @@
     "summary.recall"
    ],
    "note": "of the accounts that exist, the tool found",
-   "derivable": true
+   "derivable": true,
+   "hub_name": "Username recall"
   },
   {
    "name": "Scored checks",
@@ -42,7 +43,8 @@
     "summary.scored"
    ],
    "note": "the checks a profile page could settle",
-   "derivable": true
+   "derivable": true,
+   "hub_name": "Checks that can be scored"
   },
   {
    "name": "Checks run",
@@ -153,6 +155,16 @@
    ],
    "note": "there is no backend; cases live in the browser",
    "derivable": true
+  },
+  {
+   "name": "Accuracy before the profile-page fallback",
+   "value": "95.0%",
+   "file": "ACCURACY.md",
+   "keys": [],
+   "computed": null,
+   "note": "the first run, 24 December, published 95.0% accuracy and 82.4% recall over 60 scored checks; the current run is 100.0% over 59, after two real fixes and a measurement that stopped counting unverifiable wins as wins",
+   "derivable": false,
+   "hub_name": "Accuracy before the fix"
   }
  ]
 }
