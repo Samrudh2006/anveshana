@@ -28,7 +28,9 @@ check('the bulk run finishes and prints a summary', /recognised/.test(stdout), s
 check('a summary file is written', existsSync(join(out, 'summary.csv')));
 const csv = existsSync(join(out, 'summary.csv')) ? readFileSync(join(out, 'summary.csv'), 'utf8').trim().split('\n') : [];
 check('one row per non-comment line', csv.length === 4, `${csv.length - 1} data rows`);
-check('the header names the columns', csv[0] === 'subject,kind,sections,errors,not_checked,findings,worst,file,not_checked_sources', csv[0]);
+check('the header names the columns',
+  csv[0] === 'subject,kind,sections,errors,not_checked,findings,worst,file,not_checked_sources,'
+    + 'sources_asked,sources_answered,sources_no_record,sources_unanswered', csv[0]);
 
 const rows = csv.slice(1).map((line) => line.split('","').map((c) => c.replace(/^"|"$/g, '')));
 const handle = rows.find((r) => r[0] === 'torvalds');
@@ -49,6 +51,16 @@ if (ipFile && existsSync(ipFile)) {
 }
 check('one bad line does not stop the rest', rows.filter((r) => Number(r[2]) > 0).length === 2);
 check('a check that did not run is counted apart from an error', rows.every((r) => r[4] !== '' && Number(r[4]) >= 0), rows.map((r) => r[4]).join(','));
+// The source columns come from the same ledger the browser sheet reads, so the
+// two surfaces cannot count sources differently: every asked source is one of
+// answered, answered-no-record, or did-not-answer, and the parts add up.
+check('every asked source is counted once, in one of the three outcomes',
+  rows.every((r) => Number(r[9]) === Number(r[10]) + Number(r[11]) + Number(r[12])),
+  rows.map((r) => `${r[0]}: ${r[9]}=${r[10]}+${r[11]}+${r[12]}`).join(' | '));
+check('a subject that was run asked at least one source', rows.filter((r) => Number(r[2]) > 0).every((r) => Number(r[9]) > 0),
+  rows.map((r) => `${r[0]}:${r[9]}`).join(','));
+check('a skipped subject asked none', rows.filter((r) => r[7] === '').every((r) => Number(r[9]) === 0));
+
 // The count and the names have to agree: a column that says 2 while the names
 // column is empty is the same bug as a count that reads zero from a phrase.
 check('the count and the named sources agree, row by row',

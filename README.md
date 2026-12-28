@@ -164,7 +164,15 @@ could not be checked on 4 of 5 subjects: Codeberg (timeout after 10000ms) on 4, 
 
 A line that is not a subject is skipped and named, not run and not silently dropped, and one bad line cannot stop the
 rest. `summary.csv` is the index: subject, kind, sections, errors, checks that could not be run, findings, worst
-severity, file, and the names of the sources that did not answer.
+severity, file, the names of the sources that did not answer, and the source counts - asked, answered, answered that
+they hold no record, and did not answer.
+
+**Every run also says what it reached.** A last line counts the endpoints behind the run, in the same three ways the
+browser's "Sources asked" sheet does, because the two read the same module: a source that answered, a source that
+answered that it holds no record for the subject (a 404 is an answer), and a source that did not answer. Measured on a
+three-subject list: `20 sources asked, 18 answered, 2 answered that they hold no record. Slowest answer
+mastodon.social at 744 ms.` A source that did not answer is named with its reason, and the line says plainly that it is
+not evidence either way.
 
 **A check that did not run is not a check that came back negative.** Four subjects above lost between two and four
 checks each, and "0 findings" would have read like a clean result. The count and the names come from the rows, where the

@@ -73,6 +73,7 @@ async function collectFor(kind, value, emit) {
 async function runBulk(file, opts) {
   const { detect } = await import('../assets/core/detect.js');
   const { notChecked, reliabilityLine, perSubjectLine } = await import('../assets/core/reliability.js');
+  const { sourceLedger, sourceSummary } = await import('../assets/core/sources.js');
   const { readFileSync: read } = await import('node:fs');
   const lines = read(file, 'utf8').split(/\r?\n/)
     .map((l) => l.trim())
@@ -97,12 +98,16 @@ async function runBulk(file, opts) {
   const rows = [];
   // Every source that did not answer, across the whole list, with its subject.
   const gaps = [];
+  // Every section, for the run-level source ledger: the same module the browser
+  // uses, so the two surfaces cannot count sources differently.
+  const everySection = [];
   let done = 0;
 
   const one = async (raw) => {
     const d = detect(raw);
     if (!d.kind || d.kind === 'empty' || d.kind === 'headers' || d.kind === 'unknown') {
-      rows.push({ subject: raw, kind: d.kind || 'unknown', sections: 0, errors: 0, notChecked: 0, gapText: '', findings: 0, worst: '-', file: '' });
+      rows.push({ subject: raw, kind: d.kind || 'unknown', sections: 0, errors: 0, notChecked: 0, gapText: '',
+        asked: 0, answered: 0, noRecord: 0, unanswered: 0, findings: 0, worst: '-', file: '' });
       console.log(`  ${raw}: skipped (${d.kind || 'not recognised'})`);
       return;
     }
@@ -126,10 +131,14 @@ async function runBulk(file, opts) {
     // five sources had answered 403, because the wording had changed under it.
     const missing = notChecked(sections);
     for (const gap of missing) gaps.push({ subject: d.value, ...gap });
+    for (const section of sections) everySection.push(section);
+    const ledger = sourceLedger(sections);
     const worst = findings.length ? findings[0].severity : '-';
     rows.push({
       subject: d.value, kind: d.kind, sections: sections.length, errors,
       notChecked: missing.length, gapText: missing.map((g) => `${g.source} (${g.reason})`).join('; '),
+      asked: ledger.total, answered: ledger.answered.length,
+      noRecord: ledger.absent.length, unanswered: ledger.failed.length,
       findings: findings.length, worst, file: path
     });
     done += 1;
@@ -198,8 +207,10 @@ async function runBulk(file, opts) {
     console.log(`case: ${c.items.length} item(s) from ${rows.filter((r) => r.file).length} subject(s), head ${c.head.slice(0, 16)} -> ${opts.case}`);
   }
 
-  const header = 'subject,kind,sections,errors,not_checked,findings,worst,file,not_checked_sources';
-  const csv = [header, ...rows.map((r) => [r.subject, r.kind, r.sections, r.errors, r.notChecked, r.findings, r.worst, r.file, r.gapText]
+  const header = 'subject,kind,sections,errors,not_checked,findings,worst,file,not_checked_sources,'
+    + 'sources_asked,sources_answered,sources_no_record,sources_unanswered';
+  const csv = [header, ...rows.map((r) => [r.subject, r.kind, r.sections, r.errors, r.notChecked, r.findings, r.worst, r.file, r.gapText,
+    r.asked, r.answered, r.noRecord, r.unanswered]
     .map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))].join('\n');
   writeFileSync(`${outDir}/summary.csv`, `${csv}\n`);
   const failed = rows.filter((r) => r.errors > 0).length;
@@ -212,6 +223,10 @@ async function runBulk(file, opts) {
   // every source answered and another when four of them refused.
   const gapLine = reliabilityLine(gaps, { subjects: rows.length });
   if (gapLine) console.log(`${gapLine} - ask again later; that is not the same as nothing being there.`);
+  // The source-level view, from the same ledger the browser sheet reads: asked,
+  // answered, answered "no record", and did not answer are three different things.
+  const runLedger = sourceLedger(everySection);
+  if (runLedger.total) console.log(sourceSummary(runLedger));
 }
 
 // One entry function, no top-level await: a standalone binary (Node SEA) takes a
