@@ -33,10 +33,28 @@ export function parse(raw, metadata) {
   const national = rest.slice(matched.length);
   if (!national) return { ok: false, reason: "country code with no national number" };
   const len = national.length;
+  // A published length is not a published number. The metadata also carries the
+  // national number pattern per line type, and a ten-digit Indian number beginning
+  // 1 is the right length for a fixed line only if it also matches that pattern -
+  // length alone accepted every ten-digit string.
+  const fitsPattern = (entry, kind) => {
+    const pattern = entry.patterns && entry.patterns[kind];
+    if (!pattern) return true;  // no pattern published: the length is all there is
+    try {
+      return new RegExp("^(?:" + pattern + ")$").test(national);
+    } catch (err) {
+      return true;  // an unparseable pattern must not turn a number into an invalid one
+    }
+  };
   const candidates = [];
   for (const t of metadata[matched]) {
-    const types = ["mobile", "fixed", "voip"].filter((k) => (t[k] || []).includes(len));
+    const byLength = ["mobile", "fixed", "voip"].filter((k) => (t[k] || []).includes(len));
+    const types = byLength.filter((k) => fitsPattern(t, k));
     if (types.length) candidates.push({ region: t.region, types });
+  }
+  if (!candidates.length && metadata[matched].some((t) => t.patterns)) {
+    return { ok: true, valid: false, code: "+" + matched, national,
+             reason: "the length is published for this country but the number does not match the published pattern for any line type" };
   }
   if (!candidates.length) {
     const anyLengths = [...new Set(metadata[matched].flatMap((t) => t.any || []))].sort((a, b) => a - b);

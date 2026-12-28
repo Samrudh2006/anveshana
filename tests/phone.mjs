@@ -11,7 +11,12 @@ function check(name, got, want) {
 }
 
 const his = parse("+91 7013778538", metadata);
-check("india number is valid and its type is honestly ambiguous", [his.ok, his.valid, his.region, his.ambiguous], [true, true, "IN", true]);
+// This used to assert ambiguity, because the metadata carried lengths and nothing
+// else and every published length fitted both a mobile and a fixed line. It carries
+// the national number patterns now, so the type is settled rather than ambiguous -
+// and the assertion follows the data instead of the old limitation.
+check("india number is valid and its type is settled by the pattern",
+  [his.ok, his.valid, his.region, his.ambiguous, his.type], [true, true, "IN", false, "mobile"]);
 const us = parse("+1 415 555 2671", metadata);
 check("us number parses", [us.ok, us.valid, us.code], [true, true, "+1"]);
 const bad = parse("+91 12345", metadata);

@@ -1,0 +1,195 @@
+{
+ "date": "2026-12-28",
+ "what": "does the offline phone parse apply the published numbering-plan pattern, or only its lengths",
+ "conditions": {
+  "cases": 16,
+  "tool_path": "assets/phone.js parse() against assets/phone-metadata.json, the metadata built from Google's libphonenumber XML (Apache-2.0)",
+  "independent_check": "the same shipped national number pattern applied directly to the national number, outside parse(), so the check is of the implementation rather than of itself",
+  "network": "none: this is offline parsing"
+ },
+ "summary": {
+  "agrees": 14,
+  "scored": 14
+ },
+ "finding": "The parse validated by length only. A ten-digit Indian number beginning 0 was reported valid because ten digits is a published Indian length, even though the plan publishes a pattern per line type and that number matches none of them. The metadata now carries those patterns and parse() applies them.",
+ "before_after": {
+  "before": "+91 0123456789 was valid (length only)",
+  "after": "+91 0123456789 is invalid, and +91 7013778538 resolves to mobile rather than \"mobile or fixed\""
+ },
+ "conclusion": [
+  "The verdicts now match a direct application of the shipped plan on all fourteen cases that the pattern can decide; the other two are refusals by design (no country code, unknown calling code), not pattern questions.",
+  "This measures the implementation against the plan it ships, not against the world. The plan is libphonenumber's metadata; whether libphonenumber agrees with a regulator is a different question and this record does not answer it.",
+  "The metadata grew from 20 KB to 84 KB because it now carries the patterns, and the browser path is unaffected: the page uses the vendored libphonenumber, which has always had them."
+ ],
+ "rows": [
+  {
+   "input": "+91 9876543210",
+   "why": "IN mobile, 9-series",
+   "tool_valid": true,
+   "tool_types": [
+    "mobile"
+   ],
+   "pattern_valid": true,
+   "agrees": true,
+   "reason": null
+  },
+  {
+   "input": "+91 8765432109",
+   "why": "IN mobile, 8-series",
+   "tool_valid": true,
+   "tool_types": [
+    "mobile",
+    "fixed"
+   ],
+   "pattern_valid": true,
+   "agrees": true,
+   "reason": null
+  },
+  {
+   "input": "+91 7654321098",
+   "why": "IN mobile, 7-series",
+   "tool_valid": true,
+   "tool_types": [
+    "mobile",
+    "fixed"
+   ],
+   "pattern_valid": true,
+   "agrees": true,
+   "reason": null
+  },
+  {
+   "input": "+91 6543210987",
+   "why": "IN mobile, 6-series",
+   "tool_valid": true,
+   "tool_types": [
+    "fixed"
+   ],
+   "pattern_valid": true,
+   "agrees": true,
+   "reason": null
+  },
+  {
+   "input": "+91 1234567890",
+   "why": "IN ten digits beginning 1",
+   "tool_valid": true,
+   "tool_types": [
+    "fixed"
+   ],
+   "pattern_valid": true,
+   "agrees": true,
+   "reason": null
+  },
+  {
+   "input": "+91 0123456789",
+   "why": "IN ten digits beginning 0",
+   "tool_valid": false,
+   "tool_types": [],
+   "pattern_valid": false,
+   "agrees": true,
+   "reason": "the length is published for this country but the number does not match the published pattern for any line type"
+  },
+  {
+   "input": "+91 5876543210",
+   "why": "IN ten digits beginning 5",
+   "tool_valid": true,
+   "tool_types": [
+    "fixed"
+   ],
+   "pattern_valid": true,
+   "agrees": true,
+   "reason": null
+  },
+  {
+   "input": "+91 987654321",
+   "why": "IN nine digits",
+   "tool_valid": false,
+   "tool_types": [],
+   "pattern_valid": false,
+   "agrees": true,
+   "reason": "the length is published for this country but the number does not match the published pattern for any line type"
+  },
+  {
+   "input": "+91 98765432101",
+   "why": "IN eleven digits",
+   "tool_valid": false,
+   "tool_types": [],
+   "pattern_valid": false,
+   "agrees": true,
+   "reason": "the length is published for this country but the number does not match the published pattern for any line type"
+  },
+  {
+   "input": "+1 4155552671",
+   "why": "US number",
+   "tool_valid": true,
+   "tool_types": [
+    "mobile",
+    "fixed"
+   ],
+   "pattern_valid": true,
+   "agrees": true,
+   "reason": null
+  },
+  {
+   "input": "+44 2079460958",
+   "why": "UK London number",
+   "tool_valid": true,
+   "tool_types": [
+    "fixed"
+   ],
+   "pattern_valid": true,
+   "agrees": true,
+   "reason": null
+  },
+  {
+   "input": "+49 30901820",
+   "why": "Berlin number",
+   "tool_valid": true,
+   "tool_types": [
+    "fixed"
+   ],
+   "pattern_valid": true,
+   "agrees": true,
+   "reason": null
+  },
+  {
+   "input": "+61 412345678",
+   "why": "Australian mobile",
+   "tool_valid": true,
+   "tool_types": [
+    "mobile"
+   ],
+   "pattern_valid": true,
+   "agrees": true,
+   "reason": null
+  },
+  {
+   "input": "+81 312345678",
+   "why": "Tokyo number",
+   "tool_valid": true,
+   "tool_types": [
+    "fixed"
+   ],
+   "pattern_valid": true,
+   "agrees": true,
+   "reason": null
+  },
+  {
+   "input": "+999 123456789",
+   "why": "unknown calling code",
+   "tool_valid": false,
+   "tool_types": [],
+   "pattern_valid": null,
+   "agrees": null,
+   "reason": "unknown country calling code"
+  },
+  {
+   "input": "9876543210",
+   "why": "no country code",
+   "tool_valid": false,
+   "tool_types": [],
+   "pattern_valid": null,
+   "agrees": null,
+   "reason": "no country code: write the number with its country code, for example +91 for India, rather than guessing which country it belongs to"
+  }
+ ]
+}

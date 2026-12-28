@@ -199,3 +199,18 @@ origin AS for an address from the routing table, not from a geo database. Record
 
 This measures the network owner and nothing else. The city, the coordinates and the ISP name have no authority to check against,
 which is why no number is given for them here.
+
+## The phone module, 28 December 2026
+
+The offline parse used to validate by length alone. The numbering-plan metadata also publishes a national number pattern per line
+type, and the parse applies it now: a ten-digit Indian number beginning 0 was valid before and is invalid now, because ten digits is
+a published length and the pattern is what says whether those digits are a number. Record and rows:
+`tests/results/phone-accuracy-2026-12-28.json`.
+
+| Measure | Value | What it means |
+| --- | --- | --- |
+| Validity verdicts matching the shipped plan pattern | 14 of 14 | parse() against a direct application of the same pattern, so this measures the implementation rather than the plan |
+| Cases in the sample | 16 | two are refusals by design: no country code, and an unknown calling code |
+
+This is implementation fidelity against the plan the tool ships, not accuracy against a regulator. Whether libphonenumber's plan
+matches what a country actually allocates is a different question and nothing here answers it.

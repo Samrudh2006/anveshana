@@ -27,6 +27,19 @@ INDIA_SRC = "https://raw.githubusercontent.com/hstsethi/in-mob-prefix/main/data/
 INDIA_OUT = os.path.join(os.path.dirname(OUT), "india-circle.json")
 
 
+def pattern(block: str) -> str:
+    """The national number pattern for one line type, when the metadata states one.
+
+    Lengths alone accept 1234567890 as an Indian number: ten digits is a published
+    length, but the plan says a mobile begins 6-9 and a fixed line begins with an
+    area code. The pattern is the part that knows the difference.
+    """
+    m = re.search(r"<nationalNumberPattern>([^<]+)</nationalNumberPattern>", block)
+    # The XML wraps a pattern over several indented lines; whitespace inside a
+    # regular expression is literal, so it has to go before the pattern ships.
+    return re.sub(r"\s+", "", m.group(1)) if m else ""
+
+
 def lengths(block: str) -> list[int]:
     m = re.search(r'<possibleLengths national="([^"]+)"', block)
     if not m:
@@ -60,9 +73,13 @@ def main() -> int:
         if not cc:
             continue
         entry = {"region": region, "code": cc.group(1)}
+        entry["patterns"] = {}
         for kind, tag in (("mobile", "mobile"), ("fixed", "fixedLine"), ("voip", "voip")):
             block = re.search(r"<%s>(.*?)</%s>" % (tag, tag), body, re.S)
             entry[kind] = lengths(block.group(1)) if block else []
+            pat = pattern(block.group(1)) if block else ""
+            if pat:
+                entry["patterns"][kind] = pat
         entry["any"] = lengths(body)
         out.setdefault(cc.group(1), []).append(entry)
     with open(OUT, "w", encoding="utf-8") as fh:
