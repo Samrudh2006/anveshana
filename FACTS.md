@@ -10,6 +10,8 @@ Numbers here were produced by running the tool on 24 December 2026, not estimate
 | Paid services used | 0 | every endpoint is free and keyless |
 | DNS record types read | 10 | A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, DS, DNSKEY |
 | Resolvers cross-checked per domain | 2 | Cloudflare 1.1.1.1 and Google Public DNS |
+| Handle lookup, median | 3.4 s | `tests/results/handle-run-cost-2026-12-28.json`: eight handles, one at a time, 14 services fetched concurrently |
+| Handle lookup, slowest of eight | 5.6 s | same record; the 10 s per-request timeout was never reached |
 | Handle services checked per run | 12 | the services whose public APIs answer without a key |
 | Source requests in a full test run | 54 | `npm test`, summed across domain, email, phone, handle and IP subjects |
 | Case workspace browser checks | 16 of 16 | `node tests/browser.mjs`, real Chrome: lookup, add to case, open, verify chain, download the report |

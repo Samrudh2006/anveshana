@@ -150,6 +150,7 @@ export const SITES = [
 // Without this, a bulk run fired every handle at Lichess at once and every one of
 // them came back 429: 12 of 12 in the 28 Dec latency run.
 const nextSlot = new Map();
+const blocked = new Set();
 async function pace(site) {
   const gap = site.minIntervalMs || 0;
   if (!gap) return;
@@ -170,11 +171,16 @@ export async function checkHandleSite(site, handle) {
     // the service asks for when it says, otherwise a little over a second: Lichess
     // documents one request per second and DEV.to throttles bursts, and a bulk run
     // hits both.
-    if (res.status === 429) {
+    if (res.status === 429 && !blocked.has(site.id)) {
       const asked = Number((res.headers && res.headers.get && res.headers.get('retry-after')) || 0);
-      const wait = Math.min(3000, asked > 0 ? asked * 1000 : 1200);
+      const wait = Math.min(1500, asked > 0 ? asked * 1000 : 600);
       await new Promise((resolve) => setTimeout(resolve, wait));
       res = await fetchJSON(url, { timeout: 10000, headers });
+      // A source that says 429 twice in one session is refusing this client, not
+      // asking for a pause. Remembering that stops a bulk run paying the wait once
+      // per handle: the first measurement of a single run showed 4.2 s median with
+      // most of it in waits for sources that were going to refuse anyway.
+      if (res.status === 429) blocked.add(site.id);
     }
     let found = false;
     let fields = null;

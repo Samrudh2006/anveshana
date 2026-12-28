@@ -1,0 +1,126 @@
+{
+ "date": "2026-12-28",
+ "what": "what one handle lookup costs, and what the 10-second per-request timeout actually buys",
+ "conditions": {
+  "runs": 8,
+  "method": "runUsername(handle) called once per handle in sequence - the same code path the page runs - 14 services fetched concurrently per handle, one sandbox egress, no proxy",
+  "timeout_s": 10
+ },
+ "before": {
+  "median_ms": 4209,
+  "min_ms": 2094,
+  "max_ms": 8800,
+  "rows": [
+   {
+    "handle": "torvalds",
+    "ms": 5509,
+    "verdict": "ok",
+    "summary": "11 of 14 services answered that @torvalds exists. Only services with a public, keyless API are checked here."
+   },
+   {
+    "handle": "sindresorhus",
+    "ms": 4882,
+    "verdict": "ok",
+    "summary": "7 of 14 services answered that @sindresorhus exists. Only services with a public, keyless API are checked here."
+   },
+   {
+    "handle": "gaearon",
+    "ms": 2317,
+    "verdict": "ok",
+    "summary": "5 of 14 services answered that @gaearon exists. Only services with a public, keyless API are checked here."
+   },
+   {
+    "handle": "tj",
+    "ms": 2094,
+    "verdict": "ok",
+    "summary": "11 of 14 services answered that @tj exists. Only services with a public, keyless API are checked here."
+   },
+   {
+    "handle": "kentcdodds",
+    "ms": 2796,
+    "verdict": "ok",
+    "summary": "8 of 14 services answered that @kentcdodds exists. Only services with a public, keyless API are checked here."
+   },
+   {
+    "handle": "mathiasbynens",
+    "ms": 4209,
+    "verdict": "ok",
+    "summary": "3 of 14 services answered that @mathiasbynens exists. Only services with a public, keyless API are checked here."
+   },
+   {
+    "handle": "zzq-nonexistent-4t8m2",
+    "ms": 4193,
+    "verdict": "note",
+    "summary": "No service answered that @zzq-nonexistent-4t8m2 exists: all 14 services that were checked answered no. Only services wit"
+   },
+   {
+    "handle": "probe-handle-0000z",
+    "ms": 8800,
+    "verdict": "note",
+    "summary": "No service answered that @probe-handle-0000z exists: all 14 services that were checked answered no. Only services with a"
+   }
+  ]
+ },
+ "after": {
+  "median_ms": 3421,
+  "min_ms": 1867,
+  "max_ms": 5637,
+  "rows": [
+   {
+    "handle": "torvalds",
+    "ms": 3063,
+    "verdict": "ok",
+    "summary": "10 of 14 services answered that @torvalds exists. Only services with a public, keyless API are checked here."
+   },
+   {
+    "handle": "sindresorhus",
+    "ms": 3585,
+    "verdict": "ok",
+    "summary": "7 of 14 services answered that @sindresorhus exists. Only services with a public, keyless API are checked here."
+   },
+   {
+    "handle": "gaearon",
+    "ms": 3421,
+    "verdict": "ok",
+    "summary": "5 of 14 services answered that @gaearon exists. Only services with a public, keyless API are checked here."
+   },
+   {
+    "handle": "tj",
+    "ms": 1867,
+    "verdict": "ok",
+    "summary": "11 of 14 services answered that @tj exists. Only services with a public, keyless API are checked here."
+   },
+   {
+    "handle": "kentcdodds",
+    "ms": 2501,
+    "verdict": "ok",
+    "summary": "8 of 14 services answered that @kentcdodds exists. Only services with a public, keyless API are checked here."
+   },
+   {
+    "handle": "mathiasbynens",
+    "ms": 2786,
+    "verdict": "ok",
+    "summary": "3 of 14 services answered that @mathiasbynens exists. Only services with a public, keyless API are checked here."
+   },
+   {
+    "handle": "zzq-nonexistent-4t8m2",
+    "ms": 5637,
+    "verdict": "note",
+    "summary": "No service answered that @zzq-nonexistent-4t8m2 exists: all 14 services that were checked answered no. Only services wit"
+   },
+   {
+    "handle": "probe-handle-0000z",
+    "ms": 5465,
+    "verdict": "note",
+    "summary": "No service answered that @probe-handle-0000z exists: all 14 services that were checked answered no. Only services with a"
+   }
+  ]
+ },
+ "change": "A 429 from a source used to be retried after a fixed 1.2 s wait on every handle. The wait is 600 ms now, and a source that answers 429 twice in one session is remembered, so a bulk run does not pay the wait once per handle for a source that is refusing the client rather than asking for a pause.",
+ "decision_on_the_timeout": "Keep 10 s. No source reached it: the slowest run of a whole handle was 5.6 s after the change, and the timeout exists to cut off a source that hangs rather than to bound the normal case. The cost that mattered was ours - the retry waits - and that is what changed.",
+ "conclusion": [
+  "A single handle lookup went from 4.2 s median to 3.4 s median, and the tail from 8.8 s to 5.6 s, with the same verdicts on all eight handles.",
+  "The remaining cost is the network: 14 concurrent fetches bound by the slowest source. Lichess and DEV.to were refusing this address with 429 during the measurement, which is why their rows are errors and why they used to cost the most.",
+  "This is one address on one day. The numbers are a measurement of this path at this hour, not a benchmark."
+ ]
+}
