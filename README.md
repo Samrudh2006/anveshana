@@ -151,17 +151,27 @@ node bin/anveshana.mjs bulk subjects.txt --out case-2026-12-25 --concurrency 4
 ```
 
 ```
-bulk: 4 subject(s) from subjects.txt, 2 at a time, into case-2026-12-25/
-  [1/4] torvalds (username): 2 sections, 0 in error, 0 finding(s)
-  [2/4] 8.8.8.8 (ip): 4 sections, 0 in error, 1 finding(s)
+bulk: 5 subject(s) from subjects.txt, 2 at a time, into case-2026-12-28/
+  [1/5] torvalds (username): 2 sections, 0 in error, 3 could not be checked: Codeberg (timeout after 10000ms), Mastodon (mastodon.social) (timeout after 10000ms), Lichess (HTTP 429), 0 finding(s)
+  [2/5] antirez (username): 2 sections, 0 in error, 2 could not be checked: Codeberg (timeout after 10000ms), Lichess (HTTP 429), 0 finding(s)
+  [3/5] tj (username): 2 sections, 0 in error, 4 could not be checked: Stack Overflow (HTTP 400), Hacker News (profile page answered HTTP 403 with nothing), Codeberg (timeout after 10000ms) and 1 more, 0 finding(s)
   not a subject at all!!: skipped (unknown)
-  [3/4] example.com (domain): 13 sections, 1 in error, 3 finding(s)
+  [4/5] gaearon (username): 2 sections, 0 in error, 4 could not be checked: Stack Overflow (HTTP 400), Hacker News (profile page answered HTTP 403 with nothing), Codeberg (timeout after 10000ms) and 1 more, 0 finding(s)
+
+4/5 recognised, 0 with a section in error, 0 request(s) served from cache of 61; wrote case-2026-12-28/summary.csv
+could not be checked on 4 of 5 subjects: Codeberg (timeout after 10000ms) on 4, Lichess (HTTP 429) on 4, Hacker News (profile page answered HTTP 403 with nothing) on 2, Stack Overflow (HTTP 400) on 2, and 1 more source - ask again later; that is not the same as nothing being there.
 ```
 
-A line that is not a subject is skipped and named, not run and not silently dropped. A source that fails is reported with
-its status inside that subject's file, so a rate-limited endpoint cannot pass for "nothing found", and one bad line cannot
-stop the rest. `summary.csv` is the index: subject, kind, sections, errors, rate_limited, findings, worst severity, file.
-Rate limits get their own column because "ask again later" is not the same answer as "nothing is there".
+A line that is not a subject is skipped and named, not run and not silently dropped, and one bad line cannot stop the
+rest. `summary.csv` is the index: subject, kind, sections, errors, checks that could not be run, findings, worst
+severity, file, and the names of the sources that did not answer.
+
+**A check that did not run is not a check that came back negative.** Four subjects above lost between two and four
+checks each, and "0 findings" would have read like a clean result. The count and the names come from the rows, where the
+verdicts are, not from matching a phrase in the rendered text: the version that matched `/rate limit|429/` reported 3
+where this one reports 5 on the same five live subjects, because it never saw the two Hacker News 403s, and it named
+nothing either way. `tests/reliability.mjs` holds the derivation to fixtures, including one that only changes the wording
+of the same failure, and `tests/bulk.mjs` requires the count column and the names column to agree row by row.
 
 **A case made on the command line opens in the browser.** Drop the case file on the workspace, or choose it, and the
 workspace verifies the chain before it stores anything: a file that does not verify is refused with the item where it
@@ -169,7 +179,9 @@ broke, and nothing is written. `tests/browser.mjs` opens the CLI's own case file
 and presses Verify inside the workspace.
 
 **The same list in the browser.** Paste a list into the subject box on the site and it runs the same way the CLI does, one
-subject at a time, ending with a "List summary" sheet: each subject, its kind, how many sections and findings it produced.
+subject at a time, ending with a "List summary" sheet: each subject, its kind, how many sections and findings it produced,
+and how many of its checks did not run - with the sources that refused named in the sheet's own summary line, so a list
+pasted in the browser does not read cleaner than the same list run on the command line.
 The box is one line, so the paste itself is what carries the list. "Add all" files every sheet into the case against its
 own subject, not against the list.
 

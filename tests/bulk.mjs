@@ -28,7 +28,7 @@ check('the bulk run finishes and prints a summary', /recognised/.test(stdout), s
 check('a summary file is written', existsSync(join(out, 'summary.csv')));
 const csv = existsSync(join(out, 'summary.csv')) ? readFileSync(join(out, 'summary.csv'), 'utf8').trim().split('\n') : [];
 check('one row per non-comment line', csv.length === 4, `${csv.length - 1} data rows`);
-check('the header names the columns', csv[0] === 'subject,kind,sections,errors,rate_limited,findings,worst,file', csv[0]);
+check('the header names the columns', csv[0] === 'subject,kind,sections,errors,not_checked,findings,worst,file,not_checked_sources', csv[0]);
 
 const rows = csv.slice(1).map((line) => line.split('","').map((c) => c.replace(/^"|"$/g, '')));
 const handle = rows.find((r) => r[0] === 'torvalds');
@@ -48,7 +48,11 @@ if (ipFile && existsSync(ipFile)) {
     `${payload.sections.length} sections, ${payload.findings.length} findings`);
 }
 check('one bad line does not stop the rest', rows.filter((r) => Number(r[2]) > 0).length === 2);
-check('a rate limit is counted apart from an error', rows.every((r) => r[4] !== '' && Number(r[4]) >= 0), rows.map((r) => r[4]).join(','));
+check('a check that did not run is counted apart from an error', rows.every((r) => r[4] !== '' && Number(r[4]) >= 0), rows.map((r) => r[4]).join(','));
+// The count and the names have to agree: a column that says 2 while the names
+// column is empty is the same bug as a count that reads zero from a phrase.
+check('the count and the named sources agree, row by row',
+  rows.every((r) => (Number(r[4]) > 0) === Boolean(r[8] && r[8].trim())), rows.map((r) => `${r[4]}/${r[8]}`).join(' | '));
 
 console.log(`\n${pass}/${pass + fail} bulk checks passed`);
 process.exit(fail ? 1 : 0);

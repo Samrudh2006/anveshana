@@ -72,6 +72,7 @@ async function collectFor(kind, value, emit) {
 // cost the rest.
 async function runBulk(file, opts) {
   const { detect } = await import('../assets/core/detect.js');
+  const { notChecked, reliabilityLine, perSubjectLine } = await import('../assets/core/reliability.js');
   const { readFileSync: read } = await import('node:fs');
   const lines = read(file, 'utf8').split(/\r?\n/)
     .map((l) => l.trim())
@@ -94,12 +95,14 @@ async function runBulk(file, opts) {
   // and those are the ones that rate limit.
   const concurrency = Math.max(1, Math.min(8, Number(opts.concurrency) || 4));
   const rows = [];
+  // Every source that did not answer, across the whole list, with its subject.
+  const gaps = [];
   let done = 0;
 
   const one = async (raw) => {
     const d = detect(raw);
     if (!d.kind || d.kind === 'empty' || d.kind === 'headers' || d.kind === 'unknown') {
-      rows.push({ subject: raw, kind: d.kind || 'unknown', sections: 0, errors: 0, limited: 0, findings: 0, worst: '-', file: '' });
+      rows.push({ subject: raw, kind: d.kind || 'unknown', sections: 0, errors: 0, notChecked: 0, gapText: '', findings: 0, worst: '-', file: '' });
       console.log(`  ${raw}: skipped (${d.kind || 'not recognised'})`);
       return;
     }
@@ -117,15 +120,20 @@ async function runBulk(file, opts) {
     const path = `${outDir}/${safe}.json`;
     writeFileSync(path, JSON.stringify(payload, null, 2));
     const errors = sections.filter((s) => s.verdict === 'error').length;
-    // A rate limit is not the same as a failure and must not read like one:
-    // it means "ask again later", not "nothing is there".
-    const limited = sections.filter((s) => /rate limit|too many requests|\b429\b/i
-      .test(`${s.summary || ''} ${(s.rows || []).map((r) => `${r.value || ''} ${r.note || ''}`).join(' ')}`)).length;
+    // A check that did not run is not a check that came back negative. The count
+    // and the names come from the rows, not from a phrase in the rendered text:
+    // the phrase-matching version reported "0 rate-limited" through a run where
+    // five sources had answered 403, because the wording had changed under it.
+    const missing = notChecked(sections);
+    for (const gap of missing) gaps.push({ subject: d.value, ...gap });
     const worst = findings.length ? findings[0].severity : '-';
-    rows.push({ subject: d.value, kind: d.kind, sections: sections.length, errors, limited, findings: findings.length, worst, file: path });
+    rows.push({
+      subject: d.value, kind: d.kind, sections: sections.length, errors,
+      notChecked: missing.length, gapText: missing.map((g) => `${g.source} (${g.reason})`).join('; '),
+      findings: findings.length, worst, file: path
+    });
     done += 1;
-    const limitedNote = limited ? `, ${limited} rate-limited` : '';
-    console.log(`  [${done}/${lines.length}] ${d.value} (${d.kind}): ${sections.length} sections, ${errors} in error${limitedNote}, ${findings.length} finding(s)`);
+    console.log(`  [${done}/${lines.length}] ${d.value} (${d.kind}): ${sections.length} sections, ${errors} in error${perSubjectLine(missing)}, ${findings.length} finding(s)`);
   };
 
   console.log(`bulk: ${lines.length} subject(s) from ${file}, ${concurrency} at a time, into ${outDir}/`);
@@ -190,17 +198,20 @@ async function runBulk(file, opts) {
     console.log(`case: ${c.items.length} item(s) from ${rows.filter((r) => r.file).length} subject(s), head ${c.head.slice(0, 16)} -> ${opts.case}`);
   }
 
-  const header = 'subject,kind,sections,errors,rate_limited,findings,worst,file';
-  const csv = [header, ...rows.map((r) => [r.subject, r.kind, r.sections, r.errors, r.limited, r.findings, r.worst, r.file]
+  const header = 'subject,kind,sections,errors,not_checked,findings,worst,file,not_checked_sources';
+  const csv = [header, ...rows.map((r) => [r.subject, r.kind, r.sections, r.errors, r.notChecked, r.findings, r.worst, r.file, r.gapText]
     .map((c) => `"${String(c).replace(/"/g, '""')}"`).join(','))].join('\n');
   writeFileSync(`${outDir}/summary.csv`, `${csv}\n`);
   const failed = rows.filter((r) => r.errors > 0).length;
-  const limited = rows.reduce((n, r) => n + (r.limited || 0), 0);
   const recognised = rows.filter((r) => r.file).length;
   const c = cacheStats();
   const cachedLine = c.enabled ? `, ${c.hits} request(s) served from cache of ${c.hits + c.misses}` : '';
-  const limitedLine = limited ? `, ${limited} rate-limited (ask again later, not a failure)` : '';
-  console.log(`\n${recognised}/${rows.length} recognised, ${failed} with a section in error${limitedLine}${cachedLine}; wrote ${outDir}/summary.csv`);
+  console.log(`\n${recognised}/${rows.length} recognised, ${failed} with a section in error${cachedLine}; wrote ${outDir}/summary.csv`);
+  // The line a reader needs when the numbers look thin: which sources did not
+  // answer, on how many subjects, and why. "0 findings" means one thing when
+  // every source answered and another when four of them refused.
+  const gapLine = reliabilityLine(gaps, { subjects: rows.length });
+  if (gapLine) console.log(`${gapLine} - ask again later; that is not the same as nothing being there.`);
 }
 
 // One entry function, no top-level await: a standalone binary (Node SEA) takes a

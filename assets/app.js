@@ -12,6 +12,7 @@ import { runHeaders } from './core/headers.js';
 import * as store from './core/case.js';
 import { buildReportHTML, buildReportJSON, download } from './core/report.js?v=13';
 import { analyse } from './core/findings.js?v=10';
+import { notChecked, reliabilityLine } from './core/reliability.js';
 import { shortHash } from './core/hash.js';
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -197,6 +198,9 @@ async function runMany(values) {
 
   const rows = [];
   const all = [];
+  // Every check that did not run, so the list summary can name the sources that
+  // refused instead of leaving "0 findings" to stand for "nothing is there".
+  const gaps = [];
   app.bulkKinds = {};
   for (const raw of values) {
     if (myRun !== runToken) return;
@@ -228,16 +232,30 @@ async function runMany(values) {
       });
     }
     const errors = mine.filter((x) => x.verdict === 'error').length;
+    const missing = notChecked(mine);
+    for (const gap of missing) gaps.push({ subject: d.value, ...gap });
     rows.push({ subject: d.value, kind: d.kind, sections: mine.length, findings: findings.length,
+      missing: missing.length, gapText: missing.map((g) => `${g.source} (${g.reason})`).join('; '),
       worst: findings.length ? findings[0].severity : (errors ? 'error' : '-') });
   }
   if (myRun !== runToken) return;
+  const ran = rows.filter((r) => r.sections > 0).length;
+  const gapLine = reliabilityLine(gaps, { subjects: rows.length });
   app.sections = [{
     id: 'bulk-summary',
     title: 'List summary',
-    verdict: rows.some((r) => r.worst === 'high' || r.worst === 'error') ? 'warn' : 'ok',
-    summary: `${rows.filter((r) => r.sections > 0).length} of ${rows.length} subjects run`,
-    rows: rows.map((r) => ({ label: r.subject, value: `${r.kind}, ${r.sections} sections, ${r.findings} finding(s)`, note: r.worst })),
+    // A green tag over a line that says checks did not run would be the same
+    // quiet-guard mistake in the markup: the sheet is not "ok" if a source
+    // refused, whatever the findings count says.
+    verdict: rows.some((r) => r.worst === 'high' || r.worst === 'error') || gaps.length ? 'warn' : 'ok',
+    summary: `${ran} of ${rows.length} subjects run` +
+      (gapLine ? `. ${gapLine.charAt(0).toUpperCase()}${gapLine.slice(1)}` : ''),
+    rows: rows.map((r) => ({
+      label: r.subject,
+      value: `${r.kind}, ${r.sections} sections, ${r.findings} finding(s)` +
+        (r.missing ? `, ${r.missing} could not be checked` : ''),
+      note: r.worst === '-' ? '' : r.worst
+    })),
     data: rows,
     sources: []
   }, ...all];
