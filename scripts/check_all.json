@@ -1,8 +1,9 @@
 {
  "self_test_floor": 4,
- "note": "the number of broken figures the self-test proves today; raising it is welcome, lowering it is a red build. guard_floor is how many checks must run: fifteen guards plus the test suite. Enumerating by glob stops a guard being dropped from a list, the floor stops it being dropped from the repository. partial_allow names the guards that may report PARTIAL - a check that ran part of its job and says which part it could not do; any other PARTIAL is a failure.",
- "guard_floor": 16,
+ "note": "the number of broken figures the self-test proves today; raising it is welcome, lowering it is a red build. guard_floor is how many checks must run: sixteen guards plus the test suite. Enumerating by glob stops a guard being dropped from a list, the floor stops it being dropped from the repository. partial_allow names the guards that may report PARTIAL - a check that ran part of its job and says which part it could not do; any other PARTIAL is a failure. ci_parity_exceptions is read by scripts/check_ci_parity.py: an entry there names a check CI runs that this runner cannot run, and has to carry the reason.",
+ "guard_floor": 17,
  "partial_allow": [
   "scripts/check_misp_export.py"
- ]
+ ],
+ "ci_parity_exceptions": {}
 }
