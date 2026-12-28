@@ -583,7 +583,7 @@ function route() {
       <div class="dropzone" id="drop">Drop an image to read its metadata, or a case file to open it, or <label for="file">choose a file<input type="file" id="file" accept="image/*,application/json"></label></div>
       <details class="dropzone paste" style="margin-top:12px">
         <summary>Paste email headers</summary>
-        <textarea id="header-input" spellcheck="false" style="width:100%;min-height:130px;margin:10px 0;padding:10px;border:1px solid var(--line2,#c2ab8a);background:var(--card,#fffaf1);color:inherit;font:12.5px/1.5 ui-monospace,Menlo,monospace" placeholder="Paste everything from the top of the message down to the first blank line. Received, Authentication-Results, DKIM-Signature, From, Return-Path and Reply-To are read."></textarea>
+        <textarea id="header-input" spellcheck="false" style="width:100%;min-height:130px;margin:10px 0;padding:10px;border:1px solid var(--line2);background:var(--card);color:inherit;font:12.5px/1.5 ui-monospace,Menlo,monospace" placeholder="Paste everything from the top of the message down to the first blank line. Received, Authentication-Results, DKIM-Signature, From, Return-Path and Reply-To are read."></textarea>
         <button class="ghost" id="analyse-headers">Analyse headers</button>
       </details>
     </section>
@@ -739,13 +739,13 @@ function staleCopy(missing) {
   box.id = 'stale-copy';
   box.setAttribute('role', 'alert');
   box.dataset.missing = missing.join(' ');
-  box.style.cssText = 'margin:0;padding:14px 18px;background:#241a12;color:#f7f0e3;font:14px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap';
+  box.style.cssText = 'margin:0;padding:14px 18px;background:var(--ink);color:var(--paper);font:14px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap';
   const words = document.createElement('span');
   words.innerHTML = '<b>This page is an older cached copy.</b> The script is newer than the markup it expects, so the controls cannot connect. Reload to get the current page.';
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.textContent = 'Reload';
-  btn.style.cssText = 'padding:6px 12px;font:inherit;cursor:pointer;background:#f7f0e3;color:#241a12;border:0';
+  btn.style.cssText = 'padding:6px 12px;font:inherit;cursor:pointer;background:var(--paper);color:var(--ink);border:0';
   btn.addEventListener('click', () => location.reload());
   box.appendChild(words);
   box.appendChild(btn);

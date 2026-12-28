@@ -3,24 +3,41 @@
    Colour and display face only; structure comes from system.css.
 
    Palette: burnt orange and sand.
-   ground  #F7EFDF sand        card   #FFFBF2
-   text    #241A12 umber       soft   #33251A
-   rule    #E2D3B8 / #C4AE8C  accent #B04A16 burnt orange
+   ground  #F7EFDF sand        card   #FFFBF2     sunken #F4EAD8
+   text    #241A12 umber       soft   #33251A     quiet  #6E6050 / #A08B72
+   rule    #E2D3B8 / #C4AE8C  soft   #F1E5CE
+   accent  #B04A16 burnt orange  ink  #7A3210
    state   ok #2F6B46 green    bad #A3301C oxide
-   The accent marks what happened - a settled verdict, a fired check - never decoration. */
+   The accent marks what happened - a settled verdict, a fired check - never decoration.
+
+   Every other file in this repository names a colour by these tokens and nothing
+   else; scripts/check_no_raw_hex.py fails the build on a literal anywhere outside
+   this block. A tinted panel or a translucent ground is built from a channel token
+   (rgba(var(--paper-rgb),.94)) rather than typed again. */
 :root{ --band-bg:#EFE1C6; --band-ink:#241A12; --glow-a:.14; --glow:176,74,22;
-  --paper:#F7EFDF;
+  --paper:#F7EFDF; --paper-rgb:247,239,223;
   --card:#FFFBF2;
-  --ink:#241A12;
+  --sunken:#F4EAD8;
+  --ink:#241A12; --ink-rgb:36,26,18;
   --soft:#33251A;
   --muted:#6E6050;
+  --muted-2:#A08B72;
   --line:#E2D3B8;
+  --line-soft:#F1E5CE;
   --line2:#C4AE8C;
   --accent:#B04A16;
   --accent-ink:#7A3210;
+  --note-bg:#FAF2E2; --note-line:#E6D3B4;
+  --warn-bg:#FCF4E4; --warn-line:#D99A4E;
+  --bad-line:#DBB69B;
+  --deep:#0B0B07; --ink-2:#2A2A20;
+  --disabled-bg:#DDD6C8; --disabled-ink:#8C887C;
+  --shadow-rgb:0,0,0;
+  --print-paper:#FFFFFF; --print-ink:#000000;
   --display:'Fraunces',Georgia,serif;
   --sans:'Archivo',system-ui,sans-serif;
   --mono:'JetBrains Mono',ui-monospace,monospace;
+  --te:'Gurajada','Noto Sans Telugu',sans-serif;
 }
 
 :root{ --ok:#2F6B46; --bad:#A3301C; }
@@ -33,16 +50,21 @@
 /* dark mode is opt-in only (html[data-theme="dark"]); the page ships light.
    Same sand-and-burnt-orange family, inverted to a warm night ground. */
 html[data-theme="dark"]{ --band-bg:#150E09; --band-ink:#F6EADA; --glow-a:.13; --glow:224,138,60;
-  --paper:#1A120C; --card:#241A12; --ink:#F6EADA; --soft:#EDDFCB; --muted:#C0B09A;
-  --line:#3A2C21; --line2:#4E3B2B; --accent:#E08A3C; --accent-ink:#F2BC85;
+  --paper:#1A120C; --paper-rgb:26,18,12; --card:#241A12; --sunken:#241A12;
+  --ink:#F6EADA; --ink-rgb:246,234,218; --soft:#EDDFCB; --muted:#C0B09A; --muted-2:#C9B89F;
+  --line:#3A2C21; --line-soft:#33271D; --line2:#4E3B2B; --accent:#E08A3C; --accent-ink:#F2BC85;
+  --note-bg:#2A1F16; --note-line:#4E3B2B; --warn-bg:#2E2114; --warn-line:#8A5A2B;
+  --bad-line:#5A3A32;
+  --deep:#0B0B07; --ink-2:#2A2A20; --disabled-bg:#3A2C21; --disabled-ink:#8C887C;
+  --shadow-rgb:0,0,0; --print-paper:#FFFFFF; --print-ink:#000000;
   --ok:#8FC7A6; --bad:#E8A08E; }
-html[data-theme="dark"] .sys-btn{ background:#F6EADA; color:#1A120C; border-color:#F6EADA; }
-html[data-theme="dark"] .sys-btn--secondary{ background:transparent; color:#F6EADA; border-color:#4E3B2B; }
-html[data-theme="dark"] .sys-card--art .shot{ background:#241A12; }
+html[data-theme="dark"] .sys-btn{ background:var(--ink); color:var(--paper); border-color:var(--ink); }
+html[data-theme="dark"] .sys-btn--secondary{ background:transparent; color:var(--ink); border-color:var(--line2); }
+html[data-theme="dark"] .sys-card--art .shot{ background:var(--card); }
 
 /* the accent belongs where something happens: the primary action and the verdict marks.
    (structure stays in system.css; this only recolours it.) */
-html .sys-btn{ background:var(--accent); border-color:var(--accent); color:#FFFBF2; }
+html .sys-btn{ background:var(--accent); border-color:var(--accent); color:var(--card); }
 html .sys-btn:hover{ background:var(--accent-ink); border-color:var(--accent-ink); }
 html .sys-btn--secondary{ background:transparent; color:var(--accent-ink); border-color:var(--line2); }
 html .sys-btn--secondary:hover{ background:var(--card); color:var(--accent); border-color:var(--accent); }

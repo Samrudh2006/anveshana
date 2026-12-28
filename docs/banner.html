@@ -1,21 +1,24 @@
 <!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="../assets/fonts/fonts.css">
 <style>
+/* The social banner is a standalone document rendered to PNG, so it carries its
+   own palette - named once, here, and referred to by token like every other page. */
+:root{ --page:#f7f4ec; --ink:#14140e; --accent:#8a5a2b; --rule:#b9ae98; --link:#1b3a6b; --muted:#67665c; }
 *{margin:0;padding:0;box-sizing:border-box}
-body{width:1280px;height:320px;overflow:hidden;background:#f7f4ec;color:#14140e;
+body{width:1280px;height:320px;overflow:hidden;background:var(--page);color:var(--ink);
  font-family:'Archivo',system-ui,sans-serif;position:relative}
-.rule{position:absolute;left:0;top:0;bottom:0;width:6px;background:#8a5a2b}
-.grid{position:absolute;left:0;right:0;bottom:0;height:1px;background:#b9ae98}
+.rule{position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--accent)}
+.grid{position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--rule)}
 .wrap{position:relative;padding:44px 56px 0 56px}
 .brand{display:flex;align-items:baseline;gap:14px}
 h1{font-family:'Fraunces',serif;font-size:52px;letter-spacing:-.03em;font-weight:600;line-height:1}
-.te{font-family:'Gurajada',sans-serif;font-size:40px;color:#8a5a2b;line-height:1}
-.tag{margin-top:20px;font-family:'Fraunces',serif;font-size:33px;letter-spacing:-.02em;color:#14140e}
-.tag b{color:#1b3a6b}
+.te{font-family:'Gurajada',sans-serif;font-size:40px;color:var(--accent);line-height:1}
+.tag{margin-top:20px;font-family:'Fraunces',serif;font-size:33px;letter-spacing:-.02em;color:var(--ink)}
+.tag b{color:var(--link)}
 .foot{position:absolute;left:56px;bottom:26px;font-family:'JetBrains Mono',monospace;font-size:13px;
- color:#67665c;letter-spacing:.02em}
-.foot span{color:#1b3a6b}
-.stamp{position:absolute;right:56px;top:44px;border:1px solid #b9ae98;color:#8a5a2b;
+ color:var(--muted);letter-spacing:.02em}
+.foot span{color:var(--link)}
+.stamp{position:absolute;right:56px;top:44px;border:1px solid var(--rule);color:var(--accent);
  font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.18em;padding:8px 12px}
 </style></head><body>
 <div class="grid"></div><div class="rule"></div>

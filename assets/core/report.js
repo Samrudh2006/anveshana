@@ -78,38 +78,46 @@ export function buildReportHTML(c, verification) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(c.name)} - Anveshana evidence report</title>
 <style>
-  :root { color-scheme: light; }
+  /* The exported report is a document of its own: it is opened on its own, printed,
+     and mailed on, so it cannot read the site's theme.css. It keeps one palette,
+     here, and names every colour from it - the same rule as the site, enforced by
+     the same guard. */
+  :root { color-scheme: light;
+    --page:#f6f4ef; --sheet:#fffdf9; --ink:#17170f; --muted:#6b6a63;
+    --rule:#d9d3c6; --rule-soft:#ece8de; --edge:#e2ddd2; --code:#f3f0e9;
+    --accent:#8a5a2b; --ok:#1f6b45; --bad:#9b2c1c; --link:#1b3a6b;
+    --print-paper:#fff; }
   * { box-sizing: border-box; }
-  body { margin: 0; padding: 48px 24px; background: #f6f4ef; color: #17170f;
+  body { margin: 0; padding: 48px 24px; background: var(--page); color: var(--ink);
          font: 15px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 900px; margin: 0 auto; background: #fffdf9; border: 1px solid #e2ddd2; padding: 40px; }
+  main { max-width: 900px; margin: 0 auto; background: var(--sheet); border: 1px solid var(--edge); padding: 40px; }
   h1 { font: 400 30px/1.15 ui-serif, Georgia, serif; margin: 0 0 4px; letter-spacing: -0.01em; }
-  h2 { font: 600 12px/1 ui-sans-serif, system-ui; letter-spacing: 0.12em; text-transform: uppercase; color: #6b6a63; margin: 36px 0 12px; }
+  h2 { font: 600 12px/1 ui-sans-serif, system-ui; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin: 36px 0 12px; }
   h3 { font: 600 17px/1.3 ui-sans-serif, system-ui; margin: 0; }
-  .kicker { font: 500 12px/1 ui-monospace, monospace; letter-spacing: 0.18em; text-transform: uppercase; color: #8a5a2b; }
+  .kicker { font: 500 12px/1 ui-monospace, monospace; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); }
   .meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; margin-top: 18px; }
-  .meta-grid div { border-top: 1px solid #ece8de; padding-top: 8px; }
-  .meta-grid dt { font: 500 11px/1 ui-sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6a63; margin-bottom: 4px; }
+  .meta-grid div { border-top: 1px solid var(--rule-soft); padding-top: 8px; }
+  .meta-grid dt { font: 500 11px/1 ui-sans-serif; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
   .meta-grid dd { margin: 0; font-size: 14px; overflow-wrap: anywhere; word-break: break-word; }
   .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12.5px; }
-  .item { border-top: 1px solid #d9d3c6; padding-top: 22px; margin-top: 26px; }
+  .item { border-top: 1px solid var(--rule); padding-top: 22px; margin-top: 26px; }
   .item-head { display: flex; align-items: baseline; gap: 12px; justify-content: space-between; }
   .tag { font: 600 10px/1 ui-sans-serif; letter-spacing: 0.1em; text-transform: uppercase; padding: 4px 7px; border: 1px solid currentColor; }
-  .tag.ok { color: #1f6b45; } .tag.note { color: #6b6a63; } .tag.warn { color: #8a5a2b; } .tag.risk, .tag.error { color: #9b2c1c; }
+  .tag.ok { color: var(--ok); } .tag.note { color: var(--muted); } .tag.warn { color: var(--accent); } .tag.risk, .tag.error { color: var(--bad); }
   .summary { margin: 8px 0 6px; }
-  .meta { color: #6b6a63; font-size: 13px; margin: 0 0 14px; }
+  .meta { color: var(--muted); font-size: 13px; margin: 0 0 14px; }
   table { width: 100%; border-collapse: collapse; margin: 6px 0 10px; }
-  th, td { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-bottom: 1px solid #ece8de; font-size: 13.5px; }
-  th { font-weight: 500; color: #6b6a63; width: 32%; }
-  .note { display: block; color: #6b6a63; font-size: 12px; margin-top: 2px; }
-  .err { color: #9b2c1c; }
+  th, td { text-align: left; vertical-align: top; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--rule-soft); font-size: 13.5px; }
+  th { font-weight: 500; color: var(--muted); width: 32%; }
+  .note { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .err { color: var(--bad); }
   details { margin-top: 10px; }
-  summary { cursor: pointer; font-size: 13px; color: #6b6a63; }
-  pre { background: #f3f0e9; border: 1px solid #e2ddd2; padding: 12px; overflow: auto; font-size: 12px; max-height: 320px; }
-  .hash { font-size: 11.5px; color: #6b6a63; margin-top: 12px; }
-  a { color: #1b3a6b; }
-  .foot { margin-top: 40px; border-top: 1px solid #d9d3c6; padding-top: 16px; font-size: 12px; color: #6b6a63; }
-  @media print { body { background: #fff; padding: 0; } main { border: 0; padding: 0; } details { display: block; } }
+  summary { cursor: pointer; font-size: 13px; color: var(--muted); }
+  pre { background: var(--code); border: 1px solid var(--edge); padding: 12px; overflow: auto; font-size: 12px; max-height: 320px; }
+  .hash { font-size: 11.5px; color: var(--muted); margin-top: 12px; }
+  a { color: var(--link); }
+  .foot { margin-top: 40px; border-top: 1px solid var(--rule); padding-top: 16px; font-size: 12px; color: var(--muted); }
+  @media print { body { background: var(--print-paper); padding: 0; } main { border: 0; padding: 0; } details { display: block; } }
 </style>
 </head>
 <body>

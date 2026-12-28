@@ -55,19 +55,19 @@
   -webkit-appearance:none; appearance:none;
 }
 .sys-btn svg,.sys-btn .ico{ width:14px; height:14px; flex:none; display:block; }
-.sys-btn:hover{ background:#2A2A20; border-color:#2A2A20; color:var(--paper); }
+.sys-btn:hover{ background:var(--ink-2); border-color:var(--ink-2); color:var(--paper); }
 .sys-btn:active,.sys-btn[aria-pressed="true"]{
-  background:#0B0B07; border-color:#0B0B07; color:var(--paper);
-  transform:translateY(1px); box-shadow:inset 0 1px 0 rgba(0,0,0,.4);
+  background:var(--deep); border-color:var(--deep); color:var(--paper);
+  transform:translateY(1px); box-shadow:inset 0 1px 0 rgba(var(--shadow-rgb),.4);
 }
 .sys-btn:focus-visible{ outline:2px solid var(--accent); outline-offset:2px; }
 .sys-btn[disabled],.sys-btn[aria-disabled="true"]{
-  background:#DDD6C8; border-color:#DDD6C8; color:#8C887C; cursor:default;
+  background:var(--disabled-bg); border-color:var(--disabled-bg); color:var(--disabled-ink); cursor:default;
   transform:none; box-shadow:none; pointer-events:none;
 }
 .sys-btn--secondary{ background:transparent; color:var(--ink); border-color:var(--ink); }
 .sys-btn--secondary:hover{ background:var(--ink); color:var(--paper); }
-.sys-btn--secondary:active{ background:#0B0B07; color:var(--paper); border-color:#0B0B07; }
+.sys-btn--secondary:active{ background:var(--deep); color:var(--paper); border-color:var(--deep); }
 .sys-actions{ display:flex; flex-wrap:wrap; gap:var(--sp-3); margin-top:var(--sp-6); }
 
 /* one shared reveal, driven by system.js */
@@ -352,7 +352,7 @@ html.mo-done .mo,html.mo-done .mo-row,html.mo-done .mo-w,html.mo-done .mo-rule{
   header, footer, .sys-top, .sys-prog, .sys-skip, .sys-car .dots, .sys-actions, .sys-car .track{ display:none !important; }
   .sys-car .track{ display:block !important; }
   .sys-car .track>*{ display:block; margin-bottom:12px; }
-  body, section, .insert{ background:#fff !important; color:#000 !important; }
+  body, section, .insert{ background:var(--print-paper) !important; color:var(--print-ink) !important; }
   a[href^="http"]::after{ content:" (" attr(href) ")"; font-size:11px; word-break:break-all; }
   h1,h2,h3{ break-after:avoid; }
   figure, table{ break-inside:avoid; }

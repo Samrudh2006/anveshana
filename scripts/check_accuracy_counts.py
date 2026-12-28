@@ -40,14 +40,16 @@ want(readme, f"over {checks} checks, {scored} of them scoreable", "README.md")
 want(readme, f"dumps all {checks} rows", "README.md")
 want(readme, f"{unverifiable} checks were excluded", "README.md")
 want(readme, f"Another {errors} errored", "README.md")
-# The bar colour belongs to theme.css, not to this guard. Read it there, and fail
-# loudly if it is missing: a hardcoded hex here turns a palette change into a red
-# check, and an empty read would turn a wrong chart into a green one.
+# The bar colour belongs to theme.css, not to this guard and not to the page. The
+# chart names the token; the hex lives in one place. Read it there and fail loudly
+# if it is missing - a hardcoded hex here turns a palette change into a red check,
+# and an empty read would turn a wrong chart into a green one.
 theme = (root / "theme.css").read_text(encoding="utf-8")
 _accent = re.search(r"--accent:\s*(#[0-9A-Fa-f]{6})", theme)
 if not _accent:
     sys.exit("theme.css defines no --accent - cannot check the chart's bar colour")
 accent = _accent.group(1).lower()
+BAR = 'style="fill:var(--accent)"' 
 page = (root / "index.html").read_text(encoding="utf-8")
 app = (root / "assets/app.js").read_text(encoding="utf-8")
 want(page, f"{scored} scored of {checks}", "index.html")
@@ -63,7 +65,11 @@ for site, v in by.items():
         continue
     want(page, f">{site}</text>", f"index.html chart bar for {site}")
     width = round(470 * n / 12, 1)
-    want(page, f'width="{width}" height="14" fill="{accent}"', f"index.html bar width for {site}")
+    want(page, f'width="{width}" height="14" {BAR}', f"index.html bar width for {site}")
+# and the page must not carry the accent as a literal: a chart that paints the hex
+# passes a colour check while ignoring the palette it is supposed to read.
+if accent in page.lower():
+    bad.append(f"index.html: the chart states {accent} instead of var(--accent)")
 want(page, ">all six</button>", "index.html service filter")
 # The repo facts are filled from the GitHub API by system.js, which is the only
 # script index.html loads. A loader in a file the page never loads looks fine and
