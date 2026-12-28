@@ -221,7 +221,16 @@ export async function checkHandleSite(site, handle) {
 // "0 of 14" is two different answers depending on whether the other fourteen said
 // no or were never asked successfully, and "3 could not be checked" is not much use
 // to a reader who cannot see which three. The count stays, and the sources are named.
-export function summariseAccounts({ handle, total, found, absent, failed = [] }) {
+// The counts come from the rows themselves, because that is where the verdicts are.
+// Reading a verdict off the raw results is how the "could not be checked" clause
+// came to be dead code: the field did not exist there, so the count was always zero.
+export function summariseAccounts({ handle, total, rows = [] }) {
+  const found = rows.filter((r) => r.verdict === 'ok').length;
+  const absent = rows.filter((r) => r.verdict !== 'ok' && r.verdict !== 'error').length;
+  const failed = rows.filter((r) => r.verdict === 'error').map((r) => ({
+    label: r.label,
+    reason: (String(r.value).match(/check failed \((.*)\)$/) || [])[1] || r.note || 'no answer'
+  }));
   const names = failed.slice(0, 3).map((f) => `${f.label} (${f.reason})`).join(', ');
   const more = failed.length > 3 ? ` and ${failed.length - 3} more` : '';
   const refused = failed.length ? `; refused: ${names}${more}` : '';
@@ -262,11 +271,9 @@ export async function runUsername(handle, ctx = {}) {
     };
   });
 
-  const foundCount = results.filter((r) => r.found).length;
-  const failed = results.filter((r) => r.verdict === 'error').map((r) => ({ label: r.site.label, reason: r.res.error || (r.res.status ? `HTTP ${r.res.status}` : 'no answer') }));
-  const failedCount = failed.length;
-  const absentCount = results.length - foundCount - failedCount;
-  const summary = summariseAccounts({ handle: clean, total: SITES.length, found: foundCount, absent: absentCount, failed });
+  const foundCount = rows.filter((r) => r.verdict === 'ok').length;
+  const failedCount = rows.filter((r) => r.verdict === 'error').length;
+  const summary = summariseAccounts({ handle: clean, total: SITES.length, rows });
   sections.push({
     id: 'username-accounts',
     title: 'Accounts found',
