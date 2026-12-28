@@ -571,6 +571,14 @@ function route() {
         <input id="q" name="q" placeholder="domain, email, phone, IP or handle" spellcheck="false" aria-label="Subject">
         <button type="submit">Investigate</button>
       </form>
+      <div class="examples" id="examples">
+        <span class="examples-label">Or one click, a real input, a real run:</span>
+        <button type="button" class="ghost tiny" data-example="example.com">a domain</button>
+        <button type="button" class="ghost tiny" data-example="torvalds">a handle</button>
+        <button type="button" class="ghost tiny" data-example="8.8.8.8">an IP</button>
+        <button type="button" class="ghost tiny" data-example="someone@example.com">an email</button>
+        <button type="button" class="ghost tiny" data-example="+911140000000">a phone</button>
+      </div>
       <p class="hint" id="hint">Paste anything. The kind is detected, and only the modules that apply are run. Images: drop one on the box.</p>
       <div class="dropzone" id="drop">Drop an image to read its metadata, or a case file to open it, or <label for="file">choose a file<input type="file" id="file" accept="image/*,application/json"></label></div>
       <details class="dropzone paste" style="margin-top:12px">
@@ -593,6 +601,18 @@ function route() {
 }
 
 function wireTool() {
+  // A stranger with no account, no key and no file of their own should still get
+  // one click that produces a real result from a real input. These run the real
+  // engine on a public subject; nothing here is canned, and a run that finds
+  // something is a better advert than one that finds nothing.
+  document.querySelectorAll('[data-example]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const value = btn.getAttribute('data-example');
+      const box = $('#q');
+      if (box) box.value = value;
+      runLookup(value);
+    });
+  });
   const form = $('#lookup');
   if (form) {
     form.addEventListener('submit', (e) => {
