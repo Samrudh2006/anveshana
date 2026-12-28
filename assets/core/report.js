@@ -19,6 +19,22 @@ function rowsTable(rows) {
     </tr>`).join('')}</table>`;
 }
 
+// A source that never answered has status 0, and a report that prints "0" in a
+// column headed Status reads like an HTTP status. It also prints "0 ms" for an
+// answer that came from cache, which is a real zero but not a measurement of the
+// network. Both are the same small lie: a number where a sentence belongs.
+function statusText(source) {
+  if (source.refused) return 'refused';
+  if (typeof source.status !== 'number' || source.status === 0) return source.error ? 'no answer' : 'not recorded';
+  return String(source.status);
+}
+
+function roundTrip(source) {
+  if (source.cached) return 'from cache';
+  if (typeof source.ms !== 'number') return 'not recorded';
+  return `${source.ms} ms`;
+}
+
 function sourcesTable(sources) {
   if (!sources || !sources.length) return '<p class="empty">No external requests for this item.</p>';
   return `<table class="sources">
@@ -26,8 +42,8 @@ function sourcesTable(sources) {
     <tbody>${sources.map((s) => `
       <tr>
         <td class="mono"><a href="${esc(s.url)}" rel="noreferrer noopener" target="_blank">${esc(s.url)}</a>${s.note ? `<span class="note">${esc(s.note)}</span>` : ''}${s.error ? `<span class="note err">${esc(s.error)}</span>` : ''}</td>
-        <td class="mono">${esc(s.status)}</td>
-        <td class="mono">${esc(s.ms)} ms</td>
+        <td class="mono">${esc(statusText(s))}</td>
+        <td class="mono">${esc(roundTrip(s))}</td>
         <td class="mono">${esc(s.at)}</td>
       </tr>`).join('')}</tbody>
   </table>`;

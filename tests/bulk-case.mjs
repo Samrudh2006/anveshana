@@ -95,5 +95,26 @@ check('the case exports one MISP event per subject', events.length === 2, `${eve
 check('each event carries the subject it is about',
   events.every((e) => e.Event && e.Event.Attribute && e.Event.Attribute.some((a) => a.value === 'torvalds' || a.value === '8.8.8.8')));
 
+// The report's source table has to say "no answer" and "from cache" rather than
+// printing 0 in a column headed Status, and 0 ms for an answer that never crossed
+// the network. Both were numbers where a sentence belongs.
+import { buildReportHTML } from '../assets/core/report.js';
+const rendered = buildReportHTML({
+  id: 'c', name: 't', subject: 'example.com', createdAt: 't', updatedAt: 't', head: null,
+  items: [{
+    id: 'item-1', seq: 1, module: 'dns-mail', title: 'Mail records', verdict: 'ok', summary: 's',
+    rows: [], data: null, query: 'example.com', kind: 'domain', addedAt: 't',
+    sources: [
+      { url: 'https://a.example/x', status: 200, ms: 41, at: 't' },
+      { url: 'https://b.example/y', status: 0, ms: 900, at: 't', error: 'timeout after 9000ms' },
+      { url: 'https://c.example/z', status: 200, ms: 0, at: 't', cached: true },
+      { url: 'https://d.example/w', status: 429, ms: 10, at: 't', refused: true }
+    ]
+  }]
+}, { ok: true, head: null, count: 1 });
+check('a source that never answered is not printed as status 0', /no answer/.test(rendered) && !/<td class="mono">0<\/td>/.test(rendered));
+check('a cached answer says from cache, not 0 ms', /from cache/.test(rendered));
+check('a refused source says refused', /refused/.test(rendered));
+
 console.log(`\n${pass}/${pass + fail} bulk-case checks passed`);
 process.exit(fail ? 1 : 0);
