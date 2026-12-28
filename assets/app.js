@@ -11,7 +11,7 @@ import { claimValidation } from './core/claims.js';
 import { runHeaders } from './core/headers.js';
 import * as store from './core/case.js';
 import { buildReportHTML, buildReportJSON, download } from './core/report.js?v=13';
-import { analyse } from './core/findings.js?v=10';
+import { analyse } from './core/findings.js?v=55683670';
 import { notChecked, reliabilityLine } from './core/reliability.js';
 import { shortHash } from './core/hash.js';
 

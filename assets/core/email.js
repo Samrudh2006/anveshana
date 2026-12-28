@@ -1,5 +1,5 @@
 // The email run: domain mail posture, then the public traces an address leaves.
-import { query, cleanTxt, parseSpf, parseDmarc, parseDkim, countSpfLookups } from './dns.js';
+import { query, cleanTxt, parseSpf, parseDmarc, parseDkim, countSpfLookups, answeredQuery, whyUnanswered } from './dns.js';
 import { fetchText, fetchJSON, source } from './http.js';
 
 const DISPOSABLE = new Set(('mailinator.com guerrillamail.com 10minutemail.com temp-mail.org throwawaymail.com yopmail.com ' +
@@ -56,6 +56,10 @@ export async function runEmail(email, ctx = {}) {
   const dmarc = parseDmarc(dmarcTxt);
   const spfParsed = parseSpf(spf);
   const mxHosts = mxRes.answers.map((a) => a.data.split(/\s+/).pop().replace(/\.$/, ''));
+  // The same distinction the domain module makes: a lookup that failed is not a
+  // record that is absent, and "missing" is a claim about the domain.
+  const txtKnown = answeredQuery(txtRes);
+  const dmarcKnown = answeredQuery(dmarcRes);
 
   const dkimFound = [];
   const dkimChecks = await Promise.all(DKIM_SELECTORS.map((sel) => query(`${sel}._domainkey.${domain}`, 'TXT').then((r) => ({ sel, r }))));
@@ -68,8 +72,19 @@ export async function runEmail(email, ctx = {}) {
 
   const postureRows = [];
   postureRows.push({ label: 'MX', value: mxHosts.length ? mxHosts.join(', ') : 'none', mono: true });
-  postureRows.push({ label: 'SPF', value: spf || 'missing', mono: true, block: !!spf, verdict: spf ? 'ok' : 'risk' });
-  postureRows.push({ label: 'DMARC', value: dmarc ? `p=${dmarc.p || 'none'}${dmarc.pct ? `, pct=${dmarc.pct}` : ''}` : 'missing', mono: true, verdict: dmarc ? (dmarc.p === 'reject' ? 'ok' : 'note') : 'risk', note: dmarc && dmarc.rua ? dmarc.rua : '' });
+  postureRows.push({
+    label: 'SPF',
+    value: spf || (txtKnown ? 'missing' : `unknown: the TXT lookup did not answer (${whyUnanswered(txtRes)})`),
+    mono: true, block: !!spf, verdict: spf ? 'ok' : (txtKnown ? 'risk' : 'error')
+  });
+  postureRows.push({
+    label: 'DMARC',
+    value: dmarc
+      ? `p=${dmarc.p || 'none'}${dmarc.pct ? `, pct=${dmarc.pct}` : ''}`
+      : (dmarcKnown ? 'missing' : `unknown: the _dmarc TXT lookup did not answer (${whyUnanswered(dmarcRes)})`),
+    mono: true, verdict: dmarc ? (dmarc.p === 'reject' ? 'ok' : 'note') : (dmarcKnown ? 'risk' : 'error'),
+    note: dmarc && dmarc.rua ? dmarc.rua : ''
+  });
   postureRows.push({ label: 'DKIM selectors found', value: dkimFound.length ? dkimFound.map((d) => `${d.selector} (${d.keyType})`).join(', ') : `none of ${DKIM_SELECTORS.length} common selectors`, mono: true, note: dkimFound.length ? '' : 'a missing selector only means it is not one of the names probed' });
 
   push({
@@ -78,9 +93,10 @@ export async function runEmail(email, ctx = {}) {
     verdict: !mxHosts.length ? 'note' : (spf && dmarc ? 'ok' : 'warn'),
     summary: !mxHosts.length
       ? 'The domain has no MX records, so it cannot receive mail.'
-      : `Mail handled by ${mxHosts.length} exchangers. SPF ${spf ? 'published' : 'missing'}, DMARC ${dmarc ? `p=${dmarc.p || 'none'}` : 'missing'}, ${dkimFound.length} DKIM selectors found.`,
+      : `Mail handled by ${mxHosts.length} exchangers. SPF ${spf ? 'published' : (txtKnown ? 'missing' : 'unknown: the TXT lookup did not answer')}, ` +
+        `DMARC ${dmarc ? `p=${dmarc.p || 'none'}` : (dmarcKnown ? 'missing' : 'unknown: the _dmarc lookup did not answer')}, ${dkimFound.length} DKIM selectors found.`,
     rows: postureRows,
-    data: { mx: mxHosts, spf: spf || null, spfParsed, dmarc: dmarcTxt || null, dmarcParsed: dmarc, dkim: dkimFound },
+    data: { mx: mxHosts, spf: spf || null, spfParsed, dmarc: dmarcTxt || null, dmarcParsed: dmarc, dkim: dkimFound, spfKnown: txtKnown, dmarcKnown },
     sources: [source(mxRes.record, 'MX'), source(txtRes.record, 'TXT'), source(dmarcRes.record, '_dmarc TXT')].filter(Boolean)
   });
 
@@ -101,13 +117,32 @@ export async function runEmail(email, ctx = {}) {
   const hash = md5(email.toLowerCase().trim());
   const avatarUrl = `https://gravatar.com/avatar/${hash}?d=404&s=200`;
   const grav = await fetchText(avatarUrl, { timeout: 8000 });
+  // The endpoint is asked with d=404, so 404 is the service saying "no profile"
+  // and 200 is it saying "here it is". Anything else - a rate limit, a 5xx, a
+  // connection that never opened - is the question going unanswered, and "no
+  // Gravatar for this address" would be a claim the request never earned.
+  const gravExists = grav.status === 200;
+  const gravAbsent = grav.status === 404;
+  const gravWhy = grav.error || `HTTP ${grav.status}`;
   push({
     id: 'email-gravatar',
     title: 'Gravatar',
-    verdict: grav.status === 200 ? 'ok' : 'note',
-    summary: grav.status === 200 ? 'A Gravatar profile is registered for this address.' : 'No Gravatar for this address.',
-    rows: [{ label: 'MD5', value: hash, mono: true }, { label: 'Result', value: grav.status === 200 ? 'profile exists' : 'no profile', note: `HTTP ${grav.status}` }],
-    data: { hash, exists: grav.status === 200, avatar: grav.status === 200 ? avatarUrl : null },
+    verdict: gravExists ? 'ok' : (gravAbsent ? 'note' : 'warn'),
+    summary: gravExists
+      ? 'A Gravatar profile is registered for this address.'
+      : gravAbsent
+        ? 'No Gravatar for this address.'
+        : `Gravatar did not answer (${gravWhy}), so whether a profile is registered is unknown.`,
+    rows: [
+      { label: 'MD5', value: hash, mono: true },
+      {
+        label: 'Result',
+        value: gravExists ? 'profile exists' : (gravAbsent ? 'no profile' : `unknown: ${gravWhy}`),
+        verdict: gravExists ? 'ok' : (gravAbsent ? 'note' : 'error'),
+        note: gravAbsent || gravExists ? `HTTP ${grav.status}` : ''
+      }
+    ],
+    data: { hash, exists: gravExists, avatar: gravExists ? avatarUrl : null, known: gravExists || gravAbsent },
     sources: [source(grav, 'Gravatar avatar endpoint with d=404')]
   });
 

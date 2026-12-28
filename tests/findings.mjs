@@ -30,11 +30,39 @@ check('findings are ordered by severity then id',
 check('the same input gives the same output', JSON.stringify(analyse(fixture)) === JSON.stringify(base));
 
 // Each mutation changes one row of the real output and expects one new finding.
+// The row says "missing", which is the resolver having answered that the record
+// is not there. Deleting the row is not the same thing any more: no row means no
+// answer, and a finding has to be raised on an answer.
 const noSpf = clone();
-noSpf.sections.find((s) => s.id === 'dns-mail').rows =
-  noSpf.sections.find((s) => s.id === 'dns-mail').rows
-    .filter((r) => !String(r.label).toLowerCase().startsWith('spf'));
-check('dropping the SPF row raises no-SPF', ids(analyse(noSpf)).includes('mail-no-spf'));
+noSpf.sections.find((s) => s.id === 'dns-mail').rows
+  .find((r) => String(r.label).toLowerCase() === 'spf').value = 'missing';
+check('an SPF row that says "missing" raises no-SPF', ids(analyse(noSpf)).includes('mail-no-spf'));
+
+// The same shape for the three checks that a failed lookup must not turn into a
+// finding: an unanswered question is not a negative answer.
+const spfUnknown = clone();
+spfUnknown.sections.find((s) => s.id === 'dns-mail').rows
+  .find((r) => String(r.label).toLowerCase() === 'spf').value = 'unknown: the TXT lookup did not answer (HTTP 500)';
+check('an SPF row that says the lookup failed raises nothing', !ids(analyse(spfUnknown)).includes('mail-no-spf'), ids(analyse(spfUnknown)).join(', '));
+
+const dmarcUnknown = clone();
+dmarcUnknown.sections.find((s) => s.id === 'dns-mail').rows
+  .find((r) => String(r.label).toLowerCase() === 'dmarc').value = 'unknown: the _dmarc TXT lookup did not answer (HTTP 500)';
+check('a DMARC row that says the lookup failed raises nothing', !ids(analyse(dmarcUnknown)).includes('mail-dmarc-missing'), ids(analyse(dmarcUnknown)).join(', '));
+
+const dnssecUnknown = clone();
+dnssecUnknown.sections.find((s) => s.id === 'dns-dnssec').rows
+  .find((r) => String(r.label).toLowerCase().startsWith('ds at parent')).value = 'unknown: HTTP 500';
+check('a DS row that says the lookup failed raises nothing', !ids(analyse(dnssecUnknown)).includes('dns-no-dnssec'), ids(analyse(dnssecUnknown)).join(', '));
+
+// The domain fixture has no Gravatar section, so this one is synthetic: the rule
+// reads a single row and that is all it needs.
+const gravatar = (value) => ({ sections: [
+  { id: 'subject', value: 'someone@example.com' },
+  { id: 'email-gravatar', title: 'Gravatar', rows: [{ label: 'MD5', value: 'abc' }, { label: 'Result', value }] }
+] });
+check('a Gravatar row that says the lookup failed raises nothing', !ids(analyse(gravatar('unknown: HTTP 429'))).includes('id-gravatar'));
+check('a Gravatar row that says the profile exists raises the finding', ids(analyse(gravatar('profile exists'))).includes('id-gravatar'));
 
 const overBudget = clone();
 overBudget.sections.find((s) => s.id === 'spf-budget').rows[0].value = '12 lookups';

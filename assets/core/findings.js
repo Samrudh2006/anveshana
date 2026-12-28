@@ -30,7 +30,10 @@ const rules = [
     severity: 'high',
     title: 'No SPF record: anyone can send mail as this domain',
     why: 'SPF is the record a receiving server reads to learn which machines may send for a domain. Without it there is nothing to check, so a forged sender is not contradicted by DNS.',
-    test: (s) => has(s, 'dns-mail') && !find(s, 'dns-mail', 'spf')
+    // The row has to say "missing". A row that says the lookup did not answer is
+    // an unanswered question, and a high-severity finding is not the place to
+    // turn one into a claim about the domain.
+    test: (s) => /^missing$/.test(String((find(s, 'dns-mail', 'spf') || {}).value || '').trim())
   },
   {
     id: 'mail-spf-permissive',
@@ -59,8 +62,9 @@ const rules = [
     title: 'No DMARC record: nobody is told what to do when SPF or DKIM fails',
     why: 'DMARC is the policy that turns an authentication failure into an instruction, and it is also what produces the reports an owner would need to notice forgery.',
     // A row, not a word: the DMARC row's value is the policy, and the policy
-    // does not have to contain the word "dmarc" for the record to exist.
-    test: (s) => has(s, 'dns-mail') && !find(s, 'dns-mail', 'dmarc')
+    // does not have to contain the word "dmarc" for the record to exist. And it
+    // has to say "missing" - an unanswered _dmarc lookup says nothing.
+    test: (s) => /^missing$/.test(String((find(s, 'dns-mail', 'dmarc') || {}).value || '').trim())
   },
   {
     id: 'mail-dmarc-none',
@@ -76,6 +80,8 @@ const rules = [
     severity: 'low',
     title: 'The zone is not signed with DNSSEC',
     why: 'Without DNSSEC a resolver cannot tell a forged DNS answer from a real one, so every other record in this report is only as trustworthy as the path it took.',
+    // A count of zero is a DS query that answered and found nothing. A failed
+    // query reads "unknown: ..." and is not evidence either way.
     test: (s) => {
       const row = find(s, 'dns-dnssec', 'ds at parent');
       return row ? String(row.value).trim() === '0' : false;
@@ -137,9 +143,14 @@ const rules = [
     severity: 'info',
     title: 'A public Gravatar profile is linked to this address',
     why: 'Gravatar answers by hash of the address, so a hit is a public profile the owner chose to attach to this exact address.',
+    // Positive, not "the row does not deny it": a Gravatar lookup that failed
+    // has to produce no finding, and only the row's own "profile exists" does.
+    // This rule read a section id that does not exist ('gravatar' rather than
+    // 'email-gravatar'), so it never fired at all; and with the section id fixed
+    // it has to name the row, because the first row in that section is the MD5.
     test: (s) => {
-      const row = find(s, 'gravatar', '');
-      return !!row && !/no gravatar|not found/i.test(text(row));
+      const row = find(s, 'email-gravatar', 'result');
+      return !!row && /^profile exists/.test(String(row.value).trim());
     }
   }
 ];

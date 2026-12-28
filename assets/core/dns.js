@@ -37,6 +37,22 @@ export function cleanTxt(data) {
   return decodeTxtEscapes(data.replace(/^"|"$/g, ''));
 }
 
+// A resolver that answered is not the same as a resolver that said "no such
+// record". A transport error or a SERVFAIL leaves the question open, and every
+// module that reads an empty answer set as "the record is not there" has to ask
+// this first - otherwise a failed lookup becomes a high-severity finding that
+// nobody can trace back to anything but a bad minute on the network.
+export function answeredQuery(q) {
+  if (!q || q.error) return false;
+  return q.rcode === 0 || q.rcode === 3;
+}
+
+export function whyUnanswered(q) {
+  if (!q) return 'the query was not made';
+  if (q.error) return String(q.error);
+  return q.rcode == null ? 'no rcode returned' : `rcode ${q.rcode}`;
+}
+
 export async function query(name, type, resolver = 'cloudflare') {
   const r = RESOLVERS[resolver];
   const res = await fetchJSON(r.url(name, type), { headers: r.headers, timeout: 9000 });
