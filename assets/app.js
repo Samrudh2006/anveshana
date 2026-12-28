@@ -356,6 +356,16 @@ async function importCaseFile(file) {
     const text = await file.text();
     const doc = JSON.parse(text);
     const c = doc.case || doc;
+    // A file with no items verifies trivially - verifyChain returns ok over zero
+    // items - so "chain verified" on an empty case would be a pass on nothing.
+    if (!c || !Array.isArray(c.items)) {
+      hintEl().textContent = 'That is not an Anveshana case file: it has no case.items. Nothing was imported.';
+      return;
+    }
+    if (!c.items.length) {
+      hintEl().textContent = 'That case file has no items in it, so there is nothing to open. Nothing was imported.';
+      return;
+    }
     const v = await store.verifyChain(c);
     if (!v.ok) {
       hintEl().textContent = `That case file does not verify: the chain breaks at item ${v.checked}. Nothing was imported.`;
@@ -449,7 +459,7 @@ function renderCase(id) {
         <div>
           <p class="kicker">Case</p>
           <h1>${esc(c.name)}</h1>
-          <p class="rail-note">${esc(c.subject || 'No subject recorded')} &middot; opened ${esc(c.createdAt.slice(0, 16).replace('T', ' '))}</p>
+          <p class="rail-note">${esc(c.subject || 'No subject recorded')} &middot; opened ${esc(c.createdAt ? c.createdAt.slice(0, 16).replace('T', ' ') : 'date not recorded')}</p>
         </div>
         <div class="case-actions">
           <button class="solid" id="export-html">Download report (HTML)</button>

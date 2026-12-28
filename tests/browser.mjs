@@ -6,7 +6,9 @@
 // playwright-core, so no browser download is needed in CI.
 import { chromium } from 'playwright-core';
 import { spawn } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 
 const CANDIDATES = [
@@ -96,6 +98,25 @@ try {
   const verifyOut = await importPage.locator('#verify-out').innerText().catch(() => '');
   check('and its chain verifies inside the workspace', /Chain intact/.test(verifyOut), verifyOut.trim());
   await importContext.close();
+
+  // A case file with no items verifies trivially - verifyChain returns ok over
+  // zero items - so the import has to refuse it rather than report "chain
+  // verified" over nothing.
+  const emptyDir = mkdtempSync(join(tmpdir(), 'anveshana-empty-'));
+  const emptyPath = join(emptyDir, 'empty-case.json');
+  writeFileSync(emptyPath, JSON.stringify({ tool: 'anveshana', version: 1,
+    case: { id: 'case-empty', name: 'empty', subject: '', head: null, items: [] } }));
+  const emptyContext = await browser.newContext();
+  const emptyPage = await emptyContext.newPage();
+  await emptyPage.goto(`http://localhost:${PORT}/app.html`, { waitUntil: 'domcontentloaded' });
+  await emptyPage.setInputFiles('#file', emptyPath);
+  await sleep(800);
+  const emptyHint = await emptyPage.evaluate(() => (document.querySelector('#hint') || {}).textContent || '');
+  const emptyRows = await emptyPage.locator('.case-table tbody tr').count().catch(() => 0);
+  check('an empty case file is refused rather than called verified',
+    /no items/.test(emptyHint) && emptyRows === 0, emptyHint.trim().slice(0, 90));
+  rmSync(emptyDir, { recursive: true, force: true });
+  await emptyContext.close();
 
   // A pasted list runs the same way the CLI's bulk command does.
   // Its own context too: it files a case of its own, and the main page's checks
