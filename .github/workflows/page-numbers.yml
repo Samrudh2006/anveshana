@@ -60,3 +60,9 @@ jobs:
           python scripts/check_use_now.py
           python scripts/check_no_raw_hex.py --self-test
           python scripts/check_use_now.py --self-test
+
+      # A guard nothing invokes cannot fail. This one compares what CI runs with
+      # what scripts/check_all.py runs, so a check added to a workflow from the web
+      # editor - or a lane that pushes without running the runner - is caught here.
+      - name: CI runs no check that the local runner cannot run
+        run: python scripts/check_ci_parity.py
