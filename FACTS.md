@@ -13,7 +13,8 @@ Numbers here were produced by running the tool on 24 December 2026, not estimate
 | Resolvers cross-checked per domain | 2 | Cloudflare 1.1.1.1 and Google Public DNS |
 | Handle lookup, median | 3.4 s | `tests/results/handle-run-cost-2026-12-28.json`: eight handles, one at a time, 14 services fetched concurrently |
 | Handle lookup, slowest of eight | 5.6 s | same record; the 10 s per-request timeout was never reached |
-| Handle services checked per run | 12 | the services whose public APIs answer without a key |
+| Handle services probed | 14 | `assets/core/username.js` SITES: every service whose public API answers without a key; `tests/results/services-probe.json` is the probe of all fourteen on both sides |
+| Handle services checked per run | 12 | the services whose public APIs answer without a key, as of the accuracy run; two were added on 27 December and are not in that run |
 | Source requests in a full test run | 54 | `npm test`, summed across domain, email, phone, handle and IP subjects |
 | Case workspace browser checks | 16 of 16 | `node tests/browser.mjs`, real Chrome: lookup, add to case, open, verify chain, download the report |
 | Header analyser checks | 19 of 19 | `node tests/headers.mjs` against four real messages stored in the repo: a 2002 corpus message and three January 2026 Apache list messages (pass, fail, none) |

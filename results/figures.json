@@ -97,6 +97,36 @@
    "derivable": true
   },
   {
+   "name": "Handle services probed",
+   "value": "14",
+   "file": "FACTS.md",
+   "keys": [
+    "Handle services probed"
+   ],
+   "note": "every service whose public API answers without a key",
+   "derivable": true
+  },
+  {
+   "name": "Services in the accuracy run",
+   "value": "12",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.services"
+   ],
+   "note": "the services the accuracy run scored",
+   "derivable": true
+  },
+  {
+   "name": "Paid services used",
+   "value": "0",
+   "file": "FACTS.md",
+   "keys": [
+    "Paid services used"
+   ],
+   "note": "every endpoint is free and keyless",
+   "derivable": true
+  },
+  {
    "name": "Modules",
    "value": "6",
    "file": "FACTS.md",

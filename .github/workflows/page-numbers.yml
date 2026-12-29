@@ -69,5 +69,11 @@ jobs:
       - name: every published figure matches its owner file
         run: python scripts/render_figures.py --check
 
+      # The README header draws three of those figures as SVG text, where no page
+      # guard reads them. This matches each drawn number to its label and to
+      # results/figures.json, and fails on a drawn number nothing owns.
+      - name: the README header draws the published figures
+        run: python scripts/check_header_svg.py
+
       - name: CI runs no check that the local runner cannot run
         run: python scripts/check_ci_parity.py
