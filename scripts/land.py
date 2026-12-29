@@ -48,16 +48,27 @@ def main() -> int:
     ap.add_argument("--gate-only", action="store_true", help="run the gate and stop")
     args = ap.parse_args()
 
+    # Stage first, then gate, because one of the guards compares the index with
+    # the working tree and refuses a commit that would not include an edit. That
+    # guard caught this script on its second use. Staging is reversible and
+    # committing is not, so a red gate unstages and leaves the tree exactly as it
+    # was found: content untouched, nothing committed.
+    run(["git", "add", "-A"])
     if gate(args.gate) != 0:
-        print("REFUSED: the gate failed, nothing was staged and nothing was committed")
+        if args.gate_only:
+            run(["git", "reset", "-q"])
+        else:
+            run(["git", "reset", "-q"])
+        print("REFUSED: the gate failed, nothing was committed and the index was reset")
         return 1
     if args.gate_only:
+        run(["git", "reset", "-q"])
         return 0
     if not args.message_file:
         print("REFUSED: no --message-file, so there is nothing to commit with")
+        run(["git", "reset", "-q"])
         return 1
 
-    run(["git", "add", "-A"])
     staged = run(["git", "diff", "--cached", "--name-only"]).stdout.strip()
     if not staged:
         print("nothing staged after the gate; no commit made")

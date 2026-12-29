@@ -6,7 +6,8 @@ name: page-numbers
 # scored-count claim is checked beside its own words.
 #
 # python3 scripts/check_page.py            the guard, 159 checks
-# python3 -m unittest tests.test_page_numbers   the seven break tests
+# python3 -m unittest discover -s tests    every test under tests/, which is the
+#                                          number the step reports
 
 on:
   push:
@@ -24,8 +25,11 @@ jobs:
         run: python3 scripts/check_page.py
       - name: The accuracy counts match the committed run
         run: python3 scripts/check_accuracy_counts.py
-      - name: The guard catches a wrong figure, seven ways
-        run: python3 -m unittest tests.test_page_numbers
+      # Discovery, not one module by name: tests/test_cited_sources.py was in the
+      # tree and no workflow ran it, which is coverage that looks like coverage.
+      # The count the step prints is the count it ran.
+      - name: Every test under tests/ runs
+        run: python3 -m unittest discover -s tests -q
 
   guards:
     runs-on: ubuntu-latest
