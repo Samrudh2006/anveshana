@@ -15,7 +15,7 @@
 <script>try{if(localStorage.getItem('theme')==='dark')document.documentElement.setAttribute('data-theme','dark');}catch(e){}</script>
 <link rel="stylesheet" href="fonts/fonts.css?v=2b6dd60d">
 <link rel="stylesheet" href="theme.css?v=e4314dad">
-<link rel="stylesheet" href="system.css?v=a074703a">
+<link rel="stylesheet" href="system.css?v=d5c8669d">
 <style>
 section{padding:32px 0}
 section>:first-child,section .wrap>:first-child,section .sys-wrap>:first-child{margin-top:0}section>:last-child,section .wrap>:last-child,section .sys-wrap>:last-child{margin-bottom:0}
@@ -348,12 +348,13 @@ section[id]{scroll-margin-top:84px}
     <tbody><tr><td class="m">modules, one subject each</td><td class="v">6</td><td class="s">FACTS.md &rarr; modules</td></tr><tr><td class="m">public endpoints</td><td class="v">24</td><td class="s">grep over assets/ for endpoints it fetches</td></tr><tr><td class="m">API keys required</td><td class="v">0</td><td class="s">grep over assets/ for key, token, cookie</td></tr><tr><td class="m">DNS record types</td><td class="v">10 (A, AAAA, CNAME, MX, NS, TXT, SOA, CAA, DS, DNSKEY)</td><td class="s">FACTS.md &rarr; record types</td></tr><tr><td class="m">resolvers cross-checked</td><td class="v">2 (Cloudflare 1.1.1.1, Google Public DNS)</td><td class="s">FACTS.md &rarr; resolvers</td></tr><tr><td class="m">handle module, scored checks</td><td class="v">59 of 59 correct</td><td class="s">ACCURACY.md &rarr; handle module</td></tr><tr><td class="m">full test run</td><td class="v">2.8 s, 54 source requests</td><td class="s">FACTS.md &rarr; payload and timing, from npm test</td></tr><tr><td class="m">app size, gzipped</td><td class="v">128 KB (458,233 bytes raw, both vendored libraries included)</td><td class="s">FACTS.md &rarr; payload</td></tr><tr><td class="m">bytes stored on a server</td><td class="v">0, cases live in the browser</td><td class="s">FACTS.md &rarr; storage</td></tr></tbody>
   </table>
   <figure class="sys-chart">
-    <img src="art/check-matrix.svg" alt="Every check in the handle accuracy run drawn as a grid: twelve handles down the side, twelve services across the top. The six real handles fill the top block with solid squares, the six invented handles sit below as hollow squares, one column is all crosses because that source failed, and the rest of the cells are dots where a service could not settle the question." width="1040" height="774">
+    <picture><source media="(max-width:720px)" srcset="art/check-matrix-phone.svg"><img src="art/check-matrix.svg" alt="Every check in the handle accuracy run drawn as a grid: twelve handles down the side, twelve services across the top. The six real handles fill the top block with solid squares, the six invented handles sit below as hollow squares, one column is all crosses because that source failed, and the rest of the cells are dots where a service could not settle the question." width="1040" height="774"></picture>
     <figcaption><b>Every check in the run, one cell each.</b> Twelve handles down the side, twelve services
     across the top, read from <span class="mono">tests/results/accuracy-2026-12-26.json</span> by
     <span class="mono">scripts/render_landing_figures.py</span>. A filled cell is an account a profile page
     confirmed; a hollow one is a service that answered no and was right; a dot is a question the service could
-    not settle; a cross is a request that never answered, kept in the picture rather than dropped.</figcaption>
+    not settle; a cross is a request that never answered, kept in the picture rather than dropped. On a phone the
+    drawing drops its right-hand column and prints the same two numbers above the grid.</figcaption>
   </figure>
   <p class="note">What each module reads: domain DNS, RDAP, CT, hosting &middot; email MX, SPF/DMARC, gravatar,
   HIBP, keybase, github &middot; phone region and carrier from the number itself &middot; ip RDAP, geo, reverse DNS,
@@ -481,7 +482,7 @@ section[id]{scroll-margin-top:84px}
   <h2 class="sys-h2">Five steps, and the fourth one is the unusual one.</h2>
   <ol class="rail" data-mo="steps"><li><span class="big">01</span><h3>detect the kind</h3><p>One input box. The shape of the string decides which modules run: a domain, an address, a number, a handle, an image with EXIF.</p></li><li><span class="big">02</span><h3>collect</h3><p>Each module queries its own public endpoints. Two DNS resolvers answer independently, so a disagreement shows up instead of being averaged away.</p></li><li><span class="big">03</span><h3>sheet</h3><p>Every finding becomes a row with its label, value, source URL and fetch time. A source that failed is shown as failed, with its status.</p></li><li><span class="big">04</span><h3>claim validation</h3><p>A claim validator re-reads what the sheet says against the rows behind it, so a sentence without a row under it is caught before export.</p></li><li><span class="big">05</span><h3>case</h3><p>The case is stored locally, exports as HTML and JSON, and carries a hash of its own evidence.</p></li></ol>
   <figure class="sys-chart">
-    <img src="art/run-cost.svg" alt="What one run costs, left to right: 24 public endpoints asked about one subject, 54 requests in a full test run, 128,363 bytes gzipped for the whole subject, and 0 bytes stored on a server." width="1040" height="236">
+    <picture><source media="(max-width:720px)" srcset="art/run-cost-phone.svg"><img src="art/run-cost.svg" alt="What one run costs, left to right: 24 public endpoints asked about one subject, 54 requests in a full test run, 128,363 bytes gzipped for the whole subject, and 0 bytes stored on a server." width="1040" height="236"></picture>
     <figcaption><b>What a case costs to build.</b> The four numbers are the whole cost of one subject:
     <span class="mono">FACTS.md</span>, from <span class="mono">npm test</span>. Nothing is stored on a server,
     because the case lives in the browser that built it.</figcaption>
@@ -573,7 +574,7 @@ section[id]{scroll-margin-top:84px}
     </div>
   </div>
   <figure class="sys-chart">
-    <img src="art/compare-bars.svg" alt="Three bars: anveshana 100.0 percent, Sherlock 96.6 percent and Maigret 95.6 percent of the checks each could score, from one machine on the same twelve handles." width="1040" height="348">
+    <picture><source media="(max-width:720px)" srcset="art/compare-bars-phone.svg"><img src="art/compare-bars.svg" alt="Three bars: anveshana 100.0 percent, Sherlock 96.6 percent and Maigret 95.6 percent of the checks each could score, from one machine on the same twelve handles." width="1040" height="348"></picture>
     <figcaption><b>The same twelve handles, three tools, one machine.</b> 27 December 2026, a ten-second
     timeout and ten connections: 59 scoreable checks each. Maigret's bar is over the 45 rows it could check;
     its other rows were GitHub access-denied answers, GitLab rate limits and a Cloudflare challenge, not

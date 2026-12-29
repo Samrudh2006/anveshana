@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 282" width="390" height="282" role="img" aria-labelledby="t">
+<title id="t">The share of the checks each tool got right: this tool, Sherlock and Maigret on the same handles.</title>
+<style>
+  text{font-family:'JetBrains Mono',ui-monospace,monospace;fill:#6E6050}
+  .k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;fill:#A08B72}
+  .lab{font-size:11px}
+  .stat{font-family:'Fraunces',Georgia,serif;font-size:26px;fill:#241A12}
+  .huge{font-family:'Fraunces',Georgia,serif;font-size:40px;fill:#B04A16}
+  .word{font-family:'Archivo',system-ui,sans-serif;font-size:13px;fill:#241A12}
+  .flow{animation:flow 2.4s ease-in-out infinite}
+  @keyframes flow{0%,100%{opacity:.55}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+</style>
+<rect x=".5" y=".5" width="389" height="281" rx="10" fill="#FFFBF2" stroke="#E2D3B8"/>
+<g><text class="k" x="14" y="30">share of the checks each got right</text></g>
+<g><text class="word" x="14" y="62">anveshana</text><text class="stat" x="376" y="62" text-anchor="end">100.0%</text><rect x="14" y="74" width="362" height="12" rx="2" fill="#F4EAD8"/><rect x="14" y="74" width="362.0" height="12" rx="2" fill="#B04A16"/></g>
+<g><text class="word" x="14" y="128">Sherlock</text><text class="stat" x="376" y="128" text-anchor="end">96.6%</text><rect x="14" y="140" width="362" height="12" rx="2" fill="#F4EAD8"/><rect x="14" y="140" width="349.7" height="12" rx="2" fill="#241A12"/></g>
+<g><text class="word" x="14" y="194">Maigret</text><text class="stat" x="376" y="194" text-anchor="end">95.6%</text><rect x="14" y="206" width="362" height="12" rx="2" fill="#F4EAD8"/><rect x="14" y="206" width="346.1" height="12" rx="2" fill="#241A12"/></g>
+</svg>

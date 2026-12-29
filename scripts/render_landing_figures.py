@@ -364,5 +364,195 @@ def main(argv: list[str]) -> int:
     return 0
 
 
+
+
+# ------------------------------------------------------------- phone layouts
+
+# A 1040px drawing on a 390px screen either shrinks to unreadable or scrolls
+# sideways, and both read as a broken band. Each drawing gets a narrow layout
+# instead: same records, same numbers, stacked so it fits the phone without
+# scrolling. <picture> swaps them at 720px.
+
+PHONE = 390
+
+
+def phone_style() -> str:
+    return """<style>
+  text{font-family:%(mono)s;fill:%(muted)s}
+  .k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;fill:%(muted2)s}
+  .lab{font-size:11px}
+  .stat{font-family:%(display)s;font-size:26px;fill:%(ink)s}
+  .huge{font-family:%(display)s;font-size:40px;fill:%(accent)s}
+  .word{font-family:%(sans)s;font-size:13px;fill:%(ink)s}
+  .flow{animation:flow 2.4s ease-in-out infinite}
+  @keyframes flow{0%%,100%%{opacity:.55}50%%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+</style>""" % dict(mono=MONO, display=DISPLAY, sans=SANS, muted=MUTED, muted2=MUTED2, ink=INK, accent=ACCENT)
+
+
+def _phone_shell(height: int, title: str):
+    return ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" '
+            'role="img" aria-labelledby="t">' % (PHONE, height, PHONE, height),
+            '<title id="t">%s</title>' % esc(title),
+            phone_style(),
+            '<rect x=".5" y=".5" width="%d" height="%d" rx="10" fill="%s" stroke="%s"/>'
+            % (PHONE - 1, height - 1, PAPER, LINE)]
+
+
+def check_matrix_phone() -> str:
+    record = run_record()
+    rows, summary = record["rows"], record["summary"]
+    handles, sites = [], []
+    for row in rows:
+        if row["handle"] not in handles:
+            handles.append(row["handle"])
+        if row["site"] not in sites:
+            sites.append(row["site"])
+    grid = {}
+    for row in rows:
+        tool, truth = row["tool"], row["truth"]
+        grid[(row["handle"], row["site"])] = (
+            "error" if tool == "error" else
+            "unverifiable" if truth == "unverifiable" else
+            ("present" if truth == "exists" else "absent") if tool == truth else "wrong")
+
+    cell, gap = 17, 5
+    pitch = cell + gap
+    label_w = 82
+    grid_x = 14 + label_w
+    grid_y = 138
+    grid_w = len(sites) * pitch - gap
+    grid_h = len(handles) * pitch - gap
+    height = grid_y + grid_h + 128
+    out = _phone_shell(height, "Every check in the handle accuracy run, one cell each, at phone width.")
+
+    out.append('<g><text class="k" x="14" y="28">every check in the run</text>'
+               '<text class="huge" x="14" y="72">%s</text>'
+               '<text class="lab" x="%d" y="70" style="fill:%s">checks in the run,<tspan x="%d" dy="15">'
+               '%s of them scored</tspan></text></g>'
+               % (esc(summary["checksRun"]), 14 + 76, MUTED, 14 + 76, esc(summary["scored"])))
+
+    for i, site in enumerate(sites):
+        x = grid_x + i * pitch + cell / 2
+        out.append('<text transform="translate(%g,%d) rotate(-90)" text-anchor="start" '
+                   'style="font-size:8px;fill:%s">%s</text>'
+                   % (x + 3, grid_y - 8, MUTED2, esc(site[:10])))
+    for r, handle in enumerate(handles):
+        y = grid_y + r * pitch
+        out.append('<text x="%d" y="%g" text-anchor="end" style="font-size:9.5px">%s</text>'
+                   % (grid_x - 8, y + cell / 2 + 3.5, esc(shorten(handle)[:13])))
+        for c, site in enumerate(sites):
+            kind = grid[(handle, site)]
+            x = grid_x + c * pitch
+            out.append('<rect x="%d" y="%d" width="%d" height="%d" rx="2" fill="%s"/>'
+                       % (x, y, cell, cell, SUNKEN))
+            if kind == "present":
+                out.append('<rect x="%d" y="%d" width="%d" height="%d" rx="2" fill="%s"/>'
+                           % (x, y, cell, cell, ACCENT))
+            elif kind == "absent":
+                out.append('<rect x="%g" y="%g" width="%d" height="%d" rx="2" fill="none" '
+                           'stroke="%s" stroke-width="1.4"/>'
+                           % (x + .7, y + .7, cell - 1.4, cell - 1.4, INK))
+            elif kind == "wrong":
+                out.append('<rect x="%d" y="%d" width="%d" height="%d" rx="2" fill="%s"/>'
+                           % (x, y, cell, cell, BAD))
+            elif kind == "error":
+                cx, cy, arm = x + cell / 2, y + cell / 2, 3.6
+                out.append('<path d="M%g %gL%g %gM%g %gL%g %g" stroke="%s" stroke-width="1.4" '
+                           'stroke-linecap="round"/>'
+                           % (cx - arm, cy - arm, cx + arm, cy + arm,
+                              cx + arm, cy - arm, cx - arm, cy + arm, BAD))
+            else:
+                out.append('<circle cx="%g" cy="%g" r="2" fill="%s"/>'
+                           % (x + cell / 2, y + cell / 2, MUTED2))
+
+    ly = grid_y + grid_h + 34
+    for i, (kind, head) in enumerate([
+            ("present", "%s confirmed present" % summary["tp"]),
+            ("absent", "%s confirmed absent" % summary["tn"]),
+            ("unverifiable", "%s no verdict" % summary["unverifiable"]),
+            ("error", "%s source failed" % summary["toolErrors"])]):
+        lx = 14 + (i % 2) * 186
+        y = ly + (i // 2) * 30
+        if kind == "present":
+            out.append('<rect x="%d" y="%d" width="12" height="12" rx="2" fill="%s"/>' % (lx, y - 10, ACCENT))
+        elif kind == "absent":
+            out.append('<rect x="%d" y="%d" width="10.5" height="10.5" rx="2" fill="none" stroke="%s" '
+                       'stroke-width="1.4"/>' % (lx + 1, y - 9, INK))
+        elif kind == "error":
+            out.append('<path d="M%g %gL%g %gM%g %gL%g %g" stroke="%s" stroke-width="1.4" '
+                       'stroke-linecap="round"/>' % (lx + 2, y - 8, lx + 10, y,
+                                                     lx + 10, y - 8, lx + 2, y, BAD))
+        else:
+            out.append('<circle cx="%d" cy="%d" r="2" fill="%s"/>' % (lx + 6, y - 4, MUTED2))
+        out.append('<g><text class="lab" x="%d" y="%d">%s</text></g>' % (lx + 20, y, esc(head)))
+
+    out.append('<text class="lab" x="14" y="%d" style="fill:%s">One row per handle, one column per '
+               'service.</text>' % (height - 16, MUTED2))
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
+def run_cost_phone() -> str:
+    figs = figures()
+    nodes = [
+        ("public endpoints", figs["Public endpoints queried"], ACCENT),
+        ("requests in a full test run", figs["Source requests in a full test run"], INK),
+        ("bytes gzipped", figs["Total payload gzipped"], INK),
+        ("bytes stored on a server", figs["Server-side storage"], ACCENT),
+    ]
+    node_h, gap = 62, 26
+    height = 54 + len(nodes) * node_h + (len(nodes) - 1) * gap + 26
+    out = _phone_shell(height, "What one run costs, stacked: the endpoints it asks, the requests it "
+                               "sends, the payload it downloads and the bytes it leaves on a server.")
+    out.append('<g><text class="k" x="14" y="30">what one run costs</text></g>')
+    for i, (label, value, colour) in enumerate(nodes):
+        y = 50 + i * (node_h + gap)
+        found = re.search(r"\d[\d,]*(?:\.\d+)?", str(value))
+        out.append('<g><rect x="14" y="%d" width="%d" height="%d" rx="8" fill="%s" stroke="%s"/>'
+                   '<text class="k" x="28" y="%d" style="font-size:9px">%s</text>'
+                   '<text class="stat" x="28" y="%d" fill="%s">%s</text></g>'
+                   % (y, PHONE - 28, node_h, PAPER, LINE,
+                      y + 22, esc(label), y + 48, colour, esc(found.group(0) if found else value)))
+        if i < len(nodes) - 1:
+            cx = PHONE / 2
+            out.append('<path class="flow" d="M%g %gV%gM%g %gL%g %gM%g %gL%g %g" stroke="%s" '
+                       'stroke-width="1.3" fill="none" stroke-linecap="round"/>'
+                       % (cx, y + node_h + 4, y + node_h + gap - 6,
+                          cx - 5, y + node_h + gap - 12, cx, y + node_h + gap - 6,
+                          cx + 5, y + node_h + gap - 12, cx, y + node_h + gap - 6, MUTED2))
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
+def compare_bars_phone() -> str:
+    path = os.path.join(ROOT, "tests", "results", "head-to-head-2026-12-27.json")
+    with open(path, encoding="utf-8") as fh:
+        scores = json.load(fh)["scores"]
+    tools = [("anveshana", "anveshana", ACCENT), ("sherlock", "Sherlock", INK),
+             ("maigret", "Maigret", INK)]
+    row_h = 66
+    height = 60 + len(tools) * row_h + 24
+    out = _phone_shell(height, "The share of the checks each tool got right: this tool, Sherlock and "
+                               "Maigret on the same handles.")
+    out.append('<g><text class="k" x="14" y="30">share of the checks each got right</text></g>')
+    for i, (key, label, colour) in enumerate(tools):
+        y = 50 + i * row_h
+        pct = float(scores[key]["accuracy"])
+        out.append('<g><text class="word" x="14" y="%d">%s</text>'
+                   '<text class="stat" x="%d" y="%d" text-anchor="end">%.1f%%</text>'
+                   '<rect x="14" y="%d" width="%d" height="12" rx="2" fill="%s"/>'
+                   '<rect x="14" y="%d" width="%.1f" height="12" rx="2" fill="%s"/></g>'
+                   % (y + 12, esc(label), PHONE - 14, y + 12, pct,
+                      y + 24, PHONE - 28, SUNKEN, y + 24, (PHONE - 28) * pct / 100.0, colour))
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
+DRAWINGS[os.path.join("art", "check-matrix-phone.svg")] = check_matrix_phone
+DRAWINGS[os.path.join("art", "run-cost-phone.svg")] = run_cost_phone
+DRAWINGS[os.path.join("art", "compare-bars-phone.svg")] = compare_bars_phone
+
+
 if __name__ == "__main__":
     raise SystemExit(main(sys.argv[1:]))

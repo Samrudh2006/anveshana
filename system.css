@@ -236,7 +236,10 @@ html:not(.js) .sys-chips{ display:none; }
    below the size where the numbers can be read */
 @media (max-width:720px){
   .sys-chart{ overflow-x:auto; }
-  .sys-chart svg,.sys-chart img{ min-width:600px; }
+  .sys-chart svg{ min-width:600px; }
+  /* a drawing gets a narrow layout instead of a sideways scroll: see the
+     -phone.svg files, swapped in by <picture> above this width */
+  .sys-chart img{ min-width:0; }
   .sys-chart figcaption{ min-width:0; }
 }
 
@@ -366,3 +369,20 @@ html.mo-done .mo,html.mo-done .mo-row,html.mo-done .mo-w,html.mo-done .mo-rule{
   background:transparent; border:1px solid var(--line2); color:var(--ink); cursor:pointer; font-size:var(--fs-2); line-height:1; }
 .sys-theme:focus-visible{ outline:2px solid var(--accent); outline-offset:3px; }
 @media print{ .topbar{ display:none !important; } }
+
+/* ==========================================================================
+   a claims row is four cells wide and cannot shrink into a phone: at 390 it
+   measured 439px and pushed 49px off the screen. Under 720 it becomes a card,
+   one claim per block, with the four cells stacked and the header row dropped.
+   Same content, same order, nothing hidden.
+   -------------------------------------------------------------------------- */
+@media (max-width:720px){
+  .sys-claims,.sys-claims tbody,.sys-claims tr,.sys-claims td{ display:block; width:auto; }
+  .sys-claims thead{ display:none; }
+  .sys-claims tr{ border:var(--bw) solid var(--line); border-radius:8px; background:var(--card);
+    padding:var(--sp-3) var(--sp-4); margin:0 0 var(--sp-3); }
+  .sys-claims td{ border:0; padding:0; }
+  .sys-claims td.crit{ width:auto; margin:0 0 var(--sp-2); }
+  .sys-claims td + td{ margin-top:var(--sp-2); }
+  .sys-claims td.proof{ width:auto; }
+}

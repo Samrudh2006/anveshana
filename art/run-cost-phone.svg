@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 406" width="390" height="406" role="img" aria-labelledby="t">
+<title id="t">What one run costs, stacked: the endpoints it asks, the requests it sends, the payload it downloads and the bytes it leaves on a server.</title>
+<style>
+  text{font-family:'JetBrains Mono',ui-monospace,monospace;fill:#6E6050}
+  .k{font-size:10px;letter-spacing:.14em;text-transform:uppercase;fill:#A08B72}
+  .lab{font-size:11px}
+  .stat{font-family:'Fraunces',Georgia,serif;font-size:26px;fill:#241A12}
+  .huge{font-family:'Fraunces',Georgia,serif;font-size:40px;fill:#B04A16}
+  .word{font-family:'Archivo',system-ui,sans-serif;font-size:13px;fill:#241A12}
+  .flow{animation:flow 2.4s ease-in-out infinite}
+  @keyframes flow{0%,100%{opacity:.55}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+</style>
+<rect x=".5" y=".5" width="389" height="405" rx="10" fill="#FFFBF2" stroke="#E2D3B8"/>
+<g><text class="k" x="14" y="30">what one run costs</text></g>
+<g><rect x="14" y="50" width="362" height="62" rx="8" fill="#FFFBF2" stroke="#E2D3B8"/><text class="k" x="28" y="72" style="font-size:9px">public endpoints</text><text class="stat" x="28" y="98" fill="#B04A16">24</text></g>
+<path class="flow" d="M195 116V132M190 126L195 132M200 126L195 132" stroke="#A08B72" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+<g><rect x="14" y="138" width="362" height="62" rx="8" fill="#FFFBF2" stroke="#E2D3B8"/><text class="k" x="28" y="160" style="font-size:9px">requests in a full test run</text><text class="stat" x="28" y="186" fill="#241A12">54</text></g>
+<path class="flow" d="M195 204V220M190 214L195 220M200 214L195 220" stroke="#A08B72" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+<g><rect x="14" y="226" width="362" height="62" rx="8" fill="#FFFBF2" stroke="#E2D3B8"/><text class="k" x="28" y="248" style="font-size:9px">bytes gzipped</text><text class="stat" x="28" y="274" fill="#241A12">128,363</text></g>
+<path class="flow" d="M195 292V308M190 302L195 308M200 302L195 308" stroke="#A08B72" stroke-width="1.3" fill="none" stroke-linecap="round"/>
+<g><rect x="14" y="314" width="362" height="62" rx="8" fill="#FFFBF2" stroke="#E2D3B8"/><text class="k" x="28" y="336" style="font-size:9px">bytes stored on a server</text><text class="stat" x="28" y="362" fill="#B04A16">0</text></g>
+</svg>
