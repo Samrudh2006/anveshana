@@ -73,7 +73,7 @@ jobs:
       # guard reads them. This matches each drawn number to its label and to
       # results/figures.json, and fails on a drawn number nothing owns.
       - name: the README header draws the published figures
-        run: python scripts/check_header_svg.py
+        run: python scripts/check_header_alt.py
 
       # Every SVG in the repository, against docs/svg-claims.json: a drawn number no
       # claim accounts for fails, and so does a claim the picture does not draw.

@@ -1,11 +1,11 @@
 {
- "_comment": "The figures each SVG in this repository draws, by the name results/figures.json publishes them under. scripts/check_svg_claims.py reads this and fails on a drawn number no claim accounts for, and on a claim the SVG does not draw.",
+ "_comment": "The figures each SVG in this repository draws, by the name results/figures.json publishes them under, with the label each is drawn beside. scripts/check_svg_claims.py binds a number to the group its label is in, so a number drawn under the wrong label fails as WRONG LABEL rather than passing because it appears somewhere in the picture.",
  "docs/img/anveshana-header.svg": [
-  "Handle services probed",
-  "Public endpoints queried",
-  "API keys required",
-  "Paid services used",
-  "Services in the accuracy run",
-  "Handle module accuracy"
+  {"figure": "Handle services probed", "label": "HANDLE SERVICES PROBED"},
+  {"figure": "Public endpoints queried", "label": "PUBLIC ENDPOINTS QUERIED"},
+  {"figure": "API keys required", "label": "0 KEYS, 0 PAID"},
+  {"figure": "Paid services used", "label": "0 KEYS, 0 PAID"},
+  {"figure": "Services in the accuracy run", "label": "SERVICES IN THE 100% ACCURACY"},
+  {"figure": "Handle module accuracy", "label": "SERVICES IN THE 100% ACCURACY"}
  ]
 }
