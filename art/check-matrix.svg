@@ -346,5 +346,5 @@
 <g><text class="word" x="556" y="710">74 no verdict possible</text></g>
 <path d="M782 700L793 711M793 700L782 711" stroke="#A3301C" stroke-width="1.8" stroke-linecap="round"/>
 <g><text class="word" x="806" y="710">11 source failed</text></g>
-<text class="lab" x="30" y="760" fill="#A08B72">One row per handle, one column per service, read from tests/results/accuracy-2026-12-26.json.</text>
+<text class="lab" x="30" y="760" fill="#A08B72">One row per handle, one column per service, from the committed run record.</text>
 </svg>

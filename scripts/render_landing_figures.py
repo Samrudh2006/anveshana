@@ -230,7 +230,7 @@ def check_matrix() -> str:
         lx += 250
 
     out.append('<text class="lab" x="30" y="%d" fill="%s">One row per handle, one column per '
-               'service, read from tests/results/accuracy-2026-12-26.json.</text>'
+               'service, from the committed run record.</text>'
                % (card_h - 22, MUTED2))
     out.append("</svg>")
     return "\n".join(out) + "\n"
