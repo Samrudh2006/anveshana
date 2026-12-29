@@ -30,17 +30,16 @@
  ],
  "art/check-matrix-phone.svg": [
   {"figure": "Checks run", "label": "checks in the run"},
-  {"figure": "Scored checks", "label": "scored, of the checks run"},
-  {"figure": "Handle module accuracy", "label": "accuracy on those"},
+  {"figure": "Scored checks", "label": "of them scored"},
   {"figure": "True positives", "label": "confirmed present"},
   {"figure": "True negatives", "label": "confirmed absent"},
-  {"figure": "Unverifiable checks", "label": "no verdict possible"},
+  {"figure": "Unverifiable checks", "label": "no verdict"},
   {"figure": "Errored checks", "label": "source failed"}
  ],
  "art/run-cost-phone.svg": [
   {"figure": "Public endpoints queried", "label": "public endpoints"},
   {"figure": "Source requests in a full test run", "label": "requests in a full test run"},
-  {"figure": "Total payload gzipped", "label": "bytes gzipped, in the run"},
+  {"figure": "Total payload gzipped", "label": "bytes gzipped"},
   {"figure": "Server-side storage", "label": "bytes stored on a server"}
  ],
  "art/compare-bars-phone.svg": [
