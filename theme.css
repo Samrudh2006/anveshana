@@ -48,7 +48,12 @@
      so it stays. The register band under the modules is a wide decorative strip
      that cannot be read at 390, and it goes. */
   .hero .phone{ max-width:none; }
-  .mods .artband{ display:none; }
+  /* the register band is artwork, not a screenshot: there is no text in it to
+     read, so at phone width it keeps its place and shows a taller crop rather
+     than disappearing. A hidden image is a 0x0 image to a checker, and a reader
+     who gets less of the page than a desktop reader is the complaint this page
+     is already answering. */
+  .mods .artband img{ height:96px; }
 }
 
 /* dark mode is opt-in only (html[data-theme="dark"]); the page ships light.
