@@ -14,18 +14,9 @@
 </style>
 <rect x=".5" y=".5" width="1039" height="347" rx="10" fill="#FFFBF2" stroke="#E2D3B8"/>
 <g><text class="k" x="30" y="40">share of the checks each tool got right</text></g>
-<text class="word" x="30" y="110">anveshana</text>
-<rect x="214" y="96" width="640" height="18" rx="3" fill="#F4EAD8"/>
-<rect x="214" y="96" width="640.0" height="18" rx="3" fill="#B04A16"/>
-<g><text class="stat" x="880" y="114">100.0%</text></g>
-<text class="word" x="30" y="184">Sherlock</text>
-<rect x="214" y="170" width="640" height="18" rx="3" fill="#F4EAD8"/>
-<rect x="214" y="170" width="618.2" height="18" rx="3" fill="#241A12"/>
-<g><text class="stat" x="880" y="188">96.6%</text></g>
-<text class="word" x="30" y="258">Maigret</text>
-<rect x="214" y="244" width="640" height="18" rx="3" fill="#F4EAD8"/>
-<rect x="214" y="244" width="611.8" height="18" rx="3" fill="#241A12"/>
-<g><text class="stat" x="880" y="262">95.6%</text></g>
+<g><text class="word" x="30" y="110">anveshana</text><rect x="214" y="96" width="640" height="18" rx="3" fill="#F4EAD8"/><rect x="214" y="96" width="640.0" height="18" rx="3" fill="#B04A16"/><text class="stat" x="880" y="114">100.0%</text></g>
+<g><text class="word" x="30" y="184">Sherlock</text><rect x="214" y="170" width="640" height="18" rx="3" fill="#F4EAD8"/><rect x="214" y="170" width="618.2" height="18" rx="3" fill="#241A12"/><text class="stat" x="880" y="188">96.6%</text></g>
+<g><text class="word" x="30" y="258">Maigret</text><rect x="214" y="244" width="640" height="18" rx="3" fill="#F4EAD8"/><rect x="214" y="244" width="611.8" height="18" rx="3" fill="#241A12"/><text class="stat" x="880" y="262">95.6%</text></g>
 <text class="lab" x="30" y="302" fill="#6E6050">Each bar is the share of the checks that tool got right, out of the rows it could score at all.</text>
 <text class="lab" x="30" y="324" fill="#A08B72">COMPARISON.md carries the method, the conditions and the rows this tool lost.</text>
 </svg>

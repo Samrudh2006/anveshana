@@ -316,13 +316,15 @@ def compare_bars() -> str:
     for i, (key, label, colour) in enumerate(tools):
         y = 96 + i * 74
         pct = float(scores[key]["accuracy"])
-        out.append('<text class="word" x="30" y="%d">%s</text>' % (y + 14, esc(label)))
-        out.append('<rect x="%d" y="%d" width="%d" height="%d" rx="3" fill="%s"/>'
-                   % (track_x, y, track_w, bar_h, SUNKEN))
-        out.append('<rect x="%d" y="%d" width="%.1f" height="%d" rx="3" fill="%s"/>'
-                   % (track_x, y, track_w * pct / 100.0, bar_h, colour))
-        out.append('<g><text class="stat" x="%d" y="%d">%.1f%%</text></g>'
-                   % (track_x + track_w + 26, y + 18, pct))
+        # One group per row, so the number and the name it belongs to are read together.
+        out.append('<g><text class="word" x="30" y="%d">%s</text>'
+                   '<rect x="%d" y="%d" width="%d" height="%d" rx="3" fill="%s"/>'
+                   '<rect x="%d" y="%d" width="%.1f" height="%d" rx="3" fill="%s"/>'
+                   '<text class="stat" x="%d" y="%d">%.1f%%</text></g>'
+                   % (y + 14, esc(label),
+                      track_x, y, track_w, bar_h, SUNKEN,
+                      track_x, y, track_w * pct / 100.0, bar_h, colour,
+                      track_x + track_w + 26, y + 18, pct))
 
     out.append('<text class="lab" x="30" y="%d" fill="%s">Each bar is the share of the checks '
                'that tool got right, out of the rows it could score at all.</text>'
