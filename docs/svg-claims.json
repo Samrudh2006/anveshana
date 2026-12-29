@@ -7,5 +7,20 @@
   {"figure": "Paid services used", "label": "0 KEYS, 0 PAID"},
   {"figure": "Services in the accuracy run", "label": "SERVICES IN THE 100% ACCURACY"},
   {"figure": "Handle module accuracy", "label": "SERVICES IN THE 100% ACCURACY"}
+ ],
+ "art/check-matrix.svg": [
+  {"figure": "Checks run", "label": "checks in the run"},
+  {"figure": "Scored checks", "label": "scored, of the checks run"},
+  {"figure": "Handle module accuracy", "label": "accuracy on those"},
+  {"figure": "True positives", "label": "confirmed present"},
+  {"figure": "True negatives", "label": "confirmed absent"},
+  {"figure": "Unverifiable checks", "label": "no verdict possible"},
+  {"figure": "Errored checks", "label": "source failed"}
+ ],
+ "art/run-cost.svg": [
+  {"figure": "Public endpoints queried", "label": "public endpoints"},
+  {"figure": "Source requests in a full test run", "label": "requests in a full test run"},
+  {"figure": "Total payload gzipped", "label": "bytes gzipped, in the run"},
+  {"figure": "Server-side storage", "label": "bytes stored on a server"}
  ]
 }

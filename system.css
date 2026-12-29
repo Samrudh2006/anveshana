@@ -228,7 +228,7 @@ html:not(.js) .sys-chips{ display:none; }
 
 /* a chart: static SVG, numbers printed into it, never animated into place */
 .sys-chart{ margin:var(--sp-5) 0 0; }
-.sys-chart svg{ display:block; width:100%; height:auto; }
+.sys-chart svg,.sys-chart img{ display:block; width:100%; height:auto; }
 .sys-chart figcaption{ margin-top:var(--sp-3); font-family:var(--mono); font-size:var(--fs-1);
   line-height:1.6; color:var(--muted); }
 
@@ -236,7 +236,7 @@ html:not(.js) .sys-chips{ display:none; }
    below the size where the numbers can be read */
 @media (max-width:720px){
   .sys-chart{ overflow-x:auto; }
-  .sys-chart svg{ min-width:600px; }
+  .sys-chart svg,.sys-chart img{ min-width:600px; }
   .sys-chart figcaption{ min-width:0; }
 }
 
