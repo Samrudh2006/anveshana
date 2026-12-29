@@ -1,0 +1,71 @@
+#!/usr/bin/env python3
+"""Name the build in a file that sits beside the pages, so a served page can be identified.
+
+Every argument about this page this morning came from nobody being able to say
+which build a checker had measured. A cache-buster helps a person and tells a
+checker nothing. This repository has no deploy job - Pages publishes from the
+branch - so there is no workflow to stamp the commit in.
+
+The answer needs nothing from the platform: a small JSON file next to the pages,
+carrying the sha256 of each one. A checker fetches docs/build.json, fetches
+index.html, hashes it, and compares. No repo access, no credential, no workflow.
+The file does not hash itself, and the commit line is a label rather than a gate,
+because a file cannot contain its own commit.
+
+    python3 scripts/write_build.py     # after changing a page or a stylesheet
+    python3 scripts/check_build.py     # fails when the file and the pages disagree
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import subprocess
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+OUT = os.path.join(ROOT, "docs", "build.json")
+
+# The files a served page is made of. art/ is left out on purpose: a drawing that
+# changes without the page changing is a picture fault, and the page guard for the
+# drawings already exists (scripts/render_landing_figures.py --check).
+FILES = ["index.html", "app.html", "system.css", "theme.css", "system.js"]
+
+
+def digest(rel: str) -> str:
+    with open(os.path.join(ROOT, rel), "rb") as fh:
+        return hashlib.sha256(fh.read()).hexdigest()
+
+
+def commit() -> str:
+    try:
+        return subprocess.run(["git", "-C", ROOT, "rev-parse", "HEAD"], capture_output=True,
+                              text=True, check=True).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+def build() -> dict:
+    return {
+        "_comment": "The build a served page is. sha256 of each file the page is made of, so a "
+                    "checker can fetch this and index.html and compare without access to the "
+                    "repository. Regenerate with scripts/write_build.py; scripts/check_build.py "
+                    "fails when this and the pages disagree.",
+        "commit": commit(),
+        "generated": "scripts/write_build.py",
+        "files": {rel: digest(rel) for rel in FILES if os.path.isfile(os.path.join(ROOT, rel))},
+    }
+
+
+def main() -> int:
+    doc = build()
+    os.makedirs(os.path.dirname(OUT), exist_ok=True)
+    with open(OUT, "w", encoding="utf-8") as fh:
+        json.dump(doc, fh, indent=1)
+        fh.write("\n")
+    print("wrote docs/build.json at %s over %d file(s)" % (doc["commit"][:9], len(doc["files"])))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
