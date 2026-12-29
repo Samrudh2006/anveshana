@@ -222,7 +222,9 @@ html:not(.js) .sys-chips{ display:none; }
   opacity:0; transform:translateY(4px); pointer-events:none;
   transition:opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease); }
 .sys-tt:hover .tip,.sys-tt:focus-within .tip{ opacity:1; transform:none; }
-.sys-tt .tip b{ color:var(--accent); font-weight:500; }
+/* the tooltip sits on the tinted band, where --accent is 4.24:1 - under the 4.5:1 a
+   13.5px line needs. --accent-ink is the same colour family and clears it. */
+.sys-tt .tip b{ color:var(--accent-ink); font-weight:500; }
 
 /* a chart: static SVG, numbers printed into it, never animated into place */
 .sys-chart{ margin:var(--sp-5) 0 0; }
