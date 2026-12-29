@@ -187,6 +187,36 @@
    "derivable": true
   },
   {
+   "name": "Anveshana accuracy, head to head",
+   "value": "100",
+   "file": "tests/results/head-to-head-2026-12-27.json",
+   "keys": [
+    "scores.anveshana.accuracy"
+   ],
+   "note": "the same twelve handles through this tool, Sherlock and Maigret on one machine",
+   "derivable": true
+  },
+  {
+   "name": "Sherlock accuracy, head to head",
+   "value": "96.6",
+   "file": "tests/results/head-to-head-2026-12-27.json",
+   "keys": [
+    "scores.sherlock.accuracy"
+   ],
+   "note": "its two misses are Hacker News accounts that never posted, where its API answers null",
+   "derivable": true
+  },
+  {
+   "name": "Maigret accuracy, head to head",
+   "value": "95.6",
+   "file": "tests/results/head-to-head-2026-12-27.json",
+   "keys": [
+    "scores.maigret.accuracy"
+   ],
+   "note": "over the 45 of 59 rows it could check; the rest were rate limits and a challenge, not wrong verdicts",
+   "derivable": true
+  },
+  {
    "name": "Accuracy before the profile-page fallback",
    "value": "95.0%",
    "file": "ACCURACY.md",

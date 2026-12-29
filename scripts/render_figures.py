@@ -39,6 +39,7 @@ def run_record() -> str:
 
 
 RECORD = run_record()
+HEAD_TO_HEAD = "tests/results/head-to-head-2026-12-27.json"
 
 # (name, file, keys, note). The value is read from the file, never typed here.
 FIGURES = [
@@ -60,6 +61,12 @@ FIGURES = [
     ("Source requests in a full test run", "FACTS.md", ["Source requests in a full test run"], "npm test, summed across the subjects"),
     ("Total payload gzipped", "FACTS.md", ["Total payload gzipped"], "gzip -9 over the first-party files and the vendored libraries"),
     ("Server-side storage", "FACTS.md", ["Server-side storage"], "there is no backend; cases live in the browser"),
+    ("Anveshana accuracy, head to head", HEAD_TO_HEAD, ["scores.anveshana.accuracy"],
+     "the same twelve handles through this tool, Sherlock and Maigret on one machine"),
+    ("Sherlock accuracy, head to head", HEAD_TO_HEAD, ["scores.sherlock.accuracy"],
+     "its two misses are Hacker News accounts that never posted, where its API answers null"),
+    ("Maigret accuracy, head to head", HEAD_TO_HEAD, ["scores.maigret.accuracy"],
+     "over the 45 of 59 rows it could check; the rest were rate limits and a challenge, not wrong verdicts"),
 ]
 
 # A figure that is superseded on purpose, kept because the correction is the point:

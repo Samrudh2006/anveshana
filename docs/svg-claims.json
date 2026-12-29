@@ -22,5 +22,10 @@
   {"figure": "Source requests in a full test run", "label": "requests in a full test run"},
   {"figure": "Total payload gzipped", "label": "bytes gzipped, in the run"},
   {"figure": "Server-side storage", "label": "bytes stored on a server"}
+ ],
+ "art/compare-bars.svg": [
+  {"figure": "Anveshana accuracy, head to head", "label": "anveshana"},
+  {"figure": "Sherlock accuracy, head to head", "label": "Sherlock"},
+  {"figure": "Maigret accuracy, head to head", "label": "Maigret"}
  ]
 }

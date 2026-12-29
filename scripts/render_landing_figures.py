@@ -292,9 +292,51 @@ def run_cost() -> str:
     return "\n".join(out) + "\n"
 
 
+# ------------------------------------------------------------- head to head
+
+def compare_bars() -> str:
+    path = os.path.join(ROOT, "tests", "results", "head-to-head-2026-12-27.json")
+    with open(path, encoding="utf-8") as fh:
+        scores = json.load(fh)["scores"]
+    tools = [("anveshana", "anveshana", ACCENT),
+             ("sherlock", "Sherlock", INK),
+             ("maigret", "Maigret", INK)]
+
+    card_w, card_h = 1040, 348
+    track_x, track_w, bar_h = 214, 640, 18
+    out = ['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d" '
+           'role="img" aria-labelledby="t">' % (card_w, card_h, card_w, card_h),
+           '<title id="t">The same handles put through this tool, Sherlock and Maigret on one '
+           'machine, drawn as the share of the checks each got right.</title>',
+           STYLE,
+           '<rect x=".5" y=".5" width="%d" height="%d" rx="10" fill="%s" stroke="%s"/>'
+           % (card_w - 1, card_h - 1, PAPER, LINE),
+           '<g><text class="k" x="30" y="40">share of the checks each tool got right</text></g>']
+
+    for i, (key, label, colour) in enumerate(tools):
+        y = 96 + i * 74
+        pct = float(scores[key]["accuracy"])
+        out.append('<text class="word" x="30" y="%d">%s</text>' % (y + 14, esc(label)))
+        out.append('<rect x="%d" y="%d" width="%d" height="%d" rx="3" fill="%s"/>'
+                   % (track_x, y, track_w, bar_h, SUNKEN))
+        out.append('<rect x="%d" y="%d" width="%.1f" height="%d" rx="3" fill="%s"/>'
+                   % (track_x, y, track_w * pct / 100.0, bar_h, colour))
+        out.append('<g><text class="stat" x="%d" y="%d">%.1f%%</text></g>'
+                   % (track_x + track_w + 26, y + 18, pct))
+
+    out.append('<text class="lab" x="30" y="%d" fill="%s">Each bar is the share of the checks '
+               'that tool got right, out of the rows it could score at all.</text>'
+               % (card_h - 46, MUTED))
+    out.append('<text class="lab" x="30" y="%d" fill="%s">COMPARISON.md carries the method, the '
+               'conditions and the rows this tool lost.</text>' % (card_h - 24, MUTED2))
+    out.append("</svg>")
+    return "\n".join(out) + "\n"
+
+
 DRAWINGS = {
     os.path.join("art", "check-matrix.svg"): check_matrix,
     os.path.join("art", "run-cost.svg"): run_cost,
+    os.path.join("art", "compare-bars.svg"): compare_bars,
 }
 
 
