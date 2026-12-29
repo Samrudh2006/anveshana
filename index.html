@@ -82,7 +82,7 @@ h1 em{font-style:normal;color:var(--ink)}
 .rail{margin:var(--sp-6) 0 0;padding:0;list-style:none;display:grid;grid-template-columns:repeat(5,1fr);position:relative}
 .rail:before{content:"";position:absolute;left:0;right:0;top:40px;height:1px;background:var(--line2)}
 .rail li{padding:0 var(--sp-4) 0 0;position:relative}
-.rail .big{display:block;font-family:var(--display);font-size:34px;line-height:1.15;background:var(--paper);position:relative;padding:0 10px 0 0;width:max-content}
+.rail .big{display:block;font-family:var(--display);font-size:var(--fs-7);line-height:1.15;background:var(--paper);position:relative;padding:0 10px 0 0;width:max-content}
 .rail h3{font-family:var(--sans);font-weight:600;font-size:var(--fs-3);margin:var(--sp-4) 0 var(--sp-2)}
 .rail p{margin:0;font-size:var(--fs-2);color:var(--soft)}
 
@@ -270,7 +270,7 @@ section[id]{scroll-margin-top:84px}
       <div class="src">src https://dns.google/resolve?name=example.com&amp;type=A &middot; 200 &middot; 41 ms &middot; 2026-12-24T07:02:14Z</div>
     </div>
     <details class="sys-more" style="max-width:640px"><summary>the rows behind this sheet, as the export writes them</summary>
-      <pre style="margin:var(--sp-3) 0 0;font-family:var(--mono);font-size:13.5px;line-height:1.7;color:var(--soft);overflow:auto">[{"label":"dns.a","value":"93.184.216.34","src":"https://dns.google/resolve?name=example.com&amp;type=A","status":200},
+      <pre style="margin:var(--sp-3) 0 0;font-family:var(--mono);font-size:var(--fs-1);line-height:1.7;color:var(--soft);overflow:auto">[{"label":"dns.a","value":"93.184.216.34","src":"https://dns.google/resolve?name=example.com&amp;type=A","status":200},
  {"label":"dns.aaaa","value":"2606:2800:220:1:248:1893:25c8","src":"https://cloudflare-dns.com/dns-query","status":200},
  {"label":"spf","value":"v=spf1 -all","src":"https://dns.google/resolve?name=example.com&amp;type=TXT","status":200},
  {"label":"dmarc","value":"p=reject; rua present","src":"https://dns.google/resolve?name=_dmarc.example.com&amp;type=TXT","status":200},
