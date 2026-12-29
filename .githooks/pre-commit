@@ -6,5 +6,9 @@
 # the edit the status output hides.
 #
 #   git config core.hooksPath .githooks    # once per clone; it was /dev/null in this one
+#
+# This file has to be committed 100755. Committed 100644 it is ignored in every
+# clone with "the hook was ignored because it is not set as executable", which is
+# how a hook that passes every test it is given can still never run.
 set -e
 python3 scripts/check_staged.py --intends-all
