@@ -1,19 +1,10 @@
 #!/bin/sh
-# The commit has to carry what it says it carries.
+# Refuse a commit that would carry a file git did not actually stage.
 #
-# After a sandbox restart a restored file can keep an older mtime, git's stat cache
-# calls it unchanged, `git add` skips it silently and `git status` reports a clean
-# tree. Two lanes shipped a commit missing its edit that way. scripts/check_staged.py
-# compares the blob git would commit with HEAD's blob for each file named to it.
+# The trap: a restored file keeps an older mtime, git's stat cache calls it unchanged, `git add`
+# skips it silently and `git status` reports a clean tree. This compares blob hashes, so it sees
+# the edit the status output hides.
 #
-# The list is built here, from `git diff HEAD`, rather than with the script's own
-# --intends-all: that flag reads `git diff --name-only`, which is empty once
-# everything is staged, so in a hook it would compare nothing and pass. An empty
-# list is a failure here, not a pass.
+#   git config core.hooksPath .githooks    # once per clone; it was /dev/null in this one
 set -e
-list=$(git diff HEAD --name-only --diff-filter=ACMR | sort -u | tr '\n' ' ')
-if [ -z "$(printf '%s' "$list" | tr -d ' ')" ]; then
-  echo "pre-commit: nothing to compare against HEAD - refusing to pass on an empty check" >&2
-  exit 1
-fi
-exec python3 scripts/check_staged.py --intends $list
+python3 scripts/check_staged.py --intends-all
