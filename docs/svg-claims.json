@@ -1,0 +1,11 @@
+{
+ "_comment": "The figures each SVG in this repository draws, by the name results/figures.json publishes them under. scripts/check_svg_claims.py reads this and fails on a drawn number no claim accounts for, and on a claim the SVG does not draw.",
+ "docs/img/anveshana-header.svg": [
+  "Handle services probed",
+  "Public endpoints queried",
+  "API keys required",
+  "Paid services used",
+  "Services in the accuracy run",
+  "Handle module accuracy"
+ ]
+}

@@ -41,7 +41,7 @@ LABELS = (
 SUB_LABELS = {
     "REAL AND INVENTED": [],
     "0 KEYS, 0 PAID": ["API keys required", "Paid services used"],
-    "TWO ADDED 27 DEC: UNSCORED": [],
+    "TWO ADDED AFTER THE RUN: UNSCORED": [],
 }
 
 
@@ -78,8 +78,8 @@ def main() -> int:
                 problems.append("the header says %s for %r; results/figures.json publishes %s"
                                 % (number, figure, published.get(figure)))
 
-    # "TWO ADDED 27 DEC: UNSCORED" is probed minus scored, and the words say it.
-    if "TWO ADDED 27 DEC: UNSCORED" in texts:
+    # "TWO ADDED AFTER THE RUN: UNSCORED" is probed minus scored, and the words say it.
+    if "TWO ADDED AFTER THE RUN: UNSCORED" in texts:
         try:
             unscored = int(published["Handle services probed"]) - int(published["Services in the accuracy run"])
         except (KeyError, ValueError):

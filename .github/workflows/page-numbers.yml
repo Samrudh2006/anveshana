@@ -75,5 +75,10 @@ jobs:
       - name: the README header draws the published figures
         run: python scripts/check_header_svg.py
 
+      # Every SVG in the repository, against docs/svg-claims.json: a drawn number no
+      # claim accounts for fails, and so does a claim the picture does not draw.
+      - name: every SVG draws only figures a claim names
+        run: python scripts/check_svg_claims.py --repo .
+
       - name: CI runs no check that the local runner cannot run
         run: python scripts/check_ci_parity.py
