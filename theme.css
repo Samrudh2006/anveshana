@@ -43,7 +43,11 @@
 :root{ --ok:#2F6B46; --bad:#A3301C; }
 
 @media (max-width:640px){
-  .hero .phone{ display:none; }
+  /* the hero used to show no picture at all on a phone: this figure is a 390px
+     screenshot of the console and it is the one image that belongs at this width,
+     so it stays. The register band under the modules is a wide decorative strip
+     that cannot be read at 390, and it goes. */
+  .hero .phone{ max-width:none; }
   .mods .artband{ display:none; }
 }
 
