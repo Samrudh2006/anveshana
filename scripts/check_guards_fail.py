@@ -251,6 +251,26 @@ CASES = [
 ]
 
 
+def stage_a_real_change(work: str) -> bool:
+    """One genuinely staged edit, so check_staged has an intended file to pass on.
+
+    check_staged refuses a file identical to HEAD and its --intends-all refuses an
+    empty list, so on a tree with nothing to commit its pass line is unreachable. That
+    is the state a CI checkout is in: the first version of this case passed on a dirty
+    landing tree and failed in CI for that reason. The setup stages one edit; the
+    mutation then adds a second, unstaged file, which is the fault.
+    """
+    with open(os.path.join(work, "ACCURACY.md"), "a", encoding="utf-8") as fh:
+        fh.write("\n")
+    return git(work, "add", "--", "ACCURACY.md").returncode == 0
+
+
+# A guard whose pass line needs a tree that is not pristine. Run before the clean check.
+SETUPS = {
+    "scripts/check_staged.py": stage_a_real_change,
+}
+
+
 def fresh_copy() -> str:
     work = tempfile.mkdtemp(prefix="guards-fail-")
     # .git comes too: several guards read history or the index, and without it they
@@ -318,6 +338,12 @@ def main(argv=None) -> int:
     try:
         for guard, extra, fault, mutate, needs_network in CASES:
             if args.only and args.only not in guard:
+                continue
+            setup = SETUPS.get(guard)
+            if setup and not setup(work):
+                print("FAIL %s the case's own setup did not apply" % guard)
+                failures += 1
+                restore(work)
                 continue
             clean, out = run(work, guard, extra)
             if clean != 0:
