@@ -32,6 +32,11 @@ Fixes in this copy, each one found in a real repository after the previous copy 
 
 The pass line counts what it examined and names any deletion, so a deletion is visible rather
 than silent.
+
+5. A mode-only comparison failed a clean tree wherever git cannot record modes at all: this
+   checkout is mounted with core.fileMode=false, so every file reads as 755 while the index
+   holds 644 and git calls the tree clean. With modes ignored, a chmod is not something the
+   commit could carry, so the comparison is skipped and the reason printed.
 """
 
 from __future__ import annotations
@@ -93,6 +98,21 @@ def mode_in_index(path: str) -> str | None:
 def mode_worktree(path: str) -> str:
     full = os.path.join(REPO, path)
     return "100755" if os.access(full, os.X_OK) else "100644"
+
+
+def filemode_ignored() -> bool:
+    """Whether git here refuses to record a mode change at all.
+
+    With core.fileMode=false - the setting on a filesystem that reports every file as
+    executable, which is how this checkout is mounted - a 644 file on disk is 755 and
+    git still calls the tree clean, because it cannot store the difference. Comparing
+    the two modes then fails a clean tree for something no commit could carry, which is
+    the guard reporting a fault that is not one. When git does record modes, the
+    comparison below is the guard doing its job.
+    """
+    setting = subprocess.run(["git", "-C", REPO, "config", "--get", "core.fileMode"],
+                             capture_output=True, text=True).stdout.strip().lower()
+    return setting == "false"
 
 
 def staged_deletion(path: str) -> bool:
@@ -215,7 +235,7 @@ def main(argv: list[str] | None = None) -> int:
             # file executable - which is exactly how a hook arrives non-executable.
             head_mode = mode_at_head(path)
             work_mode = mode_worktree(path)
-            if head_mode and work_mode != head_mode:
+            if head_mode and work_mode != head_mode and not filemode_ignored():
                 if mode_in_index(path) != work_mode:
                     problems.append(
                         "%s changed mode only (%s -> %s) and that mode is not staged"
