@@ -45,6 +45,14 @@ POINTER = re.compile(r"([A-Za-z_][\w-]*)((?:\[\d+\])*)")
 SOURCE_HEADER = re.compile(r"read from|source", re.I)
 
 
+# The ref this repository's own files are read at: HEAD, not origin/main.
+# On a push to the base branch origin/main is the commit *before* this one, so the
+# commit that fixes a stale row would be checked against the version that still has
+# it and could never pass. A sibling repository is still read at its pin - a number
+# checked against a newer commit than the one drawn is stale in the other direction.
+WORKTREE = "HEAD"
+
+
 def git(repo: str, *args: str) -> str:
     result = subprocess.run(["git", "-C", repo] + list(args), capture_output=True, text=True)
     if result.returncode != 0:
@@ -141,7 +149,8 @@ def walk(doc, pointer: str):
 def pin_of(repo: str, other: str) -> str | None:
     for path in ("figures.json", "results/figures.json"):
         try:
-            doc = json.loads(git(repo, "show", "origin/main:%s" % path))
+            # this repository's own pin file, at the commit being checked
+            doc = json.loads(git(repo, "show", "%s:%s" % (WORKTREE, path)))
         except (SystemExit, ValueError):
             continue
         spec = (doc.get("tools") or {}).get(other) or {}
@@ -156,7 +165,7 @@ def source_numbers(repo: str, name: str, path: str, pointer: str, cache: dict) -
     if key in cache:
         return cache[key]
     target = repo
-    ref = "origin/main"
+    ref = WORKTREE
     # A lane that writes "phishscope/weights.json" inside phishscope means weights.json: the
     # path repeats the repository it is already in. Strip it rather than resolve a doubled path.
     own = os.path.basename(repo.rstrip("/"))
@@ -220,7 +229,7 @@ def rows_of(text: str):
         yield ("row", header, cells)
 
 
-def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
+def check(repo: str, ref: str = WORKTREE) -> tuple[list[str], int, int]:
     text = git(repo, "show", "%s:README.md" % ref)
     problems: list[str] = []
     cache: dict = {}
@@ -355,7 +364,8 @@ def check(repo: str, ref: str = "origin/main") -> tuple[list[str], int, int]:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repo", default=".")
-    ap.add_argument("--ref", default="origin/main", help="git ref to read (default origin/main)")
+    ap.add_argument("--ref", default=WORKTREE,
+                    help="git ref to read this repository at (default HEAD; a sibling is read at its pin)")
     args = ap.parse_args(argv)
     repo = os.path.abspath(args.repo)
     name = os.path.basename(repo.rstrip("/"))
