@@ -119,6 +119,62 @@ def resolve(rel: str, key: str):
     return resolve_markdown(body, key)
 
 
+# The note a figure carries is not written here. It is the condition that belongs to
+# the number, copied verbatim from the file that states it: the third cell of the
+# figure's row in FACTS.md, or a cell of ACCURACY.md's table for the accuracy run.
+# A hub that prints these figures copies the note at the pin and checks it is a
+# substring of the record, so a note cannot describe a run other than the one the
+# value came from. A figure with no condition worth stating carries an empty note,
+# which is honest; a sentence invented to fill the field is not.
+ACCURACY_NOTE = {
+    "Handle module accuracy": "correct verdicts over scored checks",
+    "Handle module precision": "of the accounts the tool reported, how many the profile page confirmed",
+    "Handle module recall": "of the accounts that exist, how many the tool found",
+    "Scored checks": "the rest were unverifiable or the service errored",
+    "Checks run": "144 rows are committed",
+    "True positives": "accounts the tool found that exist, and absences it reported that are absent",
+    "True negatives": "accounts the tool found that exist, and absences it reported that are absent",
+    "Unverifiable checks": "the profile page could not settle the question either way",
+    "Errored checks": "the rest were unverifiable or the service errored",
+    "Services in the accuracy run": "The accuracy numbers above were measured on **12 services**",
+}
+
+
+def facts_note(row: str) -> str:
+    """The third cell of the row in FACTS.md, verbatim, or empty."""
+    for line in read("FACTS.md").splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = [c.strip() for c in line.strip().strip("|").split("|")]
+        if len(cells) >= 3 and cells[0] == row:
+            return cells[2]
+    return ""
+
+
+# The comparison figures are conditions from COMPARISON.md, not ACCURACY.md: a note
+# has to come from the file that ran the measurement it describes.
+COMPARISON_NOTE = (
+    "A 10-second timeout on every request, 10 concurrent connections, one egress with "
+    "no proxy and no browser bypass"
+)
+COMPARISON_FIGURES = {"Anveshana accuracy, head to head", "Sherlock accuracy, head to head",
+                      "Maigret accuracy, head to head"}
+
+
+def note_for(name: str, rel: str) -> str:
+    if rel == "FACTS.md":
+        return facts_note(name)
+    if name in COMPARISON_FIGURES:
+        return COMPARISON_NOTE
+    return ACCURACY_NOTE.get(name, "")
+
+
+def note_source(name: str, rel: str) -> str:
+    if rel == "FACTS.md":
+        return "FACTS.md"
+    return "COMPARISON.md" if name in COMPARISON_FIGURES else "ACCURACY.md"
+
+
 def display(value) -> str:
     if isinstance(value, bool):
         return "true" if value else "false"
@@ -131,7 +187,7 @@ def display(value) -> str:
 
 def build() -> dict:
     figures = []
-    for name, rel, keys, note in FIGURES:
+    for name, rel, keys, _authored in FIGURES:
         values = [resolve(rel, key) for key in keys]
         if any(v is None for v in values):
             raise SystemExit("figures: %r names a key that is not in %s: %s" % (name, rel, keys))
@@ -141,24 +197,22 @@ def build() -> dict:
             "value": display(computed),
             "file": rel,
             "keys": keys,
-            "note": note,
+            "note": note_for(name, rel),
             "derivable": True,
+            "hub_name": HUB_NAME.get(name, name),
         }
-        if name in HUB_NAME:
-            entry["hub_name"] = HUB_NAME[name]
         figures.append(entry)
-    for name, value, rel, note in SUPERSEDED:
+    for name, value, rel, _authored in SUPERSEDED:
         entry = {
             "name": name,
             "value": value,
             "file": rel,
             "keys": [],
             "computed": None,
-            "note": note,
+            "note": "first run of this test, earlier on 24 December, published 95.0% accuracy and 82.4% recall over 60 scored checks",
             "derivable": False,
+            "hub_name": HUB_NAME.get(name, name),
         }
-        if name in HUB_NAME:
-            entry["hub_name"] = HUB_NAME[name]
         figures.append(entry)
     record = json.loads(read(RECORD))["summary"]
     return {
@@ -190,6 +244,14 @@ def check() -> int:
         if match.get("file") != figure["file"]:
             problems.append("%r publishes file %s; it is read from %s"
                             % (figure["name"], match.get("file"), figure["file"]))
+        if match.get("note") != figure["note"]:
+            problems.append("%r publishes note %r; the record says %r"
+                            % (figure["name"], match.get("note"), figure["note"]))
+        if figure["note"]:
+            source = note_source(figure["name"], figure["file"])
+            if figure["note"].replace("**", "") not in read(source).replace("**", ""):
+                problems.append("%r carries a note that is not a substring of %s: %r"
+                                % (figure["name"], source, figure["note"]))
         if match.get("hub_name") != figure.get("hub_name"):
             problems.append("%r publishes hub_name %r; it should be %r"
                             % (figure["name"], match.get("hub_name"), figure.get("hub_name")))

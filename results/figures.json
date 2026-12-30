@@ -11,8 +11,9 @@
    "keys": [
     "summary.accuracy"
    ],
-   "note": "correct verdicts over the scored checks",
-   "derivable": true
+   "note": "correct verdicts over scored checks",
+   "derivable": true,
+   "hub_name": "Handle module accuracy"
   },
   {
    "name": "Handle module precision",
@@ -21,8 +22,9 @@
    "keys": [
     "summary.precision"
    ],
-   "note": "of the accounts reported, the profile page confirmed",
-   "derivable": true
+   "note": "of the accounts the tool reported, how many the profile page confirmed",
+   "derivable": true,
+   "hub_name": "Handle module precision"
   },
   {
    "name": "Handle module recall",
@@ -31,7 +33,7 @@
    "keys": [
     "summary.recall"
    ],
-   "note": "of the accounts that exist, the tool found",
+   "note": "of the accounts that exist, how many the tool found",
    "derivable": true,
    "hub_name": "Username recall"
   },
@@ -42,7 +44,7 @@
    "keys": [
     "summary.scored"
    ],
-   "note": "the checks a profile page could settle",
+   "note": "the rest were unverifiable or the service errored",
    "derivable": true,
    "hub_name": "Checks that can be scored"
   },
@@ -53,8 +55,9 @@
    "keys": [
     "summary.checksRun"
    ],
-   "note": "every check the harness attempted",
-   "derivable": true
+   "note": "144 rows are committed",
+   "derivable": true,
+   "hub_name": "Checks run"
   },
   {
    "name": "True positives",
@@ -63,8 +66,9 @@
    "keys": [
     "summary.tp"
    ],
-   "note": "accounts the tool found that exist",
-   "derivable": true
+   "note": "accounts the tool found that exist, and absences it reported that are absent",
+   "derivable": true,
+   "hub_name": "True positives"
   },
   {
    "name": "True negatives",
@@ -73,8 +77,9 @@
    "keys": [
     "summary.tn"
    ],
-   "note": "absences the tool reported that are absent",
-   "derivable": true
+   "note": "accounts the tool found that exist, and absences it reported that are absent",
+   "derivable": true,
+   "hub_name": "True negatives"
   },
   {
    "name": "Unverifiable checks",
@@ -84,7 +89,8 @@
     "summary.unverifiable"
    ],
    "note": "the profile page could not settle the question either way",
-   "derivable": true
+   "derivable": true,
+   "hub_name": "Unverifiable checks"
   },
   {
    "name": "Errored checks",
@@ -93,8 +99,9 @@
    "keys": [
     "summary.toolErrors"
    ],
-   "note": "rate limits and refusals, reported as failed checks, never as absence",
-   "derivable": true
+   "note": "the rest were unverifiable or the service errored",
+   "derivable": true,
+   "hub_name": "Errored checks"
   },
   {
    "name": "Handle services probed",
@@ -103,8 +110,9 @@
    "keys": [
     "Handle services probed"
    ],
-   "note": "every service whose public API answers without a key",
-   "derivable": true
+   "note": "`assets/core/username.js` SITES: every service whose public API answers without a key; `tests/results/services-probe.json` is the probe of all fourteen on both sides",
+   "derivable": true,
+   "hub_name": "Handle services probed"
   },
   {
    "name": "Services in the accuracy run",
@@ -113,8 +121,9 @@
    "keys": [
     "summary.services"
    ],
-   "note": "the services the accuracy run scored",
-   "derivable": true
+   "note": "The accuracy numbers above were measured on **12 services**",
+   "derivable": true,
+   "hub_name": "Services in the accuracy run"
   },
   {
    "name": "Paid services used",
@@ -124,7 +133,8 @@
     "Paid services used"
    ],
    "note": "every endpoint is free and keyless",
-   "derivable": true
+   "derivable": true,
+   "hub_name": "Paid services used"
   },
   {
    "name": "Modules",
@@ -133,8 +143,9 @@
    "keys": [
     "Modules"
    ],
-   "note": "the six the console lists and the landing page counts; an ASN lookup runs inside the IP module",
-   "derivable": true
+   "note": "the six the console lists and the landing page counts: domain, email, phone, IP, handle, image. An ASN lookup runs inside the IP module and is not counted separately.",
+   "derivable": true,
+   "hub_name": "Modules"
   },
   {
    "name": "Public endpoints queried",
@@ -143,8 +154,9 @@
    "keys": [
     "Public endpoints queried"
    ],
-   "note": "grep over assets/, keeping the endpoints the tool fetches from",
-   "derivable": true
+   "note": "`grep -rhoE 'https://[a-z0-9.-]+' assets/` and keeping only endpoints the tool fetches from",
+   "derivable": true,
+   "hub_name": "Public endpoints queried"
   },
   {
    "name": "API keys required",
@@ -154,7 +166,8 @@
     "API keys required"
    ],
    "note": "no request carries a key, a token or a cookie",
-   "derivable": true
+   "derivable": true,
+   "hub_name": "API keys required"
   },
   {
    "name": "Source requests in a full test run",
@@ -163,8 +176,9 @@
    "keys": [
     "Source requests in a full test run"
    ],
-   "note": "npm test, summed across the subjects",
-   "derivable": true
+   "note": "`npm test`, summed across domain, email, phone, handle and IP subjects",
+   "derivable": true,
+   "hub_name": "Source requests in a full test run"
   },
   {
    "name": "Total payload gzipped",
@@ -173,8 +187,9 @@
    "keys": [
     "Total payload gzipped"
    ],
-   "note": "gzip -9 over the first-party files and the vendored libraries",
-   "derivable": true
+   "note": "`gzip -9` over the same set",
+   "derivable": true,
+   "hub_name": "Total payload gzipped"
   },
   {
    "name": "Server-side storage",
@@ -183,8 +198,9 @@
    "keys": [
     "Server-side storage"
    ],
-   "note": "there is no backend; cases live in the browser",
-   "derivable": true
+   "note": "there is no backend; cases live in the browser's local storage",
+   "derivable": true,
+   "hub_name": "Server-side storage"
   },
   {
    "name": "Anveshana accuracy, head to head",
@@ -193,8 +209,9 @@
    "keys": [
     "scores.anveshana.accuracy"
    ],
-   "note": "the same twelve handles through this tool, Sherlock and Maigret on one machine",
-   "derivable": true
+   "note": "A 10-second timeout on every request, 10 concurrent connections, one egress with no proxy and no browser bypass",
+   "derivable": true,
+   "hub_name": "Anveshana accuracy, head to head"
   },
   {
    "name": "Sherlock accuracy, head to head",
@@ -203,8 +220,9 @@
    "keys": [
     "scores.sherlock.accuracy"
    ],
-   "note": "its two misses are Hacker News accounts that never posted, where its API answers null",
-   "derivable": true
+   "note": "A 10-second timeout on every request, 10 concurrent connections, one egress with no proxy and no browser bypass",
+   "derivable": true,
+   "hub_name": "Sherlock accuracy, head to head"
   },
   {
    "name": "Maigret accuracy, head to head",
@@ -213,8 +231,9 @@
    "keys": [
     "scores.maigret.accuracy"
    ],
-   "note": "over the 45 of 59 rows it could check; the rest were rate limits and a challenge, not wrong verdicts",
-   "derivable": true
+   "note": "A 10-second timeout on every request, 10 concurrent connections, one egress with no proxy and no browser bypass",
+   "derivable": true,
+   "hub_name": "Maigret accuracy, head to head"
   },
   {
    "name": "Accuracy before the profile-page fallback",
@@ -222,7 +241,7 @@
    "file": "ACCURACY.md",
    "keys": [],
    "computed": null,
-   "note": "the first run, 24 December, published 95.0% accuracy and 82.4% recall over 60 scored checks; the current run is 100.0% over 59, after two real fixes and a measurement that stopped counting unverifiable wins as wins",
+   "note": "first run of this test, earlier on 24 December, published 95.0% accuracy and 82.4% recall over 60 scored checks",
    "derivable": false,
    "hub_name": "Accuracy before the fix"
   }
