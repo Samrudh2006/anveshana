@@ -14,6 +14,14 @@ file git reports as clean differs. Ordinary unstaged edits are not failures - gi
 reports those itself - so they are skipped by name, and the coverage line says how
 many were skipped.
 
+The trap will not reproduce on a default checkout, and that is worth knowing before
+anyone tries to prove this guard by hand: a write always changes ctime, git's stat
+cache sees it, and git re-hashes the file itself - so `git status` reports the edit
+and this guard never gets the case it exists for. Setting core.trustctime=false is
+what makes the stale stat stick, and it is what the fail case in
+scripts/check_guards_fail.py sets in its own copy before planting the same-size
+edit. Without that line the case reports that it changed nothing rather than passing.
+
 A checkout that stores CRLF on disk for a blob that holds LF - a Windows clone
 with core.autocrlf=true - would otherwise look like an edit on every text file, so
 the comparison falls back to a hash of the file with CRLF normalised to LF. The
