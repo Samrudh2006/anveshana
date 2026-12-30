@@ -40,6 +40,7 @@ def run_record() -> str:
 
 RECORD = run_record()
 HEAD_TO_HEAD = "tests/results/head-to-head-2026-12-27.json"
+ORACLE = "tests/results/bluesky-oracle-2026-12-30.json"
 
 # (name, file, keys, note). The value is read from the file, never typed here.
 FIGURES = [
@@ -67,6 +68,12 @@ FIGURES = [
      "its two misses are Hacker News accounts that never posted, where its API answers null"),
     ("Maigret accuracy, head to head", HEAD_TO_HEAD, ["scores.maigret.accuracy"],
      "over the 45 of 59 rows it could check; the rest were rate limits and a challenge, not wrong verdicts"),
+    ("Checks settled since the run", ORACLE, ["summary.settled"],
+     "Twelve of those are settled now"),
+    ("Scorable checks after the Bluesky oracle", ORACLE, ["summary.scorable_total"],
+     "That takes the scorable set from 59 to 71 of 144"),
+    ("Bluesky oracle agreement", ORACLE, ["summary.agreement"],
+     "all twelve agree with what the tool reported"),
 ]
 
 # A figure that is superseded on purpose, kept because the correction is the point:

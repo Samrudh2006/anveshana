@@ -236,6 +236,39 @@
    "hub_name": "Maigret accuracy, head to head"
   },
   {
+   "name": "Checks settled since the run",
+   "value": "12",
+   "file": "tests/results/bluesky-oracle-2026-12-30.json",
+   "keys": [
+    "summary.settled"
+   ],
+   "note": "",
+   "derivable": true,
+   "hub_name": "Checks settled since the run"
+  },
+  {
+   "name": "Scorable checks after the Bluesky oracle",
+   "value": "71",
+   "file": "tests/results/bluesky-oracle-2026-12-30.json",
+   "keys": [
+    "summary.scorable_total"
+   ],
+   "note": "",
+   "derivable": true,
+   "hub_name": "Scorable checks after the Bluesky oracle"
+  },
+  {
+   "name": "Bluesky oracle agreement",
+   "value": "12/12",
+   "file": "tests/results/bluesky-oracle-2026-12-30.json",
+   "keys": [
+    "summary.agreement"
+   ],
+   "note": "",
+   "derivable": true,
+   "hub_name": "Bluesky oracle agreement"
+  },
+  {
    "name": "Accuracy before the profile-page fallback",
    "value": "95.0%",
    "file": "ACCURACY.md",

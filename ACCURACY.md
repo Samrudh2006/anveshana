@@ -15,6 +15,20 @@ checked or re-run rather than believed.
 | True positives / true negatives | 19 / 40 | accounts the tool found that exist, and absences it reported that are absent |
 | Unverifiable | 74 | the profile page could not settle the question either way |
 
+## What has been settled since
+
+The run above left 74 checks unscored because the profile page cannot settle them.
+Twelve of those are settled now. Bluesky answers about its own accounts through an
+endpoint the module does not use for its verdict - the module resolves a handle
+through identity, this asks the public AppView for the profile record - and all
+twelve agree with what the tool reported: two accounts found, ten absences, no
+disagreement. That takes the scorable set from 59 to 71 of 144.
+
+`tests/results/bluesky-oracle-2026-12-30.json` holds the twelve answers, the method
+and the command that reproduces them. The other 62 stay unscored: six services
+render the same shell for any handle, and the API the module queries is not an
+independent path to the same question.
+
 ## What this run covers, and what it does not
 
 The accuracy numbers above were measured on **12 services**, the set that existed on 25 December.
