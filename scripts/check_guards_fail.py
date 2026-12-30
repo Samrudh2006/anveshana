@@ -166,13 +166,20 @@ def same_size_edit(path: str, old: str, new: str):
 
 
 def ignore_file_mode():
-    """Make git start recording file modes again, so the mode-only branch can fire.
+    """Make a mode-only change real in a copy where git cannot record modes.
 
-    This checkout is mounted where every file reads as executable and core.fileMode is
-    false, so git cannot store a mode change and check_staged.py's mode branch never
-    runs. Turning the setting back on inside the copy is the only way to reach it.
+    This checkout is mounted so every file reads as executable while the index holds
+    644, and core.fileMode is false, so check_staged.py's mode branch never runs. A CI
+    checkout is the opposite: real 644 files, so flipping the setting alone changes
+    nothing. The mutation does both - turns the setting back on and makes one tracked
+    file executable - so the branch fires on either kind of tree.
     """
     def mutate(work: str) -> bool:
+        target = os.path.join(work, "index.html")
+        mode = os.stat(target).st_mode
+        os.chmod(target, mode | 0o111)
+        if not os.access(target, os.X_OK):
+            return False
         if git(work, "config", "core.fileMode", "true").returncode != 0:
             return False
         return git(work, "config", "--get", "core.fileMode").stdout.strip() == "true"
