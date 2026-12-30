@@ -49,6 +49,11 @@ async function pageVerdict(site, handle) {
   // page cannot settle, so it gets its own verdict rather than being folded into
   // "unverifiable" or into either answer. mastodon.social/@torvalds is the case
   // that taught this: the API returns a record, the page returns 410.
+  // State of this branch: it has not fired in a committed record yet. The case
+  // that motivates it is in tests/results/mastodon-disagreement-2026-12-30.json,
+  // and the first run after this change is the one that proves it. Run the harness
+  // before anything else next time, deliberately, because a new record changes the
+  // headline numbers and every guard that reads them.
   if (res.status === 410) return 'page-gone';
   if (res.status !== 200) return 'unverifiable';
   const body = res.text.toLowerCase();
