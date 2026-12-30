@@ -44,6 +44,12 @@ async function pageVerdict(site, handle) {
   const res = await fetchText(url, { timeout: 15000, headers: { 'user-agent': UA, accept: 'text/html' } });
   if (res.error) return 'unverifiable';
   if (rule.absentStatus.includes(res.status)) return 'absent';
+  // A 410 is not a 404 and not a profile: the service is saying the page was
+  // here and is gone. That is a disagreement with the API, not a question the
+  // page cannot settle, so it gets its own verdict rather than being folded into
+  // "unverifiable" or into either answer. mastodon.social/@torvalds is the case
+  // that taught this: the API returns a record, the page returns 410.
+  if (res.status === 410) return 'page-gone';
   if (res.status !== 200) return 'unverifiable';
   const body = res.text.toLowerCase();
   for (const marker of rule.absentText) {
@@ -76,12 +82,20 @@ for (const handle of HANDLES) {
 }
 process.stdout.write('\n');
 
-const scored = rows.filter((r) => r.tool !== 'error' && r.truth !== 'unverifiable');
+// A disagreement is reported, not scored: the record exists and the public page
+// is gone, so neither "exists" nor "absent" is the honest answer.
+const disagreements = rows.filter((r) => r.truth === 'page-gone');
+const scored = rows.filter((r) => r.tool !== 'error' && r.truth !== 'unverifiable' && r.truth !== 'page-gone');
 const tp = scored.filter((r) => r.tool === 'exists' && r.truth === 'exists').length;
 const fp = scored.filter((r) => r.tool === 'exists' && r.truth === 'absent').length;
 const fn = scored.filter((r) => r.tool === 'absent' && r.truth === 'exists').length;
 const tn = scored.filter((r) => r.tool === 'absent' && r.truth === 'absent').length;
 
+if (disagreements.length) {
+  console.log('disagreements (the record exists, the public page is gone):');
+  for (const d of disagreements) console.log(`  ${d.site} ${d.handle}  tool said ${d.tool}, page said 410`);
+  console.log('');
+}
 const pct = (n, d) => (d ? `${((100 * n) / d).toFixed(1)}%` : 'n/a');
 const summary = {
   date: new Date().toISOString().slice(0, 10),
@@ -91,7 +105,8 @@ const summary = {
   services: SITES.length,
   checksRun: rows.length,
   scored: scored.length,
-  unverifiable: rows.length - scored.length - rows.filter((r) => r.tool === 'error').length,
+  unverifiable: rows.length - scored.length - rows.filter((r) => r.tool === 'error').length - disagreements.length,
+  disagreements: disagreements.length,
   toolErrors: rows.filter((r) => r.tool === 'error').length,
   tp, fp, fn, tn,
   precision: pct(tp, tp + fp),

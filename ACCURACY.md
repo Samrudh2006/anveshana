@@ -3,6 +3,15 @@
 The username module's own accuracy, measured on 2026-12-25 and re-run on 2026-12-26, which reproduced every count below. The run's 144 rows are committed at `tests/results/accuracy-2026-12-26.json`, so each number here is recomputed from a record rather than retyped. Sample, method and raw data are below, so the number can be
 checked or re-run rather than believed.
 
+## What a verdict means
+
+**Exists** means the service's own API returned a record for the handle. That is
+what the tool checks, and it is the definition every number here rests on. It is
+not a claim that the profile page loads: mastodon.social returns a record for
+`torvalds` and a 410 for `mastodon.social/@torvalds`, and the two are reported as a
+disagreement rather than resolved into one answer, because the disagreement is the
+finding.
+
 ## The number
 
 | Measure | Value | What it means |
