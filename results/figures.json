@@ -237,36 +237,36 @@
   },
   {
    "name": "Checks settled since the run",
-   "value": "12",
-   "file": "tests/results/bluesky-oracle-2026-12-30.json",
+   "value": "24",
+   "file": "tests/results/oracles-2026-12-30.json",
    "keys": [
-    "summary.settled"
+    "settled"
    ],
-   "note": "",
+   "note": "Twenty-four of those are settled now",
    "derivable": true,
    "hub_name": "Checks settled since the run"
   },
   {
-   "name": "Scorable checks after the Bluesky oracle",
-   "value": "71",
-   "file": "tests/results/bluesky-oracle-2026-12-30.json",
+   "name": "Scorable checks after the oracles",
+   "value": "83",
+   "file": "tests/results/oracles-2026-12-30.json",
    "keys": [
-    "summary.scorable_total"
+    "scorable_total"
    ],
-   "note": "",
+   "note": "That takes the scorable set from 59 to 83 of 144",
    "derivable": true,
-   "hub_name": "Scorable checks after the Bluesky oracle"
+   "hub_name": "Scorable checks after the oracles"
   },
   {
-   "name": "Bluesky oracle agreement",
-   "value": "12/12",
-   "file": "tests/results/bluesky-oracle-2026-12-30.json",
+   "name": "Oracle agreement",
+   "value": "24/24",
+   "file": "tests/results/oracles-2026-12-30.json",
    "keys": [
-    "summary.agreement"
+    "agreement"
    ],
-   "note": "",
+   "note": "all twenty-four agree with what the tool reported",
    "derivable": true,
-   "hub_name": "Bluesky oracle agreement"
+   "hub_name": "Oracle agreement"
   },
   {
    "name": "Accuracy before the profile-page fallback",

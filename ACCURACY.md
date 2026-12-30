@@ -18,16 +18,26 @@ checked or re-run rather than believed.
 ## What has been settled since
 
 The run above left 74 checks unscored because the profile page cannot settle them.
-Twelve of those are settled now. Bluesky answers about its own accounts through an
-endpoint the module does not use for its verdict - the module resolves a handle
-through identity, this asks the public AppView for the profile record - and all
-twelve agree with what the tool reported: two accounts found, ten absences, no
-disagreement. That takes the scorable set from 59 to 71 of 144.
+Twenty-four of those are settled now, each against a route the module does not take,
+and all twenty-four agree with what the tool reported.
 
-`tests/results/bluesky-oracle-2026-12-30.json` holds the twelve answers, the method
-and the command that reproduces them. The other 62 stay unscored: six services
-render the same shell for any handle, and the API the module queries is not an
-independent path to the same question.
+- **Bluesky, 12 checks.** The module resolves a handle through identity; this asks
+  the public AppView for the profile record, which answers 200 with a DID or 400
+  "Profile not found". Two accounts found, ten absences, no disagreement.
+- **dev.to, 12 checks.** The module asks the API; this asks for the profile page,
+  which answers 200 with the account's name or 404. Four accounts found, eight
+  absences, no disagreement.
+
+That takes the scorable set from 59 to 83 of 144. `tests/results/oracles-2026-12-30.json`
+holds both, with the command for each, and each oracle has its own file beside it.
+
+The other 50 stay unscored, and the reason is written down rather than left as a
+number: gitlab's page answers 200 for a real handle and a Cloudflare challenge for an
+invented one, codeberg's page did not answer from this network at all, npm's site
+answers a challenge and its registry user document wants authentication, and
+stackoverflow's only public lookup is a fuzzy name search that cannot say an account
+does not exist. For those, the API the module queries is the tool's own path to the
+answer, and scoring the tool against its own path is not a measurement.
 
 ## What this run covers, and what it does not
 

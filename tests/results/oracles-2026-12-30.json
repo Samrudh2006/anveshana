@@ -1,0 +1,44 @@
+{
+ "_comment": "Every check the 2026-12-26 accuracy run could not score and that has since been settled against a route the module does not take. One file so the totals cannot drift apart: each oracle is a row here and a file of its own.",
+ "date": "2026-12-30",
+ "checks_run": 144,
+ "scored_before": 59,
+ "settled": 24,
+ "scorable_total": 83,
+ "still_unscorable": 61,
+ "agreement": "24/24",
+ "oracles": [
+  {
+   "site": "bluesky",
+   "file": "tests/results/bluesky-oracle-2026-12-30.json",
+   "settled": 12,
+   "agreement": "12/12",
+   "route": "the public AppView's profile record, against the module's identity lookup"
+  },
+  {
+   "site": "devto",
+   "file": "tests/results/devto-oracle-2026-12-30.json",
+   "settled": 12,
+   "agreement": "12/12",
+   "route": "the profile page, against the module's API lookup"
+  }
+ ],
+ "not_settled": [
+  {
+   "site": "gitlab",
+   "why": "the profile page answers 200 for a real handle and a Cloudflare challenge, not a 404, for an invented one, so it cannot tell the two apart from this network"
+  },
+  {
+   "site": "codeberg",
+   "why": "the profile page did not answer from this network at all; the API is the module's own route"
+  },
+  {
+   "site": "npm",
+   "why": "the site answers a Cloudflare challenge, and the registry's user document requires authentication"
+  },
+  {
+   "site": "stackoverflow",
+   "why": "the only public lookup is a fuzzy name search, which cannot say an account does not exist"
+  }
+ ]
+}
