@@ -74,6 +74,10 @@ FIGURES = [
      "That takes the scorable set from 59 to 83 of 144"),
     ("Oracle agreement", ORACLE, ["agreement"],
      "all twenty-four agree with what the tool reported"),
+    ("Accuracy over the scorable set", ORACLE, ["accuracy"],
+     "Twenty-four of those are settled now"),
+    ("Unverifiable checks remaining", ORACLE, ["unverifiable_remaining"],
+     "The other 50 stay unscored"),
 ]
 
 # A figure that is superseded on purpose, kept because the correction is the point:
@@ -147,6 +151,8 @@ ACCURACY_NOTE = {
     "Checks settled since the run": "Twenty-four of those are settled now",
     "Scorable checks after the oracles": "That takes the scorable set from 59 to 83 of 144",
     "Oracle agreement": "all twenty-four agree with what the tool reported",
+    "Accuracy over the scorable set": "Twenty-four of those are settled now",
+    "Unverifiable checks remaining": "The other 50 stay unscored",
 }
 
 

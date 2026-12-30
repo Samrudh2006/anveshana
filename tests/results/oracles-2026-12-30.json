@@ -1,5 +1,5 @@
 {
- "_comment": "Every check the 2026-12-26 accuracy run could not score and that has since been settled against a route the module does not take. One file so the totals cannot drift apart: each oracle is a row here and a file of its own.",
+ "_comment": "Every check the 2026-12-26 accuracy run could not score and that has since been settled against a route the module does not take. One file so the totals cannot drift apart: each oracle is a row here and a file of its own. The totals across the run and both oracles: 25 true positives and 58 true negatives over 83 scored checks, no false positive and no false negative.",
  "date": "2026-12-30",
  "checks_run": 144,
  "scored_before": 59,
@@ -40,5 +40,13 @@
    "site": "stackoverflow",
    "why": "the only public lookup is a fuzzy name search, which cannot say an account does not exist"
   }
- ]
+ ],
+ "scored_total": 83,
+ "tp": 25,
+ "tn": 58,
+ "fp": 0,
+ "fn": 0,
+ "accuracy": "100.0%",
+ "unverifiable_remaining": 50,
+ "not_scored_total": 61
 }

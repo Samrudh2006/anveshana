@@ -269,6 +269,28 @@
    "hub_name": "Oracle agreement"
   },
   {
+   "name": "Accuracy over the scorable set",
+   "value": "100.0%",
+   "file": "tests/results/oracles-2026-12-30.json",
+   "keys": [
+    "accuracy"
+   ],
+   "note": "Twenty-four of those are settled now",
+   "derivable": true,
+   "hub_name": "Accuracy over the scorable set"
+  },
+  {
+   "name": "Unverifiable checks remaining",
+   "value": "50",
+   "file": "tests/results/oracles-2026-12-30.json",
+   "keys": [
+    "unverifiable_remaining"
+   ],
+   "note": "The other 50 stay unscored",
+   "derivable": true,
+   "hub_name": "Unverifiable checks remaining"
+  },
+  {
    "name": "Accuracy before the profile-page fallback",
    "value": "95.0%",
    "file": "ACCURACY.md",
