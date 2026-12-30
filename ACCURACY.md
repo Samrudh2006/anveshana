@@ -31,6 +31,17 @@ and all twenty-four agree with what the tool reported.
 That takes the scorable set from 59 to 83 of 144. `tests/results/oracles-2026-12-30.json`
 holds both, with the command for each, and each oracle has its own file beside it.
 
+The twelve codeforces checks are a third case, and not the same one: eleven errors
+and one unverifiable, all from one address. They answer today. Twelve requests at two
+seconds apart, over 27 seconds, returned one account and eleven absences with no
+challenge, and the profile page returns a Cloudflare challenge for every handle, so
+the API is the only working route and it is the route the module takes. They stay
+unscorable for that reason, and the record in
+`tests/results/codeforces-recheck-2026-12-30.json` says so with the pacing that
+produced the answers. The pacing is not a tuning knob: the service rate-limits, and a
+loop that shortens it gets the address blocked, which turns eleven failed checks into
+twelve failed checks and a worse problem.
+
 The other 50 stay unscored, and the reason is written down rather than left as a
 number: gitlab's page answers 200 for a real handle and a Cloudflare challenge for an
 invented one, codeberg's page did not answer from this network at all, npm's site

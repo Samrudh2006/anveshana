@@ -1,0 +1,94 @@
+{
+ "_comment": "A recheck of the twelve codeforces checks the 2026-12-26 run could not answer: eleven errors and one unverifiable, all from one address. This does not score them. It records what the service answers today, at what pace, and why the checks still cannot be scored.",
+ "date": "2026-12-30",
+ "site": "codeforces",
+ "handles": 12,
+ "conditions": {
+  "endpoint": "https://codeforces.com/api/user.info?handles=<handle>",
+  "requests": 12,
+  "spacing_seconds": 2,
+  "window_seconds": 27,
+  "challenge_seen": false,
+  "profile_page": "403 Cloudflare challenge for every handle tried, so the page is not a route to the truth from this address"
+ },
+ "answered": 12,
+ "exists": 1,
+ "absent": 11,
+ "scorable": false,
+ "why_not_scorable": "the API is the route the module itself uses, so it cannot be the independent truth; the profile page, which would be independent, is challenged from this address",
+ "how_to_reproduce": "for each handle, two seconds apart: curl -s -w '%{http_code}' 'https://codeforces.com/api/user.info?handles=<handle>' - 200 with status OK means the account exists, 400 with 'User with handle ... not found' means it does not. Do not shorten the spacing: the service rate-limits, and a loop that defeats it gets the address blocked.",
+ "rows": [
+  {
+   "handle": "torvalds",
+   "status": 200,
+   "answer": "exists",
+   "tool_in_the_run": "exists"
+  },
+  {
+   "handle": "sindresorhus",
+   "status": 400,
+   "answer": "absent",
+   "tool_in_the_run": "error"
+  },
+  {
+   "handle": "gaearon",
+   "status": 400,
+   "answer": "absent",
+   "tool_in_the_run": "error"
+  },
+  {
+   "handle": "tj",
+   "status": 400,
+   "answer": "absent",
+   "tool_in_the_run": "error"
+  },
+  {
+   "handle": "mathiasbynens",
+   "status": 400,
+   "answer": "absent",
+   "tool_in_the_run": "error"
+  },
+  {
+   "handle": "kentcdodds",
+   "status": 400,
+   "answer": "absent",
+   "tool_in_the_run": "error"
+  },
+  {
+   "handle": "anveshana-probe-7f3k9",
+   "status": 400,
+   "answer": "absent",
+   "tool_in_the_run": "error"
+  },
+  {
+   "handle": "zzq-nonexistent-4t8m2",
+   "status": 400,
+   "answer": "absent",
+   "tool_in_the_run": "error"
+  },
+  {
+   "handle": "qqvv-xyz-9931a",
+   "status": 400,
+   "answer": "absent",
+   "tool_in_the_run": "error"
+  },
+  {
+   "handle": "probe-handle-0000z",
+   "status": 400,
+   "answer": "absent",
+   "tool_in_the_run": "error"
+  },
+  {
+   "handle": "nonexistent-8k2lp",
+   "status": 400,
+   "answer": "absent",
+   "tool_in_the_run": "error"
+  },
+  {
+   "handle": "ghost-user-77qq",
+   "status": 400,
+   "answer": "absent",
+   "tool_in_the_run": "error"
+  }
+ ]
+}
