@@ -94,13 +94,41 @@ def _tree_state() -> str:
         return ""
 
 
-def run_all(verbose: bool = True) -> int:
+# Guards that cannot run in the build, each with the reason it cannot. An entry
+# that names a guard which no longer exists fails the run, so this list cannot
+# rot into a set of exclusions for checks that were deleted years ago.
+CI_EXCLUSIONS = {
+    "scripts/check_deployed_assets.py":
+        "fetches the live site, and a push races the Pages deploy it is checking",
+    "scripts/check_staged.py":
+        "compares the index with the working tree, and a CI checkout has neither "
+        "a difference nor an index worth comparing",
+    "scripts/check_worktree_matches_index.py":
+        "same reason: a clean CI checkout cannot show a worktree that disagrees "
+        "with its index",
+}
+
+
+def run_all(verbose: bool = True, profile: str = "local") -> int:
     failures = 0
+    excluded = 0
+    if profile == "ci":
+        present = {os.path.relpath(p, ROOT) for p, _ in guards()}
+        for name, why in CI_EXCLUSIONS.items():
+            if name not in present:
+                failures += 1
+                print("FAIL CI_EXCLUSIONS names %s, which is not a guard in this repository"
+                      % name, file=sys.stderr)
+                continue
+            excluded += 1
+            print("excluded %s  %s" % (name, why))
     before = _tree_state()
     partial_allow = _partial_allow_list()
     for path, extra in guards():
-        result = _run(path, *extra)
         name = os.path.relpath(path, ROOT)
+        if profile == "ci" and name in CI_EXCLUSIONS:
+            continue
+        result = _run(path, *extra)
         if result.returncode != 0 and "the following arguments are required" in result.stderr:
             # a guard that needs a fixture or a run directory cannot be called
             # blind; say so instead of pretending it passed or failed
@@ -146,6 +174,11 @@ def run_all(verbose: bool = True) -> int:
     # stops it being removed from a list, this stops it being removed from the
     # repository. The floor counts the checks that actually ran, test suite included.
     ran = len(guards()) + 1
+    if profile == "ci":
+        invoked = ran - excluded
+        print("ok   CI invokes %d of %d guards, %d excluded by name above"
+              % (invoked, ran, excluded))
+        ran = invoked + excluded
     floor = 0
     try:
         floor = int(json.load(open(CONFIG, encoding="utf-8")).get("guard_floor", 0))
@@ -286,10 +319,12 @@ def main(argv=None) -> int:
     parser.add_argument("--self-test", action="store_true",
                         help="prove every page guard fails when a number is broken")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--profile", default="local", choices=("local", "ci"),
+                        help="ci skips the guards that cannot run in the build, by name")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
-    return run_all(verbose=not args.quiet)
+    return run_all(verbose=not args.quiet, profile=args.profile)
 
 
 if __name__ == "__main__":

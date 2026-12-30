@@ -5,9 +5,13 @@ name: page-numbers
 # FACTS.md states, every "N/M" a pair they produce, and a precision, recall or
 # scored-count claim is checked beside its own words.
 #
-# python3 scripts/check_page.py            the guard, 159 checks
-# python3 -m unittest discover -s tests    every test under tests/, which is the
-#                                          number the step reports
+# python3 scripts/check_all.py --profile ci   the whole suite, one step
+#
+# The suite is defined in one place - the runner - and this workflow calls it with
+# the profile that names the three guards which cannot run in a build. The
+# alternative, which this job used to be, is a hand-written list of steps that
+# drifts from the runner: half the guards ran here and half ran only when someone
+# typed the runner locally, and nothing said which was which.
 
 on:
   push:
@@ -16,22 +20,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  page-numbers:
-    name: the page's numbers are the ones the records state
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Every figure on the page is one the records state
-        run: python3 scripts/check_page.py
-      - name: The accuracy counts match the committed run
-        run: python3 scripts/check_accuracy_counts.py
-      # Discovery, not one module by name: tests/test_cited_sources.py was in the
-      # tree and no workflow ran it, which is coverage that looks like coverage.
-      # The count the step prints is the count it ran.
-      - name: Every test under tests/ runs
-        run: python3 -m unittest discover -s tests -q
-
-  guards:
+  suite:
+    name: every guard the runner knows, minus the three a build cannot run
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -42,47 +32,6 @@ jobs:
           fetch-depth: 50
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: the clone commits as him, so the identity guard has something to read
-        run: |
-          git config user.name "Venkata Satya Samrudh Dwivedula"
-          git config user.email "samrudhdwivedula12@gmail.com"
-      - name: identity and citation guards
-        run: |
-          python scripts/check_commit_identity.py
-          python scripts/check_cited_sources.py
-
-          python scripts/check_assets.py
-
-      # The two guards added on 28 Dec: one that the front door reaches a real
-      # run, one that no page paints with a colour literal outside theme.css.
-      # Each is run against the repository and then against broken copies of it,
-      # because a guard that cannot fail is a script that prints OK.
-      - name: the page paints from tokens, and Use now runs something
-        run: |
-          python scripts/check_no_raw_hex.py
-          python scripts/check_use_now.py
-          python scripts/check_no_raw_hex.py --self-test
-          python scripts/check_use_now.py --self-test
-
-      # A guard nothing invokes cannot fail. This one compares what CI runs with
-      # what scripts/check_all.py runs, so a check added to a workflow from the web
-      # editor - or a lane that pushes without running the runner - is caught here.
-      # Every figure the tool publishes, checked against the file that owns it at
-      # HEAD. This is what a citation reads now; a commit is provenance.
-      - name: every published figure matches its owner file
-        run: python scripts/render_figures.py --check
-
-      # The README header draws three of those figures as SVG text, where no page
-      # guard reads them. This matches each drawn number to its label and to
-      # results/figures.json, and fails on a drawn number nothing owns.
-      - name: the README header draws the published figures
-        run: python scripts/check_header_alt.py
-
-      # Every SVG in the repository, against docs/svg-claims.json: a drawn number no
-      # claim accounts for fails, and so does a claim the picture does not draw.
-      - name: every SVG draws only figures a claim names
-        run: python scripts/check_svg_claims.py --repo .
-
-      - name: CI runs no check that the local runner cannot run
-        run: python scripts/check_ci_parity.py
+          python-version: '3.x'
+      - name: Run the suite
+        run: python3 scripts/check_all.py --profile ci

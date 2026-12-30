@@ -5,5 +5,7 @@
  "partial_allow": [
   "scripts/check_misp_export.py"
  ],
- "ci_parity_exceptions": {}
+ "ci_parity_exceptions": {
+  "check_all": "the runner itself: the workflow calls it with --profile ci, which runs every guard the build can run and names the three it cannot"
+ }
 }
