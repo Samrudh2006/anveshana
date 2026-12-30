@@ -326,10 +326,21 @@ html:not(.js) .sys-chips{ display:none; }
 .sys-claims .st,.sys-chip,.sys-tabs [role="tab"]{ font-size:var(--fs-1); }
 .sys-chart figcaption,.sys-card--art figcaption,.caveat,.sys-card p,.sys-card--claim cite{ font-size:var(--fs-2); }
 
-/* after the safety net fires, transitions are off so nothing can be caught
-   half-faded: the page is simply finished */
+/* after the safety net fires the page is finished: nothing may sit half-faded.
+   The transitions themselves stay declared, and the per-element delays stay in
+   the markup, because killing them turned every stagger on the page into zero -
+   the net fires 450ms after load, so by the time a reader scrolls to the third
+   section every element had computed transition-delay:0s and nothing moved. */
 html.mo-done .mo,html.mo-done .mo-row,html.mo-done .mo-w,html.mo-done .mo-rule{
-  transition:none !important; opacity:1 !important; transform:none !important; }
+  opacity:1 !important; transform:none !important; }
+
+/* how far through the page a reader is: the one thing on this page that moves
+   because the page scrolled, rather than because a timer fired. */
+.read-progress{ position:fixed; top:0; left:0; right:0; height:2px; z-index:40;
+  background:transparent; pointer-events:none; }
+.read-progress span{ display:block; height:100%; width:100%; background:var(--accent);
+  transform:scaleX(0); transform-origin:left center; }
+@media print{ .read-progress{ display:none; } }
 
 /* a narrow content column centres inside the container instead of hanging left */
 .sys-center{ max-width:74ch; margin-inline:auto; }

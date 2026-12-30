@@ -44,7 +44,7 @@ def gate(command: str) -> int:
 def main() -> int:
     ap = argparse.ArgumentParser(description="Run the gate, then commit only if it passed.")
     ap.add_argument("--message-file", default="", help="file holding the commit message")
-    ap.add_argument("--gate", default="%s scripts/check_all.py" % sys.executable)
+    ap.add_argument("--gate", default="%s scripts/check_all.py --profile land" % sys.executable)
     ap.add_argument("--gate-only", action="store_true", help="run the gate and stop")
     args = ap.parse_args()
 

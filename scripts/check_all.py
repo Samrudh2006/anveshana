@@ -109,12 +109,24 @@ CI_EXCLUSIONS = {
 }
 
 
+# Landing excludes exactly one guard: the deployed-asset check compares the live
+# site with the repository, so it cannot pass before the commit it is checking has
+# been pushed and deployed. Every other guard runs, including the two that compare
+# the index with the working tree, because a landing path has both.
+LAND_EXCLUSIONS = {
+    "scripts/check_deployed_assets.py":
+        "compares the live site with the repository, so it can only pass after the "
+        "commit it is checking has been deployed",
+}
+
+
 def run_all(verbose: bool = True, profile: str = "local") -> int:
     failures = 0
     excluded = 0
-    if profile == "ci":
+    table = CI_EXCLUSIONS if profile == "ci" else LAND_EXCLUSIONS if profile == "land" else {}
+    if table:
         present = {os.path.relpath(p, ROOT) for p, _ in guards()}
-        for name, why in CI_EXCLUSIONS.items():
+        for name, why in table.items():
             if name not in present:
                 failures += 1
                 print("FAIL CI_EXCLUSIONS names %s, which is not a guard in this repository"
@@ -126,7 +138,7 @@ def run_all(verbose: bool = True, profile: str = "local") -> int:
     partial_allow = _partial_allow_list()
     for path, extra in guards():
         name = os.path.relpath(path, ROOT)
-        if profile == "ci" and name in CI_EXCLUSIONS:
+        if name in table:
             continue
         result = _run(path, *extra)
         if result.returncode != 0 and "the following arguments are required" in result.stderr:
@@ -174,10 +186,10 @@ def run_all(verbose: bool = True, profile: str = "local") -> int:
     # stops it being removed from a list, this stops it being removed from the
     # repository. The floor counts the checks that actually ran, test suite included.
     ran = len(guards()) + 1
-    if profile == "ci":
+    if table:
         invoked = ran - excluded
-        print("ok   CI invokes %d of %d guards, %d excluded by name above"
-              % (invoked, ran, excluded))
+        print("ok   %s invokes %d of %d guards, %d excluded by name above"
+              % ("CI" if profile == "ci" else "landing", invoked, ran, excluded))
         ran = invoked + excluded
     floor = 0
     try:
@@ -319,7 +331,7 @@ def main(argv=None) -> int:
     parser.add_argument("--self-test", action="store_true",
                         help="prove every page guard fails when a number is broken")
     parser.add_argument("--quiet", action="store_true")
-    parser.add_argument("--profile", default="local", choices=("local", "ci"),
+    parser.add_argument("--profile", default="local", choices=("local", "ci", "land"),
                         help="ci skips the guards that cannot run in the build, by name")
     args = parser.parse_args(argv)
     if args.self_test:
