@@ -26,6 +26,17 @@ the way the pin exists to prevent.
 
     python3 scripts/readme_numbers_report.py --repo .
     python3 scripts/readme_numbers_report.py --repo ../loghawk --ref origin/main
+
+On anveshana this report examines nothing, and that is a property of the README
+rather than a fault in the report. Its tables name source files - assets/core/detect.js,
+docs/img/anv-hero-1440.png, a release asset - and carry no number beside them: the
+measured numbers live on the landing page, where scripts/check_page.py and
+scripts/check_accuracy_counts.py check them against the records. So the run prints
+"15 row(s) with a named source, 0 number(s) checked" and then EXAMINED NOTHING, which
+is not a pass. It is deliberately not wired into scripts/check_all.py: a gate that
+reports it examined nothing while sitting green is worse than no gate. If this
+repository ever states a figure beside a named source in README.md, wire it in the
+same commit that adds the figure.
 """
 
 from __future__ import annotations
