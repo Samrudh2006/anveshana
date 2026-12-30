@@ -9,6 +9,7 @@
 // pages. This is the same claim measured in a real browser: click the button
 // with the box empty, and require a lookup to actually run.
 import { chromium } from 'playwright-core';
+import { marker, tagged, closeAndReap } from '../scripts/reaper.mjs';
 import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -37,7 +38,8 @@ const check = (name, ok, detail = '') => {
   else { fail++; console.log(`FAIL  ${name}${detail ? `  (${detail})` : ''}`); }
 };
 
-const browser = await chromium.launch({ executablePath, headless: true, args: ['--no-sandbox'] });
+const tag = marker();
+const browser = await chromium.launch({ executablePath, headless: true, args: tagged([], tag) });
 const errors = [];
 try {
   const page = await browser.newPage();
@@ -91,7 +93,7 @@ try {
 
   check('no page threw a console error', errors.length === 0, errors.slice(0, 2).join(' | '));
 } finally {
-  await browser.close();
+  await closeAndReap(browser, tag);
   server.kill();
 }
 

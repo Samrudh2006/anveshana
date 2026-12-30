@@ -5,6 +5,7 @@
 // is already on the machine (CHROME_PATH, or the usual paths) through
 // playwright-core, so no browser download is needed in CI.
 import { chromium } from 'playwright-core';
+import { marker, tagged, closeAndReap } from '../scripts/reaper.mjs';
 import { spawn } from 'node:child_process';
 import { existsSync, mkdtempSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -37,7 +38,8 @@ const check = (name, pass, detail = '') => {
   console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 };
 
-const browser = await chromium.launch({ executablePath, headless: true, args: ['--no-sandbox'] });
+const tag = marker();
+const browser = await chromium.launch({ executablePath, headless: true, args: tagged([], tag) });
 const context = await browser.newContext({ acceptDownloads: true });
 const page = await context.newPage();
 
@@ -202,7 +204,7 @@ try {
 } catch (err) {
   check('run completed without throwing', false, String(err && err.message || err).slice(0, 200));
 } finally {
-  await browser.close();
+  await closeAndReap(browser, tag);
   server.kill();
 }
 

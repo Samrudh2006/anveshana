@@ -4,6 +4,7 @@
 //
 //   node scripts/measure_page.mjs http://127.0.0.1:8190/index.html 1440 out.json
 import { chromium } from 'playwright-core';
+import { marker, tagged, closeAndReap } from './reaper.mjs';
 import { existsSync, writeFileSync } from 'node:fs';
 
 const url = process.argv[2] || 'http://127.0.0.1:8190/index.html';
@@ -11,7 +12,8 @@ const width = Number(process.argv[3] || 1440);
 const out = process.argv[4] || '/tmp/measure.json';
 const dark = process.argv[5] === 'dark';
 const CHROME = [process.env.CHROME_PATH, '/usr/bin/google-chrome', '/usr/bin/chromium'].filter(Boolean).find((p) => existsSync(p));
-const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: ['--no-sandbox'] });
+const tag = marker();
+const browser = await chromium.launch({ executablePath: CHROME, headless: true, args: tagged([], tag) });
 const page = await browser.newPage({ viewport: { width, height: 900 } });
 if (dark) await page.addInitScript(() => { try { localStorage.setItem('theme', 'dark'); } catch (e) {} });
 await page.goto(url, { waitUntil: 'networkidle' });
@@ -140,4 +142,4 @@ console.log(`panels with a third or more unused: ${data.panels.length}`);
 for (const p of data.panels) console.log(`  ${p.unusedPct}% unused (${p.used}/${p.panel}) ${p.selector}`);
 console.log(`images: ${data.images.length}, broken: ${data.images.filter((i) => !i.natural).length}, missing alt: ${data.images.filter((i) => !i.alt).length}`);
 console.log(`page height ${data.docHeight}px; sections: ${data.sections.join(', ')}`);
-await browser.close();
+await closeAndReap(browser, tag);
