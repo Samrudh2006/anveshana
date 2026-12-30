@@ -1,0 +1,20 @@
+{
+ "_comment": "The one mastodon check the 2026-12-26 run could not score. It is not a missing check and not a tool error: the API and the public page disagree about whether the account is there, and the run was right to leave it unscored.",
+ "date": "2026-12-30",
+ "site": "mastodon",
+ "handle": "torvalds",
+ "api": {
+  "endpoint": "https://mastodon.social/api/v1/accounts/lookup?acct=torvalds",
+  "status": 200,
+  "body": "an account record: id 109445282541046635, username Torvalds, discoverable false"
+ },
+ "page": {
+  "url": "https://mastodon.social/@torvalds",
+  "status": 410,
+  "title": "The page you were looking for doesn't exist here anymore."
+ },
+ "tool_in_the_run": "exists",
+ "why_unscored": "the page answers 410, which is neither a profile nor a 404, so it cannot settle the question; the API answers with a record for an account whose public page is gone",
+ "what_it_means": "the module's verdict follows the API, so it can report an account a reader cannot open. That is one check out of twelve on this service and it is why the row reads 11 of 12, not a miss and not a tool error.",
+ "how_to_reproduce": "curl -s -w '%{http_code}' 'https://mastodon.social/api/v1/accounts/lookup?acct=torvalds' gives 200 with a record; curl -sL -w '%{http_code}' 'https://mastodon.social/@torvalds' gives 410"
+}

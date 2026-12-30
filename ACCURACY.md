@@ -31,6 +31,16 @@ and all twenty-four agree with what the tool reported.
 That takes the scorable set from 59 to 83 of 144. `tests/results/oracles-2026-12-30.json`
 holds both, with the command for each, and each oracle has its own file beside it.
 
+One check on mastodon is a fourth case, and it is the one worth reading. The API
+returns a record for `torvalds` - id, username, `discoverable: false` - and the
+public page answers 410, "The page you were looking for doesn't exist here anymore".
+The run left it unscored because a 410 is neither a profile nor a 404 and cannot
+settle the question. That is why the per-service chart shows mastodon at 11 of 12:
+not a miss, and not a tool error, but a service whose API and page disagree about
+whether an account is there. The module follows the API, so it can report an account
+a reader cannot open. `tests/results/mastodon-disagreement-2026-12-30.json` holds
+both answers and the two commands.
+
 The twelve codeforces checks are a third case, and not the same one: eleven errors
 and one unverifiable, all from one address. They answer today. Twelve requests at two
 seconds apart, over 27 seconds, returned one account and eleven absences with no
