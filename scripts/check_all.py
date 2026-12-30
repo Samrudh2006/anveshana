@@ -120,10 +120,28 @@ LAND_EXCLUSIONS = {
 }
 
 
+# An exclusion list is a place a real guard can be quietly parked. These two sets
+# are the names each profile is allowed to exclude, written out rather than derived
+# from the tables above: adding a second exclusion then fails the run until someone
+# edits this line on purpose, which is the difference between a decision and an
+# edit nobody notices.
+LAND_ALLOWED = {"scripts/check_deployed_assets.py"}
+CI_ALLOWED = {"scripts/check_deployed_assets.py", "scripts/check_staged.py",
+              "scripts/check_worktree_matches_index.py"}
+
+
 def run_all(verbose: bool = True, profile: str = "local") -> int:
     failures = 0
     excluded = 0
     table = CI_EXCLUSIONS if profile == "ci" else LAND_EXCLUSIONS if profile == "land" else {}
+    allowed = CI_ALLOWED if profile == "ci" else LAND_ALLOWED if profile == "land" else set()
+    if profile in ("ci", "land"):
+        parked = sorted(set(table) - allowed)
+        for name in parked:
+            failures += 1
+            print("FAIL %s excludes %s, which is not on the allow-list for this profile: "
+                  "an exclusion is a decision, so add it to %s_ALLOWED deliberately"
+                  % (profile, name, profile.upper()), file=sys.stderr)
     if table:
         present = {os.path.relpath(p, ROOT) for p, _ in guards()}
         for name, why in table.items():
