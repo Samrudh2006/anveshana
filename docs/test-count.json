@@ -1,0 +1,5 @@
+{
+ "_comment": "The number of test methods under tests/, with the reason it last moved. scripts/check_suite_count.py compares this count with the count at HEAD~1 and requires an entry here when they differ, so a test file overwritten by a write to a path that already existed is a red gate rather than something a person notices later.",
+ "count": 11,
+ "reason": "recorded when the count check was added: eleven test methods across test_bytes_match.py, test_cited_sources.py and test_page_numbers.py"
+}
