@@ -154,6 +154,7 @@ def run_all(verbose: bool = True, profile: str = "local") -> int:
             print("excluded %s  %s" % (name, why))
     before = _tree_state()
     partial_allow = _partial_allow_list()
+    undecided = []
     for path, extra in guards():
         name = os.path.relpath(path, ROOT)
         if name in table:
@@ -163,6 +164,14 @@ def run_all(verbose: bool = True, profile: str = "local") -> int:
             # a guard that needs a fixture or a run directory cannot be called
             # blind; say so instead of pretending it passed or failed
             print("skip %s  needs arguments of its own" % name)
+            undecided.append((name, "needs arguments of its own"))
+            continue
+        if result.returncode == 3:
+            # Not a failure: the guard could not ask its question. Flattening 3 into 1 makes a
+            # gate red for a known reason on every push, and that teaches people to ignore red.
+            tail = (result.stdout + result.stderr).strip().splitlines()
+            undecided.append((name, tail[-1] if tail else "exit 3"))
+            print("cannot decide %s  %s" % (name, tail[-1] if tail else "exit 3"))
             continue
         if result.returncode != 0:
             failures += 1
@@ -209,11 +218,20 @@ def run_all(verbose: bool = True, profile: str = "local") -> int:
         print("ok   %s invokes %d of %d guards, %d excluded by name above"
               % ("CI" if profile == "ci" else "landing", invoked, ran, excluded))
         ran = invoked + excluded
-    floor = 0
+    # A config that cannot be read is not a floor of 0. Measured 2026-12-31 in soc-suite: the
+    # same swallow dropped its two floors to 1 without a word, and a threshold that narrows
+    # itself in silence is the fault this file exists to catch.
     try:
         floor = int(json.load(open(CONFIG, encoding="utf-8")).get("guard_floor", 0))
-    except (OSError, ValueError):
-        floor = 0
+    except OSError as exc:
+        print("REFUSED: %s cannot be read (%s), so the guard floor is unknown and no count here "
+              "can be called passing or failing." % (CONFIG, getattr(exc, "strerror", None) or exc),
+              file=sys.stderr)
+        return 3
+    except ValueError as exc:
+        print("REFUSED: %s is not valid JSON (%s), so the guard floor is unknown; defaulting to 0 "
+              "would quietly remove the floor." % (CONFIG, exc), file=sys.stderr)
+        return 3
     if ran < floor:
         failures += 1
         print("FAIL %d checks ran, floor %d: a guard is missing from the repository"
@@ -221,8 +239,15 @@ def run_all(verbose: bool = True, profile: str = "local") -> int:
     else:
         print("ok   %d checks ran, floor %d" % (ran, floor))
     if failures:
-        print("\n%d guard(s) failed" % failures, file=sys.stderr)
+        print("\n%d failed, %d could not be decided" % (failures, len(undecided)), file=sys.stderr)
+        for name, why in undecided:
+            print("  cannot decide %s  %s" % (name, why), file=sys.stderr)
         return 1
+    if undecided:
+        print("\n0 failed, %d could not be decided" % len(undecided))
+        for name, why in undecided:
+            print("  cannot decide %s  %s" % (name, why))
+        return 3
     print("\nall guards pass")
     return 0
 
