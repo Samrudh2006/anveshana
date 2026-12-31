@@ -46,6 +46,8 @@ import json
 import os
 import re
 import subprocess
+import shutil
+import tempfile
 import sys
 
 NUMBER = re.compile(r"\d[\d,]*(?:\.\d+)?")
@@ -279,8 +281,13 @@ def check(repo: str, ref: str = WORKTREE) -> tuple[list[str], int, int]:
         # "per 1,000 events" is a scale, not a measurement: 1,000 appears in every row that
         # states a rate, so it says nothing about where a number belongs.
         body = [re.sub(r"per\s+1,?000", "per thousand", cell) for cell in body]
+        # Keep single digits. The filter used to drop every one-character number, so a row's
+        # "9" was never compared and a row changed 9 -> 8 passed as "0 numbers checked". Only 0
+        # and 1 are noise here: they appear in prose in every row ("1 of 300", "0 false
+        # positives"). The small-integer rule further down still keeps a one-digit value out of
+        # the COLUMN comparison, where it is genuinely ambiguous; STALE compares it exactly.
         stated = {norm(n) for cell in body for n in NUMBER.findall(cell)
-                  if len(norm(n)) > 1}
+                  if norm(n) not in ("0", "1")}
         found = SOURCE.findall(cells[column])
         matches = []
         for name, path, pointer in found:
@@ -372,6 +379,59 @@ def check(repo: str, ref: str = WORKTREE) -> tuple[list[str], int, int]:
     return problems, len(parsed), checked
 
 
+def self_test() -> int:
+    """Prove the one-digit drift is caught, which the old filter could not see.
+
+    A row states 9 and its source carries 9: counted, and passes. The same row changed to 8,
+    committed, must be rejected as STALE. Under the old `len(...) > 1` filter the row was never
+    counted at all, so the second case reported "0 numbers checked" and the drift went unseen.
+    """
+    work = tempfile.mkdtemp(prefix="rowcheck-")
+    env = dict(os.environ,
+               GIT_AUTHOR_NAME="Venkata Satya Samrudh Dwivedula",
+               GIT_AUTHOR_EMAIL="samrudhdwivedula12@gmail.com",
+               GIT_COMMITTER_NAME="Venkata Satya Samrudh Dwivedula",
+               GIT_COMMITTER_EMAIL="samrudhdwivedula12@gmail.com")
+
+    def commit_row(value: int) -> None:
+        os.makedirs(os.path.join(work, "data"), exist_ok=True)
+        with open(os.path.join(work, "data", "results.json"), "w", encoding="utf-8") as fh:
+            fh.write('{"count": 9}\n')
+        with open(os.path.join(work, "README.md"), "w", encoding="utf-8") as fh:
+            fh.write("# fixture\n\n| Fixture | Source | What it proves |\n| --- | --- | --- |\n"
+                     "| `a.eml` | `data/results.json` -> `count` | %d cases |\n" % value)
+        for cmd in (["git", "init", "-q"], ["git", "add", "-A"], ["git", "commit", "-qm", "row"]):
+            subprocess.run(cmd, cwd=work, env=env, capture_output=True)
+
+    failures = 0
+    try:
+        commit_row(9)
+        good = subprocess.run([sys.executable, __file__, "--repo", work],
+                              capture_output=True, text=True)
+        if good.returncode == 0 and "1 number(s) checked" in good.stdout:
+            print("ok   a correct one-digit row is counted and passes")
+        else:
+            failures += 1
+            print("FAIL a correct one-digit row was not checked: %s"
+                  % (good.stdout + good.stderr).strip().splitlines()[-1:])
+        commit_row(8)
+        bad = subprocess.run([sys.executable, __file__, "--repo", work],
+                             capture_output=True, text=True)
+        if bad.returncode == 1 and "STALE" in bad.stdout:
+            print("ok   a row changed 9 -> 8 is rejected")
+        else:
+            failures += 1
+            print("FAIL a row changed 9 -> 8 was not rejected: %s"
+                  % (bad.stdout + bad.stderr).strip().splitlines()[-1:])
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+    if failures:
+        print("%d of 2 self-test cases are wrong" % failures)
+        return 1
+    print("both self-test cases behave")
+    return 0
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--repo", default=".")
@@ -410,4 +470,6 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
+    if "--self-test" in sys.argv[1:]:
+        sys.exit(self_test())
     raise SystemExit(main())

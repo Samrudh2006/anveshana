@@ -65,6 +65,12 @@ def guards() -> list:
     # A builder that can verify without writing is a check, whether it is called
     # render_* or build_*: the runner enumerates the capability, not the name, so a
     # builder added tomorrow is run the day it is added.
+    # A report that can prove itself without writing is a check too, by the same rule: the
+    # runner enumerates the capability (a --self-test that plants its own fault), not the name.
+    for pattern in ("readme_*_report.py",):
+        for path in _python_files(pattern):
+            if _supports(path, "--self-test"):
+                found.append((path, ["--self-test"]))
     for pattern in ("render_*.py", "build_*.py"):
         for path in _python_files(pattern):
             if _supports(path, "--check"):
