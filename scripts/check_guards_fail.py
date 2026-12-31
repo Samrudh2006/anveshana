@@ -198,6 +198,12 @@ def bad_identity_commit():
 
 
 # guard, extra arguments, the fault it must catch, the mutation, needs the network
+#
+# A number planted by a case is a value the records cannot hold - 9999, not one more than the
+# real figure. A +-1 mutation is decisive only while the source happens to lack that value: the
+# moment a count grows into it the case becomes vacuous and still reads as coverage. The one
+# exception is same_size_edit, where the planted value has to be the same length as the original
+# so the edit stays invisible to git's stat cache.
 CASES = [
     ("scripts/check_no_raw_hex.py", [], "a colour literal outside the palette",
      append("index.html", '\n<div style="color:#123456">x</div>\n'), False),
@@ -206,15 +212,15 @@ CASES = [
     ("scripts/check_build.py", [], "a page changed after the build stamp",
      append("index.html", "\n"), False),
     ("scripts/check_page.py", [], "a figure on the page the records do not state",
-     replace("index.html", "144 checks", "145 checks"), False),
+     replace("index.html", "144 checks", "9999 checks"), False),
     ("scripts/check_accuracy_counts.py", [], "an accuracy count that disagrees with the run",
-     replace("ACCURACY.md", "59 of 144", "60 of 144"), False),
+     replace("ACCURACY.md", "59 of 144", "59 of 9999"), False),
     ("scripts/render_figures.py", ["--check"], "a figure value that disagrees with its record",
-     replace("results/figures.json", '"value": "144"', '"value": "143"'), False),
+     replace("results/figures.json", '"value": "144"', '"value": "9999"'), False),
     ("scripts/render_landing_figures.py", ["--check"], "a drawing that disagrees with its record",
      append("art/check-matrix.svg", "<!-- planted -->\n"), False),
     ("scripts/check_svg_claims.py", ["--repo", "."], "a number drawn that no figure owns",
-     committed_replace("art/check-matrix.svg", ">144<", ">143<"), False),
+     committed_replace("art/check-matrix.svg", ">144<", ">9999<"), False),
     ("scripts/check_use_now.py", [], "a Use now form that can post an empty subject",
      replace("index.html", '<input type="hidden" name="run" value="1">',
              '<input type="hidden" name="run" value="">'), False),
