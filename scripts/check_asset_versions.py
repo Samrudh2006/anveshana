@@ -41,7 +41,7 @@ def main() -> int:
     problems: list[str] = []
     checked = 0
     for page in PAGES:
-        with open(page, encoding="utf-8") as fh:
+        with open(page, encoding="utf-8", newline="") as fh:
             markup = fh.read()
         for rel, version in REF.findall(markup):
             target = os.path.normpath(os.path.join(os.path.dirname(page), rel))
@@ -67,7 +67,7 @@ def main() -> int:
 def write() -> int:
     changed = 0
     for page in PAGES:
-        with open(page, encoding="utf-8") as fh:
+        with open(page, encoding="utf-8", newline="") as fh:
             markup = fh.read()
 
         def replace(match: "re.Match[str]") -> str:
@@ -84,7 +84,7 @@ def write() -> int:
 
         updated = REF.sub(replace, markup)
         if updated != markup:
-            with open(page, "w", encoding="utf-8") as fh:
+            with open(page, "w", encoding="utf-8", newline="") as fh:
                 fh.write(updated)
     print(f"updated {changed} version token(s)")
     return 0

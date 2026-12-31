@@ -300,7 +300,13 @@ def self_test() -> int:
     if not os.path.exists(page):
         print("no page to break", file=sys.stderr)
         return 1
-    with open(page, encoding="utf-8") as fh:
+    # Bytes kept, not just text: this breaks the real page and puts it back, and a text-mode
+    # write on Windows turns every LF into a CRLF, so the restore would not be the file. The
+    # checkout-bytes guard is what caught that shape in another repository - the suite left the
+    # tree wrong and the gate was the first thing to look.
+    with open(page, "rb") as fh:
+        original_bytes = fh.read()
+    with open(page, encoding="utf-8", newline="") as fh:
         original = fh.read()
     figures = _visible_numbers(original)
     if not figures:
@@ -327,13 +333,18 @@ def self_test() -> int:
     caught = 0
     try:
         for figure in figures:
-            with open(page, "w", encoding="utf-8") as fh:
+            with open(page, "w", encoding="utf-8", newline="") as fh:
                 fh.write(_break(original, figure))
             if any(_run(p, *extra).returncode != 0 for p, extra in guards()):
                 caught += 1
     finally:
-        with open(page, "w", encoding="utf-8") as fh:
+        with open(page, "w", encoding="utf-8", newline="") as fh:
             fh.write(original)
+        with open(page, "rb") as fh:
+            if fh.read() != original_bytes:
+                print("FAIL the page was not restored byte for byte; the self-test left the "
+                      "tree different from the one it started in", file=sys.stderr)
+                return 1
     if caught:
         floor = _floor()
         print("%s %d of %d broken numbers rejected (page restored, floor %d)"
@@ -348,21 +359,29 @@ def self_test() -> int:
                     "bench/data/*.json", "eval/*.json"):
         candidates += sorted(glob.glob(os.path.join(ROOT, pattern)))
     for path in candidates[:4]:
-        with open(path, encoding="utf-8") as fh:
+        with open(path, "rb") as fh:
+            data_bytes = fh.read()
+        with open(path, encoding="utf-8", newline="") as fh:
             data = fh.read()
         # Scramble every digit at once. A guard that ties the page to this file must
         # fail; if it does not, the file is not what the guard reads.
         broken = re.sub(r"\d", "9", data)
         try:
-            with open(path, "w", encoding="utf-8") as fh:
+            with open(path, "w", encoding="utf-8", newline="") as fh:
                 fh.write(broken)
             if any(_run(p, *extra).returncode != 0 for p, extra in guards()):
                 print("ok   a guard rejected a scrambled figure file %s (restored)"
                       % os.path.relpath(path, ROOT))
                 return 0
         finally:
-            with open(path, "w", encoding="utf-8") as fh:
+            with open(path, "w", encoding="utf-8", newline="") as fh:
                 fh.write(data)
+            with open(path, "rb") as fh:
+                if fh.read() != data_bytes:
+                    print("FAIL %s was not restored byte for byte; the self-test left the tree "
+                          "different from the one it started in" % os.path.relpath(path, ROOT),
+                          file=sys.stderr)
+                    return 1
     print("FAIL nothing failed when a number was broken: no guard can fail here",
           file=sys.stderr)
     return 1
