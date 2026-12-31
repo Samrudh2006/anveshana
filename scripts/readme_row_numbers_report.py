@@ -271,7 +271,11 @@ def check(repo: str, ref: str = WORKTREE) -> tuple[list[str], int, int]:
         if column >= len(cells):
             continue
         label = cells[0].replace("*", "").strip()
-        body = [c for i, c in enumerate(cells) if i != column and i != 0]
+        # Every cell except the source column, INCLUDING the first: the claim a README row is
+        # about is usually stated there ("13 SARIF results, 10 rules | ..."), and dropping it
+        # compared the detail cells and never the claim. The label is still read from cells[0]
+        # for the not-a-figure list; it is now compared as well.
+        body = [c for i, c in enumerate(cells) if i != column]
         # A one-digit number ("1 of 300", "0 false positives") appears in every file on the
         # page; it cannot be evidence that a row is stale or in the wrong column.
         if label.lower() in not_figures:
@@ -393,13 +397,20 @@ def self_test() -> int:
                GIT_COMMITTER_NAME="Venkata Satya Samrudh Dwivedula",
                GIT_COMMITTER_EMAIL="samrudhdwivedula12@gmail.com")
 
-    def commit_row(value: int) -> None:
+    def commit_row(value: int, first_cell: bool = False) -> None:
         os.makedirs(os.path.join(work, "data"), exist_ok=True)
         with open(os.path.join(work, "data", "results.json"), "w", encoding="utf-8") as fh:
             fh.write('{"count": 9}\n')
+        if first_cell:
+            # The figure lives ONLY in the first cell and the prose cells carry no digit, so a
+            # parser that drops the first cell compares nothing here. A fixture that repeats the
+            # number in another cell would hide exactly that.
+            row = "| %d cases in `a.eml` | `data/results.json` -> `count` | seen in the corpus |\n"
+        else:
+            row = "| `a.eml` | `data/results.json` -> `count` | %d cases |\n"
         with open(os.path.join(work, "README.md"), "w", encoding="utf-8") as fh:
             fh.write("# fixture\n\n| Fixture | Source | What it proves |\n| --- | --- | --- |\n"
-                     "| `a.eml` | `data/results.json` -> `count` | %d cases |\n" % value)
+                     + (row % value))
         for cmd in (["git", "init", "-q"], ["git", "add", "-A"], ["git", "commit", "-qm", "row"]):
             subprocess.run(cmd, cwd=work, env=env, capture_output=True)
 
@@ -432,12 +443,33 @@ def self_test() -> int:
             failures += 1
             print("FAIL a row changed 9 -> 8 was not rejected: %s"
                   % (bad.stdout + bad.stderr).strip().splitlines()[-1:])
+        # The claim a README row is about sits in its FIRST cell. A parser that drops that cell
+        # compares the detail cells and never the claim, and a fixture that repeats the number in
+        # a detail cell cannot see the difference.
+        commit_row(9, first_cell=True)
+        first = subprocess.run([sys.executable, __file__, "--repo", work],
+                               capture_output=True, text=True)
+        if first.returncode == 0 and "1 number(s) checked" in first.stdout:
+            print("ok   a figure stated only in the first cell is counted and passes")
+        else:
+            failures += 1
+            print("FAIL a figure stated only in the first cell was not read: %s"
+                  % (first.stdout + first.stderr).strip().splitlines()[-1:])
+        commit_row(8, first_cell=True)
+        first_bad = subprocess.run([sys.executable, __file__, "--repo", work],
+                                   capture_output=True, text=True)
+        if first_bad.returncode == 1 and "STALE" in first_bad.stdout:
+            print("ok   a first-cell figure changed 9 -> 8 is rejected")
+        else:
+            failures += 1
+            print("FAIL a first-cell figure changed 9 -> 8 was not rejected: %s"
+                  % (first_bad.stdout + first_bad.stderr).strip().splitlines()[-1:])
     finally:
         shutil.rmtree(work, ignore_errors=True)
     if failures:
-        print("%d of 2 self-test cases are wrong" % failures)
+        print("%d self-test case(s) are wrong" % failures)
         return 1
-    print("both self-test cases behave")
+    print("all 4 self-test cases behave")
     return 0
 
 
