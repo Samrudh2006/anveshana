@@ -310,6 +310,8 @@ CASES = [
      # Written in two pieces: spelled whole, this line would itself be a checker claiming
      # argparse's code 2, and the guard would read the harness's own payload as a fault.
      append("scripts/check_assets.py", "\nsys.exit" + "(2)\n"), False),
+    ("scripts/check_served_build.py", [], "a local page the live site is not serving",
+     append("index.html", "\n"), True),
     ("scripts/check_checkout_bytes.py", [], "a checkout that lets git convert line endings",
      replace(".gitattributes", "* -text", "* text"), False),
     ("scripts/check_checkout_bytes.py", [], "a tracked text file carrying a CRLF",

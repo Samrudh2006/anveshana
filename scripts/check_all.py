@@ -104,6 +104,9 @@ def _tree_state() -> str:
 # that names a guard which no longer exists fails the run, so this list cannot
 # rot into a set of exclusions for checks that were deleted years ago.
 CI_EXCLUSIONS = {
+    "scripts/check_served_build.py":
+        "asks whether the live page is this checkout's page, and a push races the Pages "
+        "deploy it is asking about; run it before attaching a screenshot",
     "scripts/check_deployed_assets.py":
         "fetches the live site, and a push races the Pages deploy it is checking",
     "scripts/check_staged.py":
@@ -120,6 +123,8 @@ CI_EXCLUSIONS = {
 # been pushed and deployed. Every other guard runs, including the two that compare
 # the index with the working tree, because a landing path has both.
 LAND_EXCLUSIONS = {
+    "scripts/check_served_build.py":
+        "the deploy it asks about is the one this commit triggers, so it cannot answer yet",
     "scripts/check_deployed_assets.py":
         "compares the live site with the repository, so it can only pass after the "
         "commit it is checking has been deployed",
@@ -131,8 +136,9 @@ LAND_EXCLUSIONS = {
 # from the tables above: adding a second exclusion then fails the run until someone
 # edits this line on purpose, which is the difference between a decision and an
 # edit nobody notices.
-LAND_ALLOWED = {"scripts/check_deployed_assets.py"}
-CI_ALLOWED = {"scripts/check_deployed_assets.py", "scripts/check_staged.py",
+LAND_ALLOWED = {"scripts/check_deployed_assets.py", "scripts/check_served_build.py"}
+CI_ALLOWED = {"scripts/check_deployed_assets.py", "scripts/check_served_build.py",
+              "scripts/check_staged.py",
               "scripts/check_worktree_matches_index.py"}
 
 
