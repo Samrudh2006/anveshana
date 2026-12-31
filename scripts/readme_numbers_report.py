@@ -415,6 +415,15 @@ def self_test() -> int:
             print("FAIL a correct one-digit row was not checked: %s"
                   % (good.stdout + good.stderr).strip().splitlines()[-1:])
         commit_row(8)
+        # The mutation is only evidence if the value it plants is absent from the source the
+        # check reads: a value the source carries is accepted whether or not the check works,
+        # and the case would sit here looking like coverage. Asserted, not assumed.
+        source_numbers = re.findall(r"\d+", open(os.path.join(work, "data", "results.json"),
+                                                 encoding="utf-8").read())
+        if "8" in source_numbers:
+            failures += 1
+            print("FAIL the case plants 8 and the fixture source carries %s: it could not fail"
+                  % sorted(set(source_numbers)))
         bad = subprocess.run([sys.executable, __file__, "--repo", work],
                              capture_output=True, text=True)
         if bad.returncode == 1 and "STALE" in bad.stdout:
