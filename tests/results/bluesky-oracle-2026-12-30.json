@@ -1,0 +1,129 @@
+{
+ "_comment": "Twelve checks the 2026-12-26 accuracy run could not score, settled against an endpoint that is not the one the module queries. The module resolves a handle through Bluesky's identity endpoint; this asks the public AppView for the profile record, which answers 200 with a DID or 400 'Profile not found'. Different endpoint, different code path, same question.",
+ "date": "2026-12-30",
+ "site": "bluesky",
+ "handles": 12,
+ "settled": 12,
+ "summary": {
+  "settled": 12,
+  "scored_before": 59,
+  "scorable_total": 71,
+  "checks_run": 144,
+  "tp": 2,
+  "tn": 10,
+  "fp": 0,
+  "fn": 0,
+  "agreement": "12/12"
+ },
+ "how_to_reproduce": "for each handle: curl -s -w '%{http_code}' 'https://public.api.bsky.app/xrpc/app.bsky.actor.getProfile?actor=<handle>.bsky.social' - 200 with a did means the account exists, 400 InvalidRequest 'Profile not found' means it does not",
+ "rows": [
+  {
+   "handle": "torvalds",
+   "actor": "torvalds.bsky.social",
+   "status": 200,
+   "truth": "exists",
+   "tool": "exists",
+   "did": "did:plc:yxwoiryixgqcjwhv4wvy763y",
+   "error": null
+  },
+  {
+   "handle": "sindresorhus",
+   "actor": "sindresorhus.bsky.social",
+   "status": 400,
+   "truth": "absent",
+   "tool": "absent",
+   "did": null,
+   "error": "InvalidRequest"
+  },
+  {
+   "handle": "gaearon",
+   "actor": "gaearon.bsky.social",
+   "status": 200,
+   "truth": "exists",
+   "tool": "exists",
+   "did": "did:plc:l35qcr4etuilh4rydz73fk5b",
+   "error": null
+  },
+  {
+   "handle": "tj",
+   "actor": "tj.bsky.social",
+   "status": 400,
+   "truth": "absent",
+   "tool": "absent",
+   "did": null,
+   "error": "InvalidRequest"
+  },
+  {
+   "handle": "mathiasbynens",
+   "actor": "mathiasbynens.bsky.social",
+   "status": 400,
+   "truth": "absent",
+   "tool": "absent",
+   "did": null,
+   "error": "InvalidRequest"
+  },
+  {
+   "handle": "kentcdodds",
+   "actor": "kentcdodds.bsky.social",
+   "status": 400,
+   "truth": "absent",
+   "tool": "absent",
+   "did": null,
+   "error": "InvalidRequest"
+  },
+  {
+   "handle": "anveshana-probe-7f3k9",
+   "actor": "anveshana-probe-7f3k9.bsky.social",
+   "status": 400,
+   "truth": "absent",
+   "tool": "absent",
+   "did": null,
+   "error": "InvalidRequest"
+  },
+  {
+   "handle": "zzq-nonexistent-4t8m2",
+   "actor": "zzq-nonexistent-4t8m2.bsky.social",
+   "status": 400,
+   "truth": "absent",
+   "tool": "absent",
+   "did": null,
+   "error": "InvalidRequest"
+  },
+  {
+   "handle": "qqvv-xyz-9931a",
+   "actor": "qqvv-xyz-9931a.bsky.social",
+   "status": 400,
+   "truth": "absent",
+   "tool": "absent",
+   "did": null,
+   "error": "InvalidRequest"
+  },
+  {
+   "handle": "probe-handle-0000z",
+   "actor": "probe-handle-0000z.bsky.social",
+   "status": 400,
+   "truth": "absent",
+   "tool": "absent",
+   "did": null,
+   "error": "InvalidRequest"
+  },
+  {
+   "handle": "nonexistent-8k2lp",
+   "actor": "nonexistent-8k2lp.bsky.social",
+   "status": 400,
+   "truth": "absent",
+   "tool": "absent",
+   "did": null,
+   "error": "InvalidRequest"
+  },
+  {
+   "handle": "ghost-user-77qq",
+   "actor": "ghost-user-77qq.bsky.social",
+   "status": 400,
+   "truth": "absent",
+   "tool": "absent",
+   "did": null,
+   "error": "InvalidRequest"
+  }
+ ]
+}

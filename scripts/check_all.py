@@ -62,9 +62,13 @@ def _supports(path: str, flag: str) -> bool:
 def guards() -> list:
     """Every check script, plus every renderer that can verify without writing."""
     found = [(p, []) for p in _python_files("check_*.py") if not p.endswith("check_all.py")]
-    for path in _python_files("render_*.py"):
-        if _supports(path, "--check"):
-            found.append((path, ["--check"]))
+    # A builder that can verify without writing is a check, whether it is called
+    # render_* or build_*: the runner enumerates the capability, not the name, so a
+    # builder added tomorrow is run the day it is added.
+    for pattern in ("render_*.py", "build_*.py"):
+        for path in _python_files(pattern):
+            if _supports(path, "--check"):
+                found.append((path, ["--check"]))
     return found
 
 
@@ -90,13 +94,71 @@ def _tree_state() -> str:
         return ""
 
 
-def run_all(verbose: bool = True) -> int:
+# Guards that cannot run in the build, each with the reason it cannot. An entry
+# that names a guard which no longer exists fails the run, so this list cannot
+# rot into a set of exclusions for checks that were deleted years ago.
+CI_EXCLUSIONS = {
+    "scripts/check_deployed_assets.py":
+        "fetches the live site, and a push races the Pages deploy it is checking",
+    "scripts/check_staged.py":
+        "compares the index with the working tree, and a CI checkout has neither "
+        "a difference nor an index worth comparing",
+    "scripts/check_worktree_matches_index.py":
+        "same reason: a clean CI checkout cannot show a worktree that disagrees "
+        "with its index",
+}
+
+
+# Landing excludes exactly one guard: the deployed-asset check compares the live
+# site with the repository, so it cannot pass before the commit it is checking has
+# been pushed and deployed. Every other guard runs, including the two that compare
+# the index with the working tree, because a landing path has both.
+LAND_EXCLUSIONS = {
+    "scripts/check_deployed_assets.py":
+        "compares the live site with the repository, so it can only pass after the "
+        "commit it is checking has been deployed",
+}
+
+
+# An exclusion list is a place a real guard can be quietly parked. These two sets
+# are the names each profile is allowed to exclude, written out rather than derived
+# from the tables above: adding a second exclusion then fails the run until someone
+# edits this line on purpose, which is the difference between a decision and an
+# edit nobody notices.
+LAND_ALLOWED = {"scripts/check_deployed_assets.py"}
+CI_ALLOWED = {"scripts/check_deployed_assets.py", "scripts/check_staged.py",
+              "scripts/check_worktree_matches_index.py"}
+
+
+def run_all(verbose: bool = True, profile: str = "local") -> int:
     failures = 0
+    excluded = 0
+    table = CI_EXCLUSIONS if profile == "ci" else LAND_EXCLUSIONS if profile == "land" else {}
+    allowed = CI_ALLOWED if profile == "ci" else LAND_ALLOWED if profile == "land" else set()
+    if profile in ("ci", "land"):
+        parked = sorted(set(table) - allowed)
+        for name in parked:
+            failures += 1
+            print("FAIL %s excludes %s, which is not on the allow-list for this profile: "
+                  "an exclusion is a decision, so add it to %s_ALLOWED deliberately"
+                  % (profile, name, profile.upper()), file=sys.stderr)
+    if table:
+        present = {os.path.relpath(p, ROOT) for p, _ in guards()}
+        for name, why in table.items():
+            if name not in present:
+                failures += 1
+                print("FAIL CI_EXCLUSIONS names %s, which is not a guard in this repository"
+                      % name, file=sys.stderr)
+                continue
+            excluded += 1
+            print("excluded %s  %s" % (name, why))
     before = _tree_state()
     partial_allow = _partial_allow_list()
     for path, extra in guards():
-        result = _run(path, *extra)
         name = os.path.relpath(path, ROOT)
+        if name in table:
+            continue
+        result = _run(path, *extra)
         if result.returncode != 0 and "the following arguments are required" in result.stderr:
             # a guard that needs a fixture or a run directory cannot be called
             # blind; say so instead of pretending it passed or failed
@@ -142,6 +204,11 @@ def run_all(verbose: bool = True) -> int:
     # stops it being removed from a list, this stops it being removed from the
     # repository. The floor counts the checks that actually ran, test suite included.
     ran = len(guards()) + 1
+    if table:
+        invoked = ran - excluded
+        print("ok   %s invokes %d of %d guards, %d excluded by name above"
+              % ("CI" if profile == "ci" else "landing", invoked, ran, excluded))
+        ran = invoked + excluded
     floor = 0
     try:
         floor = int(json.load(open(CONFIG, encoding="utf-8")).get("guard_floor", 0))
@@ -282,10 +349,12 @@ def main(argv=None) -> int:
     parser.add_argument("--self-test", action="store_true",
                         help="prove every page guard fails when a number is broken")
     parser.add_argument("--quiet", action="store_true")
+    parser.add_argument("--profile", default="local", choices=("local", "ci", "land"),
+                        help="ci skips the guards that cannot run in the build, by name")
     args = parser.parse_args(argv)
     if args.self_test:
         return self_test()
-    return run_all(verbose=not args.quiet)
+    return run_all(verbose=not args.quiet, profile=args.profile)
 
 
 if __name__ == "__main__":

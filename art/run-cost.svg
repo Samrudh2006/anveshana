@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 236" width="1040" height="236" role="img" aria-labelledby="t">
+<title id="t">What one run costs: the public endpoints it asks, the requests it sends, the payload it downloads and the bytes it leaves on a server.</title>
+<style>
+  text{font-family:'JetBrains Mono',ui-monospace,monospace;fill:#6E6050}
+  .k{font-size:11px;letter-spacing:.16em;text-transform:uppercase;fill:#A08B72}
+  .lab{font-size:11px}
+  .big{font-family:'Fraunces',Georgia,serif;font-size:34px;fill:#241A12}
+  .word{font-family:'Archivo',system-ui,sans-serif;font-size:13px;fill:#241A12}
+  .huge{font-family:'Fraunces',Georgia,serif;font-size:58px;fill:#B04A16}
+  .stat{font-family:'Fraunces',Georgia,serif;font-size:32px;fill:#241A12}
+  .flow{animation:flow 2.4s ease-in-out infinite}
+  @keyframes flow{0%,100%{opacity:.55}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){.flow{animation:none}}
+</style>
+<rect x=".5" y=".5" width="1039" height="235" rx="10" fill="#FFFBF2" stroke="#E2D3B8"/>
+<g><text class="k" x="30" y="38">what one run costs</text></g>
+<g><rect x="20" y="62" width="214" height="108" rx="8" fill="#FFFBF2" stroke="#E2D3B8"/><text class="k" x="38" y="88" style="font-size:10px">public endpoints</text><text class="big" x="38" y="128" fill="#B04A16">24</text><text class="lab" x="38" y="152" fill="#A08B72">asked about one subject</text></g>
+<path class="flow" d="M244 116H272M266 111L272 116M266 121L272 116" stroke="#A08B72" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+<g><rect x="282" y="62" width="214" height="108" rx="8" fill="#FFFBF2" stroke="#E2D3B8"/><text class="k" x="300" y="88" style="font-size:10px">requests in a full test run</text><text class="big" x="300" y="128" fill="#241A12">54</text><text class="lab" x="300" y="152" fill="#A08B72">every one recorded</text></g>
+<path class="flow" d="M506 116H534M528 111L534 116M528 121L534 116" stroke="#A08B72" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+<g><rect x="544" y="62" width="214" height="108" rx="8" fill="#FFFBF2" stroke="#E2D3B8"/><text class="k" x="562" y="88" style="font-size:10px">bytes gzipped, in the run</text><text class="big" x="562" y="128" fill="#241A12">128,363</text><text class="lab" x="562" y="152" fill="#A08B72">for the whole subject</text></g>
+<path class="flow" d="M768 116H796M790 111L796 116M790 121L796 116" stroke="#A08B72" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+<g><rect x="806" y="62" width="214" height="108" rx="8" fill="#FFFBF2" stroke="#E2D3B8"/><text class="k" x="824" y="88" style="font-size:10px">bytes stored on a server</text><text class="big" x="824" y="128" fill="#B04A16">0</text><text class="lab" x="824" y="152" fill="#A08B72">cases live in the browser</text></g>
+<text class="lab" x="30" y="216" fill="#A08B72">FACTS.md, from npm test. The four numbers are the whole cost of a subject.</text>
+</svg>

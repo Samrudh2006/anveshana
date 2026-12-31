@@ -5,8 +5,13 @@ name: page-numbers
 # FACTS.md states, every "N/M" a pair they produce, and a precision, recall or
 # scored-count claim is checked beside its own words.
 #
-# python3 scripts/check_page.py            the guard, 159 checks
-# python3 -m unittest tests.test_page_numbers   the seven break tests
+# python3 scripts/check_all.py --profile ci   the whole suite, one step
+#
+# The suite is defined in one place - the runner - and this workflow calls it with
+# the profile that names the three guards which cannot run in a build. The
+# alternative, which this job used to be, is a hand-written list of steps that
+# drifts from the runner: half the guards ran here and half ran only when someone
+# typed the runner locally, and nothing said which was which.
 
 on:
   push:
@@ -15,19 +20,8 @@ on:
   workflow_dispatch:
 
 jobs:
-  page-numbers:
-    name: the page's numbers are the ones the records state
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Every figure on the page is one the records state
-        run: python3 scripts/check_page.py
-      - name: The accuracy counts match the committed run
-        run: python3 scripts/check_accuracy_counts.py
-      - name: The guard catches a wrong figure, seven ways
-        run: python3 -m unittest tests.test_page_numbers
-
-  guards:
+  suite:
+    name: every guard the runner knows, minus the three a build cannot run
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -35,17 +29,9 @@ jobs:
           # The identity guard reads the last fifty commits. A shallow checkout
           # would leave it reading one, which is a check that passes because it
           # cannot see what it is checking.
-          fetch-depth: 50
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.12"
-      - name: the clone commits as him, so the identity guard has something to read
-        run: |
-          git config user.name "Venkata Satya Samrudh Dwivedula"
-          git config user.email "samrudhdwivedula12@gmail.com"
-      - name: identity and citation guards
-        run: |
-          python scripts/check_commit_identity.py
-          python scripts/check_cited_sources.py
-
-          python scripts/check_assets.py
+          python-version: '3.x'
+      - name: Run the suite
+        run: python3 scripts/check_all.py --profile ci

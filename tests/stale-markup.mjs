@@ -9,6 +9,7 @@
 // The fixture is today's app.html with the two ids the script requires renamed, so
 // it is exactly "the markup before this version" without fetching an old commit.
 import { chromium } from 'playwright-core';
+import { marker, tagged, closeAndReap } from '../scripts/reaper.mjs';
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -46,7 +47,8 @@ if (stale === markup) {
 }
 writeFileSync(FIXTURE, stale);
 
-const browser = await chromium.launch({ executablePath, headless: true, args: ['--no-sandbox'] });
+const tag = marker();
+const browser = await chromium.launch({ executablePath, headless: true, args: tagged([], tag) });
 const errors = [];
 try {
   const page = await browser.newPage();
@@ -89,7 +91,7 @@ try {
   check('the bar offers a reload control', old.reload);
   check('neither page threw a console error', errors.length === 0, errors.slice(0, 2).join(' | '));
 } finally {
-  await browser.close();
+  await closeAndReap(browser, tag);
   server.kill();
   rmSync(FIXTURE, { force: true });
 }

@@ -3,6 +3,15 @@
 The username module's own accuracy, measured on 2026-12-25 and re-run on 2026-12-26, which reproduced every count below. The run's 144 rows are committed at `tests/results/accuracy-2026-12-26.json`, so each number here is recomputed from a record rather than retyped. Sample, method and raw data are below, so the number can be
 checked or re-run rather than believed.
 
+## What a verdict means
+
+**Exists** means the service's own API returned a record for the handle. That is
+what the tool checks, and it is the definition every number here rests on. It is
+not a claim that the profile page loads: mastodon.social returns a record for
+`torvalds` and a 410 for `mastodon.social/@torvalds`, and the two are reported as a
+disagreement rather than resolved into one answer, because the disagreement is the
+finding.
+
 ## The number
 
 | Measure | Value | What it means |
@@ -14,6 +23,51 @@ checked or re-run rather than believed.
 | Scored checks | 59 of 144 | the rest were unverifiable or the service errored |
 | True positives / true negatives | 19 / 40 | accounts the tool found that exist, and absences it reported that are absent |
 | Unverifiable | 74 | the profile page could not settle the question either way |
+
+## What has been settled since
+
+The run above left 74 checks unscored because the profile page cannot settle them.
+Twenty-four of those are settled now, each against a route the module does not take,
+and all twenty-four agree with what the tool reported.
+
+- **Bluesky, 12 checks.** The module resolves a handle through identity; this asks
+  the public AppView for the profile record, which answers 200 with a DID or 400
+  "Profile not found". Two accounts found, ten absences, no disagreement.
+- **dev.to, 12 checks.** The module asks the API; this asks for the profile page,
+  which answers 200 with the account's name or 404. Four accounts found, eight
+  absences, no disagreement.
+
+That takes the scorable set from 59 to 83 of 144. `tests/results/oracles-2026-12-30.json`
+holds both, with the command for each, and each oracle has its own file beside it.
+
+One check on mastodon is a fourth case, and it is the one worth reading. The API
+returns a record for `torvalds` - id, username, `discoverable: false` - and the
+public page answers 410, "The page you were looking for doesn't exist here anymore".
+The run left it unscored because a 410 is neither a profile nor a 404 and cannot
+settle the question. That is why the per-service chart shows mastodon at 11 of 12:
+not a miss, and not a tool error, but a service whose API and page disagree about
+whether an account is there. The module follows the API, so it can report an account
+a reader cannot open. `tests/results/mastodon-disagreement-2026-12-30.json` holds
+both answers and the two commands.
+
+The twelve codeforces checks are a third case, and not the same one: eleven errors
+and one unverifiable, all from one address. They answer today. Twelve requests at two
+seconds apart, over 27 seconds, returned one account and eleven absences with no
+challenge, and the profile page returns a Cloudflare challenge for every handle, so
+the API is the only working route and it is the route the module takes. They stay
+unscorable for that reason, and the record in
+`tests/results/codeforces-recheck-2026-12-30.json` says so with the pacing that
+produced the answers. The pacing is not a tuning knob: the service rate-limits, and a
+loop that shortens it gets the address blocked, which turns eleven failed checks into
+twelve failed checks and a worse problem.
+
+The other 50 stay unscored, and the reason is written down rather than left as a
+number: gitlab's page answers 200 for a real handle and a Cloudflare challenge for an
+invented one, codeberg's page did not answer from this network at all, npm's site
+answers a challenge and its registry user document wants authentication, and
+stackoverflow's only public lookup is a fuzzy name search that cannot say an account
+does not exist. For those, the API the module queries is the tool's own path to the
+answer, and scoring the tool against its own path is not a measurement.
 
 ## What this run covers, and what it does not
 

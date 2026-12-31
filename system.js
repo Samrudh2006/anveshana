@@ -18,11 +18,19 @@
   var rules = [];        /* rules that draw themselves */
 
   function reveal(el) { if (el) el.classList.add('in'); }
-  function finishAll() {
-    /* once the net fires, nothing below is mid-transition: a capture or a
-       stalled frame shows the finished page, never a half-faded block. */
+  function finishAll(force) {
+    /* The net reveals what is on screen and what is one screen below it, so a
+       reader who scrolls still gets the stagger; force reveals the rest, for a
+       capture or a stalled frame, so nothing can be caught half-faded. */
+    for (var i = 0; i < armed.length; i++) {
+      var el = armed[i];
+      if (!el || el.classList.contains('in')) continue;
+      if (force) { reveal(el); continue; }
+      var r = el.getBoundingClientRect();
+      if (r.top < window.innerHeight * 2) reveal(el);
+    }
+    if (!force) return;
     root.classList.add('mo-done');
-    for (var i = 0; i < armed.length; i++) reveal(armed[i]);
     for (var b = 0; b < bars.length; b++) { bars[b].el.style.transition = 'none'; bars[b].el.style.width = bars[b].width; }
     for (var t = 0; t < terminals.length; t++) terminals[t].el.textContent = terminals[t].full;
     for (var g = 0; g < rules.length; g++) rules[g].classList.add('in');
@@ -186,9 +194,37 @@
   }
 
 
+  /* 14. reading progress: the page's scroll position, drawn. The only motion on
+     this page that is driven by the reader rather than by a timer. */
+  (function () {
+    var bar = document.createElement('div');
+    bar.className = 'read-progress';
+    var fill = document.createElement('span');
+    bar.appendChild(fill);
+    document.body.appendChild(bar);
+    var queued = false;
+    function paint() {
+      queued = false;
+      var doc = document.documentElement;
+      var max = doc.scrollHeight - window.innerHeight;
+      var at = max > 0 ? Math.min(1, Math.max(0, (window.scrollY || doc.scrollTop) / max)) : 0;
+      fill.style.transform = 'scaleX(' + at.toFixed(4) + ')';
+    }
+    function ask() { if (!queued) { queued = true; requestAnimationFrame(paint); } }
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', ask, { passive: true });
+    paint();
+  })();
+
   /* the safety net: whatever has not been revealed, is */
-  setTimeout(finishAll, 450);
-  window.addEventListener('load', function () { setTimeout(finishAll, 450); });
+  /* Everything is revealed 450ms after load, and the per-element delays stay in
+     the markup: content is visible by default, a reader who arrives late never
+     meets a blank band, and the stagger still exists for the elements the
+     observer reveals before the net fires. */
+  setTimeout(function () { finishAll(true); }, 450);
+  window.addEventListener('load', function () { setTimeout(function () { finishAll(true); }, 450); });
+  // a second net for a page whose images or fonts arrive late.
+  setTimeout(function () { finishAll(true); }, 6000);
 })();
 
 /* ---------------------------------------------------------------------------

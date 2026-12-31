@@ -1,0 +1,304 @@
+{
+ "_comment": "Every figure this tool publishes, with the file it lives in and the key inside it. A citation reads this file at HEAD; a commit is provenance, not the gate. Keys are dot paths into a JSON record, or the first cell of a row in FACTS.md.",
+ "tool": "anveshana",
+ "version": "1.0.0",
+ "measurement_generated": "2026-12-26",
+ "figures": [
+  {
+   "name": "Handle module accuracy",
+   "value": "100.0%",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.accuracy"
+   ],
+   "note": "correct verdicts over scored checks",
+   "derivable": true,
+   "hub_name": "Handle module accuracy"
+  },
+  {
+   "name": "Handle module precision",
+   "value": "100.0%",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.precision"
+   ],
+   "note": "of the accounts the tool reported, how many the profile page confirmed",
+   "derivable": true,
+   "hub_name": "Handle module precision"
+  },
+  {
+   "name": "Handle module recall",
+   "value": "100.0%",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.recall"
+   ],
+   "note": "of the accounts that exist, how many the tool found",
+   "derivable": true,
+   "hub_name": "Username recall"
+  },
+  {
+   "name": "Scored checks",
+   "value": "59",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.scored"
+   ],
+   "note": "the rest were unverifiable or the service errored",
+   "derivable": true,
+   "hub_name": "Checks that can be scored"
+  },
+  {
+   "name": "Checks run",
+   "value": "144",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.checksRun"
+   ],
+   "note": "144 rows are committed",
+   "derivable": true,
+   "hub_name": "Checks run"
+  },
+  {
+   "name": "True positives",
+   "value": "19",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.tp"
+   ],
+   "note": "accounts the tool found that exist, and absences it reported that are absent",
+   "derivable": true,
+   "hub_name": "True positives"
+  },
+  {
+   "name": "True negatives",
+   "value": "40",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.tn"
+   ],
+   "note": "accounts the tool found that exist, and absences it reported that are absent",
+   "derivable": true,
+   "hub_name": "True negatives"
+  },
+  {
+   "name": "Unverifiable checks",
+   "value": "74",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.unverifiable"
+   ],
+   "note": "the profile page could not settle the question either way",
+   "derivable": true,
+   "hub_name": "Unverifiable checks"
+  },
+  {
+   "name": "Errored checks",
+   "value": "11",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.toolErrors"
+   ],
+   "note": "the rest were unverifiable or the service errored",
+   "derivable": true,
+   "hub_name": "Errored checks"
+  },
+  {
+   "name": "Handle services probed",
+   "value": "14",
+   "file": "FACTS.md",
+   "keys": [
+    "Handle services probed"
+   ],
+   "note": "`assets/core/username.js` SITES: every service whose public API answers without a key; `tests/results/services-probe.json` is the probe of all fourteen on both sides",
+   "derivable": true,
+   "hub_name": "Handle services probed"
+  },
+  {
+   "name": "Services in the accuracy run",
+   "value": "12",
+   "file": "tests/results/accuracy-2026-12-26.json",
+   "keys": [
+    "summary.services"
+   ],
+   "note": "The accuracy numbers above were measured on **12 services**",
+   "derivable": true,
+   "hub_name": "Services in the accuracy run"
+  },
+  {
+   "name": "Paid services used",
+   "value": "0",
+   "file": "FACTS.md",
+   "keys": [
+    "Paid services used"
+   ],
+   "note": "every endpoint is free and keyless",
+   "derivable": true,
+   "hub_name": "Paid services used"
+  },
+  {
+   "name": "Modules",
+   "value": "6",
+   "file": "FACTS.md",
+   "keys": [
+    "Modules"
+   ],
+   "note": "the six the console lists and the landing page counts: domain, email, phone, IP, handle, image. An ASN lookup runs inside the IP module and is not counted separately.",
+   "derivable": true,
+   "hub_name": "Modules"
+  },
+  {
+   "name": "Public endpoints queried",
+   "value": "24",
+   "file": "FACTS.md",
+   "keys": [
+    "Public endpoints queried"
+   ],
+   "note": "`grep -rhoE 'https://[a-z0-9.-]+' assets/` and keeping only endpoints the tool fetches from",
+   "derivable": true,
+   "hub_name": "Public endpoints queried"
+  },
+  {
+   "name": "API keys required",
+   "value": "0",
+   "file": "FACTS.md",
+   "keys": [
+    "API keys required"
+   ],
+   "note": "no request carries a key, a token or a cookie",
+   "derivable": true,
+   "hub_name": "API keys required"
+  },
+  {
+   "name": "Source requests in a full test run",
+   "value": "54",
+   "file": "FACTS.md",
+   "keys": [
+    "Source requests in a full test run"
+   ],
+   "note": "`npm test`, summed across domain, email, phone, handle and IP subjects",
+   "derivable": true,
+   "hub_name": "Source requests in a full test run"
+  },
+  {
+   "name": "Total payload gzipped",
+   "value": "128,363 bytes",
+   "file": "FACTS.md",
+   "keys": [
+    "Total payload gzipped"
+   ],
+   "note": "`gzip -9` over the same set",
+   "derivable": true,
+   "hub_name": "Total payload gzipped"
+  },
+  {
+   "name": "Server-side storage",
+   "value": "0 bytes",
+   "file": "FACTS.md",
+   "keys": [
+    "Server-side storage"
+   ],
+   "note": "there is no backend; cases live in the browser's local storage",
+   "derivable": true,
+   "hub_name": "Server-side storage"
+  },
+  {
+   "name": "Anveshana accuracy, head to head",
+   "value": "100",
+   "file": "tests/results/head-to-head-2026-12-27.json",
+   "keys": [
+    "scores.anveshana.accuracy"
+   ],
+   "note": "A 10-second timeout on every request, 10 concurrent connections, one egress with no proxy and no browser bypass",
+   "derivable": true,
+   "hub_name": "Anveshana accuracy, head to head"
+  },
+  {
+   "name": "Sherlock accuracy, head to head",
+   "value": "96.6",
+   "file": "tests/results/head-to-head-2026-12-27.json",
+   "keys": [
+    "scores.sherlock.accuracy"
+   ],
+   "note": "A 10-second timeout on every request, 10 concurrent connections, one egress with no proxy and no browser bypass",
+   "derivable": true,
+   "hub_name": "Sherlock accuracy, head to head"
+  },
+  {
+   "name": "Maigret accuracy, head to head",
+   "value": "95.6",
+   "file": "tests/results/head-to-head-2026-12-27.json",
+   "keys": [
+    "scores.maigret.accuracy"
+   ],
+   "note": "A 10-second timeout on every request, 10 concurrent connections, one egress with no proxy and no browser bypass",
+   "derivable": true,
+   "hub_name": "Maigret accuracy, head to head"
+  },
+  {
+   "name": "Checks settled since the run",
+   "value": "24",
+   "file": "tests/results/oracles-2026-12-30.json",
+   "keys": [
+    "settled"
+   ],
+   "note": "Twenty-four of those are settled now",
+   "derivable": true,
+   "hub_name": "Checks settled since the run"
+  },
+  {
+   "name": "Scorable checks after the oracles",
+   "value": "83",
+   "file": "tests/results/oracles-2026-12-30.json",
+   "keys": [
+    "scorable_total"
+   ],
+   "note": "That takes the scorable set from 59 to 83 of 144",
+   "derivable": true,
+   "hub_name": "Scorable checks after the oracles"
+  },
+  {
+   "name": "Oracle agreement",
+   "value": "24/24",
+   "file": "tests/results/oracles-2026-12-30.json",
+   "keys": [
+    "agreement"
+   ],
+   "note": "all twenty-four agree with what the tool reported",
+   "derivable": true,
+   "hub_name": "Oracle agreement"
+  },
+  {
+   "name": "Accuracy over the scorable set",
+   "value": "100.0%",
+   "file": "tests/results/oracles-2026-12-30.json",
+   "keys": [
+    "accuracy"
+   ],
+   "note": "Twenty-four of those are settled now",
+   "derivable": true,
+   "hub_name": "Accuracy over the scorable set"
+  },
+  {
+   "name": "Unverifiable checks remaining",
+   "value": "50",
+   "file": "tests/results/oracles-2026-12-30.json",
+   "keys": [
+    "unverifiable_remaining"
+   ],
+   "note": "The other 50 stay unscored",
+   "derivable": true,
+   "hub_name": "Unverifiable checks remaining"
+  },
+  {
+   "name": "Accuracy before the profile-page fallback",
+   "value": "95.0%",
+   "file": "ACCURACY.md",
+   "keys": [],
+   "computed": null,
+   "note": "first run of this test, earlier on 24 December, published 95.0% accuracy and 82.4% recall over 60 scored checks",
+   "derivable": false,
+   "hub_name": "Accuracy before the fix"
+  }
+ ]
+}

@@ -571,11 +571,19 @@ function route() {
         <input id="q" name="q" placeholder="domain, email, phone, IP or handle" spellcheck="false" aria-label="Subject">
         <button type="submit">Investigate</button>
       </form>
+      <div class="examples" id="examples">
+        <span class="examples-label">Or one click, a real input, a real run:</span>
+        <button type="button" class="ghost tiny" data-example="example.com">a domain</button>
+        <button type="button" class="ghost tiny" data-example="torvalds">a handle</button>
+        <button type="button" class="ghost tiny" data-example="8.8.8.8">an IP</button>
+        <button type="button" class="ghost tiny" data-example="someone@example.com">an email</button>
+        <button type="button" class="ghost tiny" data-example="+911140000000">a phone</button>
+      </div>
       <p class="hint" id="hint">Paste anything. The kind is detected, and only the modules that apply are run. Images: drop one on the box.</p>
       <div class="dropzone" id="drop">Drop an image to read its metadata, or a case file to open it, or <label for="file">choose a file<input type="file" id="file" accept="image/*,application/json"></label></div>
       <details class="dropzone paste" style="margin-top:12px">
         <summary>Paste email headers</summary>
-        <textarea id="header-input" spellcheck="false" style="width:100%;min-height:130px;margin:10px 0;padding:10px;border:1px solid var(--line2,#b9ae98);background:var(--card,#fffdf8);color:inherit;font:12.5px/1.5 ui-monospace,Menlo,monospace" placeholder="Paste everything from the top of the message down to the first blank line. Received, Authentication-Results, DKIM-Signature, From, Return-Path and Reply-To are read."></textarea>
+        <textarea id="header-input" spellcheck="false" style="width:100%;min-height:130px;margin:10px 0;padding:10px;border:1px solid var(--line2);background:var(--card);color:inherit;font:12.5px/1.5 ui-monospace,Menlo,monospace" placeholder="Paste everything from the top of the message down to the first blank line. Received, Authentication-Results, DKIM-Signature, From, Return-Path and Reply-To are read."></textarea>
         <button class="ghost" id="analyse-headers">Analyse headers</button>
       </details>
     </section>
@@ -593,12 +601,28 @@ function route() {
 }
 
 function wireTool() {
+  // A stranger with no account, no key and no file of their own should still get
+  // one click that produces a real result from a real input. These run the real
+  // engine on a public subject; nothing here is canned, and a run that finds
+  // something is a better advert than one that finds nothing.
+  document.querySelectorAll('[data-example]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const value = btn.getAttribute('data-example');
+      const box = $('#q');
+      if (box) box.value = value;
+      runLookup(value);
+    });
+  });
   const form = $('#lookup');
   if (form) {
     form.addEventListener('submit', (e) => {
       e.preventDefault();
-      const value = $('#q').value.trim();
-      if (!value) return;
+      const box = $('#q');
+      // An empty Investigate used to return in silence, which reads as a broken
+      // button. It now runs the worked example, and the box shows what it ran.
+      const typed = box.value.trim();
+      const value = typed || DEFAULT_SUBJECT;
+      if (!typed) box.value = value;
       const lines = value.split(/\r?\n/).map((l) => l.trim()).filter(Boolean);
       if (lines.length > 1) runMany(lines); else runLookup(value);
     });
@@ -693,12 +717,20 @@ async function addAll() {
   flash(`Added ${unique.length} sheets to the case.`);
 }
 
+// The subject an empty box runs. It is the worked example the landing page and
+// the chips both show, so "Use now" on a blank box still produces a real lookup.
+const DEFAULT_SUBJECT = 'example.com';
+
 // A shareable link: ?q=<subject> runs the lookup on load.
 function autoRun() {
-  // The landing page's "Use now" form posts ?subject=; the app's own links use
-  // ?q=. Both have to run, or the front door opens an empty page.
+  // The landing page's "Use now" form posts ?subject= and ?run=1; the app's own
+  // links use ?q=. All three have to run. With ?run=1 and an empty subject - the
+  // reader pressed Use now without typing - the console runs the worked example
+  // rather than opening with nothing to look up, which is what a dead front door
+  // looked like.
   const params = new URLSearchParams(location.search);
-  const q = params.get('q') || params.get('subject');
+  const asked = (params.get('q') || params.get('subject') || '').trim();
+  const q = asked || (params.has('run') ? DEFAULT_SUBJECT : '');
   if (!q) return;
   const input = document.getElementById('q');
   if (input) input.value = q;
@@ -719,13 +751,13 @@ function staleCopy(missing) {
   box.id = 'stale-copy';
   box.setAttribute('role', 'alert');
   box.dataset.missing = missing.join(' ');
-  box.style.cssText = 'margin:0;padding:14px 18px;background:#1b1a17;color:#f5f1e8;font:14px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap';
+  box.style.cssText = 'margin:0;padding:14px 18px;background:var(--ink);color:var(--paper);font:14px/1.5 system-ui,-apple-system,sans-serif;display:flex;gap:12px;align-items:center;flex-wrap:wrap';
   const words = document.createElement('span');
   words.innerHTML = '<b>This page is an older cached copy.</b> The script is newer than the markup it expects, so the controls cannot connect. Reload to get the current page.';
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.textContent = 'Reload';
-  btn.style.cssText = 'padding:6px 12px;font:inherit;cursor:pointer;background:#f5f1e8;color:#1b1a17;border:0';
+  btn.style.cssText = 'padding:6px 12px;font:inherit;cursor:pointer;background:var(--paper);color:var(--ink);border:0';
   btn.addEventListener('click', () => location.reload());
   box.appendChild(words);
   box.appendChild(btn);

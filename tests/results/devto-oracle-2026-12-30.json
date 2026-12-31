@@ -1,0 +1,114 @@
+{
+ "_comment": "Twelve more checks the 2026-12-26 run could not score, settled against a route the module does not take. The module asks dev.to's API for the account; this asks for the profile page, which returns 200 with the account's name or 404.",
+ "date": "2026-12-30",
+ "site": "devto",
+ "handles": 12,
+ "settled": 12,
+ "summary": {
+  "settled": 12,
+  "tp": 4,
+  "tn": 8,
+  "fp": 0,
+  "fn": 0,
+  "agreement": "12/12"
+ },
+ "how_to_reproduce": "for each handle: curl -sL -w '%{http_code}' -A 'Mozilla/5.0' https://dev.to/<handle> - 200 with the account's name in the title means the account exists, 404 means it does not",
+ "rows": [
+  {
+   "handle": "torvalds",
+   "url": "https://dev.to/torvalds",
+   "status": 404,
+   "title": "404: Page Not Found",
+   "truth": "absent",
+   "tool": "absent"
+  },
+  {
+   "handle": "sindresorhus",
+   "url": "https://dev.to/sindresorhus",
+   "status": 200,
+   "title": "Sindre Sorhus - DEV Community",
+   "truth": "exists",
+   "tool": "exists"
+  },
+  {
+   "handle": "gaearon",
+   "url": "https://dev.to/gaearon",
+   "status": 404,
+   "title": "404: Page Not Found",
+   "truth": "absent",
+   "tool": "absent"
+  },
+  {
+   "handle": "tj",
+   "url": "https://dev.to/tj",
+   "status": 200,
+   "title": "TJ Holowaychuk - DEV Community",
+   "truth": "exists",
+   "tool": "exists"
+  },
+  {
+   "handle": "mathiasbynens",
+   "url": "https://dev.to/mathiasbynens",
+   "status": 200,
+   "title": "Mathias Bynens - DEV Community",
+   "truth": "exists",
+   "tool": "exists"
+  },
+  {
+   "handle": "kentcdodds",
+   "url": "https://dev.to/kentcdodds",
+   "status": 200,
+   "title": "Kent C. Dodds - DEV Community",
+   "truth": "exists",
+   "tool": "exists"
+  },
+  {
+   "handle": "anveshana-probe-7f3k9",
+   "url": "https://dev.to/anveshana-probe-7f3k9",
+   "status": 404,
+   "title": "404: Page Not Found",
+   "truth": "absent",
+   "tool": "absent"
+  },
+  {
+   "handle": "zzq-nonexistent-4t8m2",
+   "url": "https://dev.to/zzq-nonexistent-4t8m2",
+   "status": 404,
+   "title": "404: Page Not Found",
+   "truth": "absent",
+   "tool": "absent"
+  },
+  {
+   "handle": "qqvv-xyz-9931a",
+   "url": "https://dev.to/qqvv-xyz-9931a",
+   "status": 404,
+   "title": "404: Page Not Found",
+   "truth": "absent",
+   "tool": "absent"
+  },
+  {
+   "handle": "probe-handle-0000z",
+   "url": "https://dev.to/probe-handle-0000z",
+   "status": 404,
+   "title": "404: Page Not Found",
+   "truth": "absent",
+   "tool": "absent"
+  },
+  {
+   "handle": "nonexistent-8k2lp",
+   "url": "https://dev.to/nonexistent-8k2lp",
+   "status": 404,
+   "title": "404: Page Not Found",
+   "truth": "absent",
+   "tool": "absent"
+  },
+  {
+   "handle": "ghost-user-77qq",
+   "url": "https://dev.to/ghost-user-77qq",
+   "status": 404,
+   "title": "404: Page Not Found",
+   "truth": "absent",
+   "tool": "absent"
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "_comment": "The figures each SVG in this repository draws, by the name results/figures.json publishes them under, with the label each is drawn beside. scripts/check_svg_claims.py binds a number to the group its label is in, so a number drawn under the wrong label fails as WRONG LABEL rather than passing because it appears somewhere in the picture.",
+ "docs/img/anveshana-header.svg": [
+  {"figure": "Handle services probed", "label": "HANDLE SERVICES PROBED"},
+  {"figure": "Public endpoints queried", "label": "PUBLIC ENDPOINTS QUERIED"},
+  {"figure": "API keys required", "label": "0 KEYS, 0 PAID"},
+  {"figure": "Paid services used", "label": "0 KEYS, 0 PAID"},
+  {"figure": "Services in the accuracy run", "label": "SERVICES IN THE 100% ACCURACY"},
+  {"figure": "Handle module accuracy", "label": "SERVICES IN THE 100% ACCURACY"}
+ ],
+ "art/check-matrix.svg": [
+  {"figure": "Checks run", "label": "checks in the run"},
+  {"figure": "Scored checks", "label": "scored, of the checks run"},
+  {"figure": "Handle module accuracy", "label": "accuracy on those"},
+  {"figure": "True positives", "label": "confirmed present"},
+  {"figure": "True negatives", "label": "confirmed absent"},
+  {"figure": "Unverifiable checks", "label": "no verdict possible"},
+  {"figure": "Errored checks", "label": "source failed"}
+ ],
+ "art/run-cost.svg": [
+  {"figure": "Public endpoints queried", "label": "public endpoints"},
+  {"figure": "Source requests in a full test run", "label": "requests in a full test run"},
+  {"figure": "Total payload gzipped", "label": "bytes gzipped, in the run"},
+  {"figure": "Server-side storage", "label": "bytes stored on a server"}
+ ],
+ "art/compare-bars.svg": [
+  {"figure": "Anveshana accuracy, head to head", "label": "anveshana"},
+  {"figure": "Sherlock accuracy, head to head", "label": "Sherlock"},
+  {"figure": "Maigret accuracy, head to head", "label": "Maigret"}
+ ],
+ "art/check-matrix-phone.svg": [
+  {"figure": "Checks run", "label": "checks in the run"},
+  {"figure": "Scored checks", "label": "of them scored"},
+  {"figure": "True positives", "label": "confirmed present"},
+  {"figure": "True negatives", "label": "confirmed absent"},
+  {"figure": "Unverifiable checks", "label": "no verdict"},
+  {"figure": "Errored checks", "label": "source failed"}
+ ],
+ "art/run-cost-phone.svg": [
+  {"figure": "Public endpoints queried", "label": "public endpoints"},
+  {"figure": "Source requests in a full test run", "label": "requests in a full test run"},
+  {"figure": "Total payload gzipped", "label": "bytes gzipped"},
+  {"figure": "Server-side storage", "label": "bytes stored on a server"}
+ ],
+ "art/compare-bars-phone.svg": [
+  {"figure": "Anveshana accuracy, head to head", "label": "anveshana"},
+  {"figure": "Sherlock accuracy, head to head", "label": "Sherlock"},
+  {"figure": "Maigret accuracy, head to head", "label": "Maigret"}
+ ]
+}

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Refuse a commit that would carry a file git did not actually stage.
+#
+# The trap: a restored file keeps an older mtime, git's stat cache calls it unchanged, `git add`
+# skips it silently and `git status` reports a clean tree. This compares blob hashes, so it sees
+# the edit the status output hides.
+#
+#   git config core.hooksPath .githooks    # once per clone; it was /dev/null in this one
+#
+# This file has to be committed 100755. Committed 100644 it is ignored in every
+# clone with "the hook was ignored because it is not set as executable", which is
+# how a hook that passes every test it is given can still never run.
+set -e
+python3 scripts/check_staged.py --intends-all

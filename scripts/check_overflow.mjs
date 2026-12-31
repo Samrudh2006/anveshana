@@ -15,6 +15,7 @@
    widths, and a page that only fits at 390 is a page that fails on a Pixel.
 */
 import { chromium } from 'playwright-core';
+import { marker, tagged, closeAndReap } from './reaper.mjs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join, resolve } from 'node:path';
@@ -65,18 +66,20 @@ function serve() {
   return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok(server)));
 }
 
+const tag = marker();
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH || '/usr/bin/google-chrome',
-  args: ['--no-sandbox'],
+  args: tagged([], tag),
 });
 
 const rows = [];
-const server = wantAll ? null : await serve();
+let server = wantAll ? null : await serve();
 const base = server ? `http://127.0.0.1:${server.address().port}` : '';
 const targets = wantAll
   ? Object.entries(LIVE)
   : LOCAL_PAGES.map((p) => [p, `${base}/${p}`]);
 
+try {
 for (const [name, url] of targets) {
   for (const width of widths) {
     const page = await browser.newPage({ viewport: { width, height: 900 } });
@@ -95,8 +98,12 @@ for (const [name, url] of targets) {
   }
 }
 
-await browser.close();
-if (server) server.close();
+} finally {
+  // The close lives in a finally: a throw inside the loop used to leave Chrome
+  // running, and the leak lands on the next lane, not on this one.
+  await closeAndReap(browser, tag);
+  if (server) server.close();
+}
 
 const bad = rows.filter((r) => r.error || r.overflow > 0);
 if (asJson) {
