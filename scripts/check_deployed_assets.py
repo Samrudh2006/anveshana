@@ -34,6 +34,8 @@ import urllib.error
 import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+from bytes_match import same_content  # noqa: E402
 BASE = "https://samrudh2006.github.io/anveshana/"
 PAGES = ["index.html", "app.html"]
 # The token is the first 8 hex characters of the file's SHA-256 since 27 Dec, so a
@@ -89,7 +91,9 @@ def main() -> int:
                 failures.append("%s references %s, which is not in the repository" % (page, clean))
                 continue
             checked += 1
-            if hashlib.sha256(served).hexdigest() != hashlib.sha256(mine).hexdigest():
+            # Content, not bytes: the served copy holds LF and a Windows checkout holds CRLF,
+            # which is the checkout's business and not a stale deploy.
+            if not same_content(served, mine):
                 failures.append("%s: served %s differs from the repository%s"
                                 % (page, clean, "" if ver else " (and it carries no ?v=)"))
             elif ver is None:

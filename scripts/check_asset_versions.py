@@ -24,13 +24,17 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bytes_match import content_hash  # noqa: E402
 PAGES = sorted(glob.glob(os.path.join(ROOT, "*.html")))
 REF = re.compile(r'(?:src|href)="(\.?/?[^"?#:]+)\?v=([^"]+)"')
 
 
 def token(path: str) -> str:
+    # Content hash: the ?v= token is compared with one recorded in the page, and a raw-byte
+    # hash would differ between a CRLF checkout and an LF one for the same file.
     with open(path, "rb") as fh:
-        return hashlib.sha256(fh.read()).hexdigest()[:8]
+        return content_hash(fh.read())[:8]
 
 
 def main() -> int:

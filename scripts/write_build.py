@@ -22,8 +22,11 @@ import hashlib
 import json
 import os
 import subprocess
+import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from bytes_match import content_hash  # noqa: E402
 OUT = os.path.join(ROOT, "docs", "build.json")
 
 # The files a served page is made of. art/ is left out on purpose: a drawing that
@@ -33,8 +36,10 @@ FILES = ["index.html", "app.html", "system.css", "theme.css", "system.js"]
 
 
 def digest(rel: str) -> str:
+    # Content hash, not raw bytes: a Windows checkout holds CRLF where this one holds LF, and
+    # a recorded hash that depends on that reads as stale in the other checkout.
     with open(os.path.join(ROOT, rel), "rb") as fh:
-        return hashlib.sha256(fh.read()).hexdigest()
+        return content_hash(fh.read())
 
 
 def commit() -> str:

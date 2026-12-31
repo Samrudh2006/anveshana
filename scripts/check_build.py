@@ -14,6 +14,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import write_build  # noqa: E402  (same directory, one definition of the file list)
+from bytes_match import same_content  # noqa: E402
 
 
 def main() -> int:
@@ -72,8 +73,10 @@ def main() -> int:
         shown = subprocess.run(["git", "-C", write_build.ROOT, "show", "%s:index.html" % commit],
                                capture_output=True).stdout
         if shown:
-            digest = hashlib.sha256(shown).hexdigest()
-            if claimed.get("files", {}).get("index.html") != digest:
+            # Content, not bytes: a Windows checkout holds CRLF where the blob holds LF, and
+            # hashing both sides called that a difference on every text file.
+            tree = open(os.path.join(write_build.ROOT, "index.html"), "rb").read()
+            if not same_content(shown, tree):
                 # A page change is stamped by the commit AFTER it: the stamp can only name a
                 # commit that already carries the page, so between the two commits the stamp
                 # names the parent. That window is one commit wide and is not a fault - a gate
