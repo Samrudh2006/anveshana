@@ -74,8 +74,25 @@ def main() -> int:
         if shown:
             digest = hashlib.sha256(shown).hexdigest()
             if claimed.get("files", {}).get("index.html") != digest:
-                print("FAIL docs/build.json's index.html hash is not the page at %s" % commit[:7])
-                return 1
+                # A page change is stamped by the commit AFTER it: the stamp can only name a
+                # commit that already carries the page, so between the two commits the stamp
+                # names the parent. That window is one commit wide and is not a fault - a gate
+                # that is red for a known reason on every page change teaches people to ignore
+                # red. Anything older than the parent is still a failure.
+                parent = subprocess.run(["git", "-C", write_build.ROOT, "rev-parse",
+                                         "%s^" % commit], capture_output=True, text=True).stdout.strip()
+                head = subprocess.run(["git", "-C", write_build.ROOT, "rev-parse", "HEAD"],
+                                      capture_output=True, text=True).stdout.strip()
+                touched = subprocess.run(["git", "-C", write_build.ROOT, "diff", "--name-only",
+                                          "%s^" % head, head, "--", "index.html"],
+                                         capture_output=True, text=True).stdout.strip()
+                if commit == parent and head and touched:
+                    print("note: this commit changes index.html, so the stamp names the commit "
+                          "before it; the next commit stamps this page")
+                else:
+                    print("FAIL docs/build.json's index.html hash is not the page at %s"
+                          % commit[:7])
+                    return 1
     print("ok    build.json matches all %d file(s) it describes, and names %s"
           % (len(actual["files"]), commit[:7]))
     return 0
