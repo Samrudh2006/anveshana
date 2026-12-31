@@ -82,10 +82,13 @@ def main() -> int:
                 # names the parent. That window is one commit wide and is not a fault - a gate
                 # that is red for a known reason on every page change teaches people to ignore
                 # red. Anything older than the parent is still a failure.
-                parent = subprocess.run(["git", "-C", write_build.ROOT, "rev-parse",
-                                         "%s^" % commit], capture_output=True, text=True).stdout.strip()
+                # HEAD's parent, not the named commit's parent: the window is "the stamp names
+                # the commit before this one". Comparing the named commit with its own parent
+                # made the condition false every time, which is how this shipped broken.
                 head = subprocess.run(["git", "-C", write_build.ROOT, "rev-parse", "HEAD"],
                                       capture_output=True, text=True).stdout.strip()
+                parent = subprocess.run(["git", "-C", write_build.ROOT, "rev-parse", "HEAD^"],
+                                        capture_output=True, text=True).stdout.strip()
                 touched = subprocess.run(["git", "-C", write_build.ROOT, "diff", "--name-only",
                                           "%s^" % head, head, "--", "index.html"],
                                          capture_output=True, text=True).stdout.strip()
