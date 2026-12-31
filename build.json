@@ -1,0 +1,6 @@
+{
+ "commit": "fbf088ff369902d4496d170230eb5aa8c2120cb0",
+ "html_sha256": "88087b1e63b7894a8b450305062678b1fe4593e7e880f6a8370f742e4ed3ccb8",
+ "note": "the newest commit that changed a published file; html_sha256 is the served index.html, so a reader can check the tag with two curls",
+ "short": "fbf088f"
+}
