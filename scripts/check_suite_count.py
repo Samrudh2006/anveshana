@@ -39,19 +39,30 @@ def git(*args: str) -> subprocess.CompletedProcess:
 
 
 def count_now() -> tuple:
+    """The tests in the WORKING TREE, including a file not committed yet.
+
+    Enumerating `git ls-files` reads the index, so a new test file that has not been added
+    is invisible: the count agrees with HEAD~1 and the guard passes over the very change it
+    exists to see. The tree is walked instead, and the suite the count is compared against
+    runs the same files.
+    """
     total = 0
     files = {}
-    for rel in git("ls-files", "tests").stdout.split():
-        if not rel.endswith(".py"):
-            continue
-        try:
-            with open(os.path.join(ROOT, rel), encoding="utf-8", errors="replace") as fh:
-                found = len(DEF.findall(fh.read()))
-        except OSError:
-            continue
-        if found:
-            files[rel] = found
-            total += found
+    for base, dirs, names in os.walk(os.path.join(ROOT, "tests")):
+        dirs[:] = [d for d in dirs if d not in ("__pycache__", "fixtures", "results")]
+        for name in names:
+            if not name.endswith(".py"):
+                continue
+            path = os.path.join(base, name)
+            rel = os.path.relpath(path, ROOT)
+            try:
+                with open(path, encoding="utf-8", errors="replace") as fh:
+                    found = len(DEF.findall(fh.read()))
+            except OSError:
+                continue
+            if found:
+                files[rel] = found
+                total += found
     return total, files
 
 
@@ -117,6 +128,9 @@ def main() -> int:
                    ("nothing" if not explained else "%d (%s)" % (explained, reason)),
                    ", ".join("%s -%d" % (p, before_files[p] - now_files.get(p, 0)) for p in gone) or "none",
                    ", ".join("%s +%d" % (p, now_files[p] - before_files.get(p, 0)) for p in added) or "none"))
+            problems.append(
+                'to record it deliberately, put this in docs/test-count.json: '
+                '{"count": %d, "reason": "<why the count moved>"}' % now)
     ran = ran_by_suite()
     if ran >= 0 and ran != now:
         problems.append("UNSOUND %d test method(s) are defined and the suite ran %d, so some "

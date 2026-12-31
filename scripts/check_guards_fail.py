@@ -313,6 +313,10 @@ CASES = [
     ("scripts/check_suite_count.py", [], "a test silently dropped from a file",
      replace("tests/test_bytes_match.py", "def test_a_binary_is_compared_as_it_is",
              "def check_a_binary_is_compared_as_it_is"), False),
+    ("scripts/check_suite_count.py", [], "a new test file the count does not know about",
+     write("tests/test_planted.py",
+           "import unittest\n\n\nclass Planted(unittest.TestCase):\n"
+           "    def test_planted(self):\n        self.assertTrue(True)\n"), False),
     ("scripts/check_served_build.py", [], "a local page the live site is not serving",
      append("index.html", "\n"), True),
     ("scripts/check_checkout_bytes.py", [], "a checkout that lets git convert line endings",
