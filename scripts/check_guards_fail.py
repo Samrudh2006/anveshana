@@ -136,32 +136,77 @@ def strip_figure(figure: str):
     return mutate
 
 
-def same_size_edit(path: str, old: str, new: str):
+def same_size_edit():
     """The edit git's stat cache calls unmodified: same length, same mtime, same second.
 
-    scripts/check_worktree_matches_index.py exists for exactly this, so the case has to
-    reproduce it - including refreshing the index first, so git's recorded stat is this
-    copy's stat and not the original checkout's. If git reports the edit as modified
-    anyway, the trap did not reproduce and the case must not pass on that.
+    The file is chosen at run time from the tracked files this landing does NOT touch: a
+    landing tree carries the change being landed, and git reports those files as modified
+    however the copy is staged, so planting the trap in one of them proves nothing. Any
+    other tracked file with a run of digits will do, which is why the choice is made here
+    rather than named.
+
+    scripts/check_worktree_matches_index.py exists for exactly this state, so the case also
+    refreshes the index first (so git's recorded stat is this copy's stat) and refuses to
+    pass if git reports the edit as modified anyway.
     """
     def mutate(work: str) -> bool:
-        if len(old) != len(new):
-            return False
-        # core.trustctime=false is what makes the trap real: git's stat comparison then
-        # stops looking at the ctime a write necessarily changes, so an edit of the same
-        # length with the old mtime put back is invisible to `git status`.
+        busy = set(git(work, "diff", "HEAD", "--name-only").stdout.split())
+        # core.trustctime=false is what makes the trap real: git's stat comparison then stops
+        # looking at the ctime a write necessarily changes.
         git(work, "config", "core.trustctime", "false")
         git(work, "update-index", "-q", "--refresh")
-        target = os.path.join(work, path)
+        for rel in git(work, "ls-files").stdout.split():
+            if rel in busy or rel.startswith("."):
+                continue
+            target = os.path.join(work, rel)
+            try:
+                body = open(target, "rb").read()
+            except OSError:
+                continue
+            found = re.search(rb"(?<!\d)(\d{3})(?!\d)", body)
+            if not found:
+                continue
+            old, new = found.group(1), b"999"
+            if old == new:
+                new = b"888"
+            stat = os.stat(target)
+            open(target, "wb").write(body.replace(old, new, 1))
+            os.utime(target, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+            if not _changed(work, rel, body):
+                return False
+            return git(work, "status", "--porcelain", "--", rel).stdout.strip() == ""
+        return False
+    return mutate
+
+
+def clean_tracked(work: str, executable: bool = True) -> str:
+    """A tracked file this landing does not touch.
+
+    The copy is a snapshot of a landing tree, so the files being landed are already staged;
+    planting an unstaged edit in one of them changes nothing the guard can see. A file
+    outside the diff is the only honest target for a staging case.
+    """
+    busy = set(git(work, "diff", "HEAD", "--name-only").stdout.split())
+    for rel in git(work, "ls-files").stdout.split():
+        if rel in busy or os.path.basename(rel).startswith("."):
+            continue
+        if not executable and os.access(os.path.join(work, rel), os.X_OK):
+            continue  # already executable: a chmod would change nothing
+        return rel
+    return ""
+
+
+def append_clean_file():
+    """An unstaged edit to a tracked file outside this landing, which a commit would miss."""
+    def mutate(work: str) -> bool:
+        rel = clean_tracked(work)
+        if not rel:
+            return False
+        target = os.path.join(work, rel)
         before = open(target, "rb").read()
-        if old.encode() not in before:
-            return False
-        stat = os.stat(target)
-        open(target, "wb").write(before.replace(old.encode(), new.encode(), 1))
-        os.utime(target, ns=(stat.st_atime_ns, stat.st_mtime_ns))
-        if not _changed(work, path, before):
-            return False
-        return git(work, "status", "--porcelain", "--", path).stdout.strip() == ""
+        with open(target, "ab") as fh:
+            fh.write(b"\n")
+        return _changed(work, rel, before)
     return mutate
 
 
@@ -175,7 +220,10 @@ def ignore_file_mode():
     file executable - so the branch fires on either kind of tree.
     """
     def mutate(work: str) -> bool:
-        target = os.path.join(work, "index.html")
+        rel = clean_tracked(work, executable=False)
+        if not rel:
+            return False
+        target = os.path.join(work, rel)
         mode = os.stat(target).st_mode
         os.chmod(target, mode | 0o111)
         if not os.access(target, os.X_OK):
@@ -199,11 +247,11 @@ def bad_identity_commit():
 
 # guard, extra arguments, the fault it must catch, the mutation, needs the network
 #
-# A number planted by a case is a value the records cannot hold - 9999, not one more than the
-# real figure. A +-1 mutation is decisive only while the source happens to lack that value: the
-# moment a count grows into it the case becomes vacuous and still reads as coverage. The one
-# exception is same_size_edit, where the planted value has to be the same length as the original
-# so the edit stays invisible to git's stat cache.
+# A number planted by a case is a value the records cannot hold - 777777777, not one more than
+# the real figure. A +-1 mutation is decisive only while the source happens to lack that value:
+# the moment a count grows into it the case becomes vacuous and still reads as coverage. No
+# number is impossible on its face - 9999 was carried by another repository's results file today
+# - so the sentinel is grepped for before any case runs and a hit fails the run.
 CASES = [
     ("scripts/check_no_raw_hex.py", [], "a colour literal outside the palette",
      append("index.html", '\n<div style="color:#123456">x</div>\n'), False),
@@ -212,15 +260,15 @@ CASES = [
     ("scripts/check_build.py", [], "a page changed after the build stamp",
      append("index.html", "\n"), False),
     ("scripts/check_page.py", [], "a figure on the page the records do not state",
-     replace("index.html", "144 checks", "9999 checks"), False),
+     replace("index.html", "144 checks", "777777777 checks"), False),
     ("scripts/check_accuracy_counts.py", [], "an accuracy count that disagrees with the run",
-     replace("ACCURACY.md", "59 of 144", "59 of 9999"), False),
+     replace("ACCURACY.md", "59 of 144", "59 of 777777777"), False),
     ("scripts/render_figures.py", ["--check"], "a figure value that disagrees with its record",
-     replace("results/figures.json", '"value": "144"', '"value": "9999"'), False),
+     replace("results/figures.json", '"value": "144"', '"value": "777777777"'), False),
     ("scripts/render_landing_figures.py", ["--check"], "a drawing that disagrees with its record",
      append("art/check-matrix.svg", "<!-- planted -->\n"), False),
     ("scripts/check_svg_claims.py", ["--repo", "."], "a number drawn that no figure owns",
-     committed_replace("art/check-matrix.svg", ">144<", ">9999<"), False),
+     committed_replace("art/check-matrix.svg", ">144<", ">777777777<"), False),
     ("scripts/check_use_now.py", [], "a Use now form that can post an empty subject",
      replace("index.html", '<input type="hidden" name="run" value="1">',
              '<input type="hidden" name="run" value="">'), False),
@@ -254,7 +302,7 @@ CASES = [
              '"verdict": "present-on-both"'), False),
     ("scripts/check_staged.py", ["--intends-all"],
      "a file the commit intends to change but that is not staged",
-     append("index.html", "\n"), False),
+     append_clean_file(), False),
     ("scripts/check_staged.py", ["--intends-all"],
      "a mode change that is not staged",
      ignore_file_mode(), False),
@@ -264,7 +312,7 @@ CASES = [
      append("scripts/check_assets.py", "\nsys.exit" + "(2)\n"), False),
     ("scripts/check_worktree_matches_index.py", [],
      "a same-size edit git reports as clean that the blob does not hold",
-     same_size_edit("index.html", "144 checks", "143 checks"), False),
+     same_size_edit(), False),
 ]
 
 
@@ -351,7 +399,21 @@ def main(argv=None) -> int:
         return 0
 
     work = fresh_copy()
+    # A sentinel is safe only after the source has been searched for it: a results file can
+    # hold almost anything (9999 turned out to be carried by one in another repository today).
+    # Printed before any case runs, and a hit is a failure rather than a quiet caveat.
+    sentinel = "777777777"
+    # Not itself: this file carries the sentinel in the cases it plants, and a check that
+    # reads its own payload as a fault is the mistake the no-raw-hex guard made once too.
+    carried = [p for p in git(work, "grep", "-l", "--fixed-strings", sentinel, "--", ".",
+                              ":(exclude)scripts/check_guards_fail.py").stdout.split() if p]
+    print("%s carried by the tree before any mutation? %s"
+          % (sentinel, ("yes: " + ", ".join(carried[:3])) if carried else "no"))
     failures, skipped = 0, 0
+    if carried:
+        print("FAIL the fail cases plant %s and the tree already carries it, so those cases "
+              "could pass without the guard working; pick another sentinel" % sentinel)
+        failures += 1
     try:
         for guard, extra, fault, mutate, needs_network in CASES:
             if args.only and args.only not in guard:

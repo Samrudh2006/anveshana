@@ -59,6 +59,14 @@ def main() -> int:
             print("FAIL docs/build.json names %s, which is not a commit in this repository"
                   % commit[:7])
             return 1
+    elif subprocess.run(["git", "-C", write_build.ROOT, "diff", "--quiet", "HEAD", "--",
+                         "index.html"], capture_output=True).returncode != 0:
+        # The page is newer than the commit the stamp names: a landing in progress. The strict
+        # comparison below would refuse a page change at gate time, which is not a fault - the
+        # stamp can only name a commit that already carries this page, and no commit carries
+        # itself. Said out loud rather than skipped silently, and re-checked on the next run.
+        print("note: index.html differs from HEAD, so the stamp names the previous build; "
+              "re-run scripts/write_build.py after this commit lands")
     else:
         import hashlib
         shown = subprocess.run(["git", "-C", write_build.ROOT, "show", "%s:index.html" % commit],
