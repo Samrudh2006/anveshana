@@ -28,10 +28,22 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 NAME = "Venkata Satya Samrudh Dwivedula"
 EMAIL = "samrudhdwivedula12@gmail.com"
 
-# His GitHub web-editor addresses. A commit made in the browser is written by the forge as
-# <handle>@users.noreply.github.com, and the owner counts those as his own - PhishScope's
-# history carries 36 of them. The rule is his handle or his gmail, not his gmail only.
-NOREPLY = ("Samrudh2006@users.noreply.github.com", "samrudh2006@users.noreply.github.com")
+# His GitHub web-editor addresses, as literals read from his account.
+#
+# The rule that matters: an address is allowed because it is a literal read from his account,
+# never because it matches a shape. A pattern like *@users.noreply.github.com allows
+# samrudh@users.noreply.github.com, which is a different real person, and that mistake put four
+# commits on a stranger's contributor count on 31 Dec 2026. A pattern like
+# Samrudh*@users.noreply.github.com would allow a future account that begins with his name.
+# Both are the same mistake at different distances, so neither is used here.
+#
+# The id-qualified form (180014227+Samrudh2006@users.noreply.github.com) is listed as well: the
+# numeric id is what makes the address unmistakably his account rather than somebody who took
+# the login later. His history carries no noreply address at all today, measured 2026-12-31, so
+# these are allowed for the browser commits that may follow, not because they occur.
+NOREPLY = ("Samrudh2006@users.noreply.github.com",
+           "samrudh2006@users.noreply.github.com",
+           "180014227+Samrudh2006@users.noreply.github.com")
 HIS_EMAILS = (EMAIL,) + NOREPLY
 
 # What this machine's system config (/etc/gitconfig) sets, and therefore what a clone that
