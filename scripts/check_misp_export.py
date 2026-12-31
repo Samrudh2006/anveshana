@@ -42,8 +42,10 @@ def main() -> int:
         from pymisp import MISPEvent
     except ImportError as exc:
         if args.require:
+            # Cannot decide, so 3 (fleet standard, 2026-12-31): 2 belongs to argparse alone, and
+            # a wrapper that tests rc == 2 would read this as its own bad flag.
             print("PyMISP is not installed, so nothing was measured: %s" % exc)
-            return 2
+            return 3
         # Printing "ok" and exiting 0 with nothing checked is the shape of bug this
         # repository keeps finding: a check reporting a pass without running. So the
         # half that needs no library still runs, and the line says which half it was.
@@ -53,7 +55,7 @@ def main() -> int:
 
     if not os.path.exists(EVENTS):
         print("no exported events at docs/interop/misp-events.jsonl; run node tests/misp.mjs --write")
-        return 2
+        return 3
 
     matrix = json.load(open(os.path.join(os.path.dirname(pymisp.__file__), "data", "describeTypes.json"),
                             encoding="utf-8"))["result"]["category_type_mappings"]
@@ -132,10 +134,10 @@ def structural() -> int:
     """
     if not os.path.exists(EVENTS):
         print("no exported events at docs/interop/misp-events.jsonl; run node tests/misp.mjs --write")
-        return 2
+        return 3
     if not os.path.exists(SUMMARY):
         print("docs/interop/misp-summary.json does not exist; run this script with --write")
-        return 2
+        return 3
     failures = []
     events = attributes = 0
     for line in open(EVENTS, encoding="utf-8"):
