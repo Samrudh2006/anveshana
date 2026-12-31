@@ -1,0 +1,9 @@
+# Every file is stored and checked out byte for byte, on every platform.
+#
+# Without this, a Windows clone holds CRLF where this checkout holds LF, and every byte
+# comparison in the repository compares the checkout's line endings rather than the file:
+# the asset version tokens, the build stamp's hashes, the served page against the tree.
+# scripts/bytes_match.py normalises line endings for those comparisons anyway; this makes
+# the normalisation unnecessary rather than load-bearing, and scripts/check_checkout_bytes.py
+# keeps this line true.
+* -text

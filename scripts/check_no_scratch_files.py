@@ -11,8 +11,10 @@ guard exists rather than a note in a checklist.
     python3 scripts/check_no_scratch_files.py             # fail if one is tracked
     python3 scripts/check_no_scratch_files.py --self-test # prove the check can fail
 
-The allow-list is deliberately short: .gitignore, and anything under .github/.
-A new dotfile is a decision, so it goes in this list on purpose.
+The allow-list is deliberately short: .gitignore, .gitattributes, and anything under
+.github/. A new dotfile is a decision, so it goes in this list on purpose -
+.gitattributes is a project file, and it is the one that pins the checkout's bytes
+(scripts/check_checkout_bytes.py).
 """
 
 from __future__ import annotations
@@ -22,7 +24,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ALLOWED_FILES = {".gitignore"}
+ALLOWED_FILES = {".gitignore", ".gitattributes"}
 ALLOWED_DIRS = (".github/",)
 
 
