@@ -66,7 +66,21 @@ def is_stamp_commit(sha: str, root: str | None = None) -> bool:
 
 def newest_published_commit(root: str | None = None) -> str:
     """The newest commit that changed a published file, skipping the stamp commits themselves."""
-    for sha in git("log", "--format=%H", "HEAD", "--", *PUBLISHED, root=root).split():
+    listing = git("log", "--max-count=200", "--format=%H", "--name-only", "HEAD", "--",
+                 *PUBLISHED, root=root)
+    commits, current = [], None
+    for line in listing.splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        if len(line) == 40 and all(c in "0123456789abcdef" for c in line):
+            current = (line, [])
+            commits.append(current)
+        elif current is not None:
+            current[1].append(line)
+    for sha, files in commits:
+        if not set(files) <= (set(PAGES) | STAMP_FILES):
+            return sha
         if not is_stamp_commit(sha, root=root):
             return sha
     return ""
