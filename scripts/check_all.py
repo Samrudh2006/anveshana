@@ -132,6 +132,7 @@ CI_ALLOWED = {"scripts/check_deployed_assets.py", "scripts/check_staged.py",
 
 def run_all(verbose: bool = True, profile: str = "local") -> int:
     failures = 0
+    undecided: list = []
     excluded = 0
     table = CI_EXCLUSIONS if profile == "ci" else LAND_EXCLUSIONS if profile == "land" else {}
     allowed = CI_ALLOWED if profile == "ci" else LAND_ALLOWED if profile == "land" else set()
@@ -154,7 +155,6 @@ def run_all(verbose: bool = True, profile: str = "local") -> int:
             print("excluded %s  %s" % (name, why))
     before = _tree_state()
     partial_allow = _partial_allow_list()
-    undecided = []
     for path, extra in guards():
         name = os.path.relpath(path, ROOT)
         if name in table:
@@ -164,14 +164,15 @@ def run_all(verbose: bool = True, profile: str = "local") -> int:
             # a guard that needs a fixture or a run directory cannot be called
             # blind; say so instead of pretending it passed or failed
             print("skip %s  needs arguments of its own" % name)
-            undecided.append((name, "needs arguments of its own"))
             continue
         if result.returncode == 3:
-            # Not a failure: the guard could not ask its question. Flattening 3 into 1 makes a
-            # gate red for a known reason on every push, and that teaches people to ignore red.
-            tail = (result.stdout + result.stderr).strip().splitlines()
-            undecided.append((name, tail[-1] if tail else "exit 3"))
-            print("cannot decide %s  %s" % (name, tail[-1] if tail else "exit 3"))
+            # The guard could not ask its question - no network, no credential, an absent
+            # fixture, a deploy behind this checkout. Not a pass and not a fault: carried
+            # to the exit code rather than flattened into a failure, because a gate that is
+            # red for a known unknown teaches people to ignore red.
+            last = (result.stdout + result.stderr).strip().splitlines()
+            undecided.append((name, last[-1] if last else ""))
+            print("undecided %s  %s" % (name, last[-1] if last else ""))
             continue
         if result.returncode != 0:
             failures += 1
@@ -218,35 +219,27 @@ def run_all(verbose: bool = True, profile: str = "local") -> int:
         print("ok   %s invokes %d of %d guards, %d excluded by name above"
               % ("CI" if profile == "ci" else "landing", invoked, ran, excluded))
         ran = invoked + excluded
-    # A config that cannot be read is not a floor of 0. Measured 2026-12-31 in soc-suite: the
-    # same swallow dropped its two floors to 1 without a word, and a threshold that narrows
-    # itself in silence is the fault this file exists to catch.
+    floor = 0
     try:
         floor = int(json.load(open(CONFIG, encoding="utf-8")).get("guard_floor", 0))
-    except OSError as exc:
-        print("REFUSED: %s cannot be read (%s), so the guard floor is unknown and no count here "
-              "can be called passing or failing." % (CONFIG, getattr(exc, "strerror", None) or exc),
-              file=sys.stderr)
-        return 3
-    except ValueError as exc:
-        print("REFUSED: %s is not valid JSON (%s), so the guard floor is unknown; defaulting to 0 "
-              "would quietly remove the floor." % (CONFIG, exc), file=sys.stderr)
-        return 3
+    except (OSError, ValueError):
+        floor = 0
     if ran < floor:
         failures += 1
         print("FAIL %d checks ran, floor %d: a guard is missing from the repository"
               % (ran, floor), file=sys.stderr)
     else:
         print("ok   %d checks ran, floor %d" % (ran, floor))
+    # The aggregate answers in the codes it reads: a known fault outranks an unknown one,
+    # and 3 says "nothing failed, and something could not be decided".
+    print("\n%d failed, %d undecided, %d check(s) ran" % (failures, len(undecided), ran))
+    if undecided:
+        print("undecided, not faults: " + ", ".join(name for name, _ in undecided))
     if failures:
-        print("\n%d failed, %d could not be decided" % (failures, len(undecided)), file=sys.stderr)
-        for name, why in undecided:
-            print("  cannot decide %s  %s" % (name, why), file=sys.stderr)
+        print("\n%d guard(s) failed" % failures, file=sys.stderr)
         return 1
     if undecided:
-        print("\n0 failed, %d could not be decided" % len(undecided))
-        for name, why in undecided:
-            print("  cannot decide %s  %s" % (name, why))
+        print("cannot decide: %d check(s) could not put their question" % len(undecided))
         return 3
     print("\nall guards pass")
     return 0

@@ -25,7 +25,8 @@ const CANDIDATES = [
 const executablePath = CANDIDATES.find((p) => existsSync(p));
 if (!executablePath) {
   console.error('No Chrome found. Set CHROME_PATH to a Chrome or Chromium binary.');
-  process.exit(2);
+  // 3, not 2: no browser is a question that cannot be asked. 2 is a usage error.
+  process.exit(3);
 }
 
 const PORT = 8177;

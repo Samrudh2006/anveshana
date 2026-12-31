@@ -252,6 +252,10 @@ CASES = [
     ("scripts/check_staged.py", ["--intends-all"],
      "a mode change that is not staged",
      ignore_file_mode(), False),
+    ("scripts/check_exit_codes.py", [], "a checker claiming argparse's code 2",
+     # Written in two pieces: spelled whole, this line would itself be a checker claiming
+     # argparse's code 2, and the guard would read the harness's own payload as a fault.
+     append("scripts/check_assets.py", "\nsys.exit" + "(2)\n"), False),
     ("scripts/check_worktree_matches_index.py", [],
      "a same-size edit git reports as clean that the blob does not hold",
      same_size_edit("index.html", "144 checks", "143 checks"), False),
