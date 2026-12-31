@@ -310,6 +310,14 @@ CASES = [
      # Written in two pieces: spelled whole, this line would itself be a checker claiming
      # argparse's code 2, and the guard would read the harness's own payload as a fault.
      append("scripts/check_assets.py", "\nsys.exit" + "(2)\n"), False),
+    ("scripts/check_stagger_net.py", [], "a second timer that forces every reveal",
+     append("system.js", "\nsetTimeout(function () { finishAll(true); }, 450);\n"), False),
+    ("scripts/check_stagger_net.py", [], "a header that states a delay the code does not use",
+     replace("system.js", "Hiding is opt-in: this script arms the page",
+             "Hiding is opt-in: this script arms the page, and a 1.2 s safety timer runs"),
+     False),
+    ("scripts/check_stagger_net.py", [], "a delay written twice instead of once",
+     replace("system.js", "}, NET_MS);", "}, 1200);"), False),
     ("scripts/check_suite_count.py", [], "a test silently dropped from a file",
      replace("tests/test_bytes_match.py", "def test_a_binary_is_compared_as_it_is",
              "def check_a_binary_is_compared_as_it_is"), False),

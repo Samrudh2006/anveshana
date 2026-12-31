@@ -1,8 +1,9 @@
 /* system.js - shared motion for the twelve pages. No library.
    The served HTML is the source of truth: every figure is in the DOM at its real
    value, and every section is visible, before this file does anything.
-   Hiding is opt-in: this script arms the page, and a 1.2 s safety timer reveals
-   everything whether or not an observer ever fires. */
+   Hiding is opt-in: this script arms the page, and one safety net reveals what is on
+   screen if an observer never fires. It leaves everything further down to the
+   observers, so the stagger below the fold still plays when a reader reaches it. */
 (function () {
   document.documentElement.classList.add('js');
   var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -216,15 +217,19 @@
     paint();
   })();
 
-  /* the safety net: whatever has not been revealed, is */
-  /* Everything is revealed 450ms after load, and the per-element delays stay in
-     the markup: content is visible by default, a reader who arrives late never
-     meets a blank band, and the stagger still exists for the elements the
-     observer reveals before the net fires. */
-  setTimeout(function () { finishAll(true); }, 450);
-  window.addEventListener('load', function () { setTimeout(function () { finishAll(true); }, 450); });
-  // a second net for a page whose images or fonts arrive late.
-  setTimeout(function () { finishAll(true); }, 6000);
+  /* The safety net, declared once and used once. It reveals only what is on screen
+     (and one screen below, see finishAll), so a reader who never triggers an
+     observer still sees the page, and the stagger below the fold is left to the
+     observers rather than finished before anyone scrolls to it.
+
+     This used to fire three times - twice at 450 ms and again at 6 s, each with
+     force - so every reveal on the page had finished before a reader reached it.
+     The page had a stagger, the code said it had one, and nobody ever saw one.
+     A capture or a stalled frame that needs everything revealed calls
+     window.finishAllNow() instead of a timer doing it. */
+  var NET_MS = 1200;
+  window.finishAllNow = function () { finishAll(true); };
+  setTimeout(function () { finishAll(false); }, NET_MS);
 })();
 
 /* ---------------------------------------------------------------------------
