@@ -234,6 +234,18 @@ def ignore_file_mode():
     return mutate
 
 
+def bad_tag():
+    """An annotated tag carries its own tagger identity, which the commit check never read."""
+    def mutate(work: str) -> bool:
+        made = git(work, "-c", "user.name=Instinct Agent", "-c", "user.email=agent@instinct.com",
+                   "tag", "-a", "planted-bad", "-m", "planted case")
+        if made.returncode != 0:
+            return False
+        shown = git(work, "for-each-ref", "--format=%(taggername)", "refs/tags/planted-bad").stdout
+        return "Instinct Agent" in shown
+    return mutate
+
+
 def bad_identity_commit():
     """A commit that names an agent, which is the fault check_commit_identity.py reads for."""
     def mutate(work: str) -> bool:
@@ -310,6 +322,8 @@ CASES = [
      # Written in two pieces: spelled whole, this line would itself be a checker claiming
      # argparse's code 2, and the guard would read the harness's own payload as a fault.
      append("scripts/check_assets.py", "\nsys.exit" + "(2)\n"), False),
+    ("scripts/check_commit_identity.py", [], "an annotated tag made by an agent identity",
+     bad_tag(), False),
     ("scripts/check_stagger_net.py", [], "a second timer that forces every reveal",
      append("system.js", "\nsetTimeout(function () { finishAll(true); }, 450);\n"), False),
     ("scripts/check_stagger_net.py", [], "a header that states a delay the code does not use",

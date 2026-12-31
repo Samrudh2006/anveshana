@@ -184,6 +184,29 @@ def staged_identity() -> List[str]:
     return problems
 
 
+def tag_problems() -> Tuple[List[str], int]:
+    """Annotated tags carry their own tagger identity, which no commit check reads.
+
+    A tag is a second object with a name and an address on it: one repository here shipped a
+    v0.1.0 tag created by an agent identity while every commit it pointed at was clean. A
+    lightweight tag has no tagger and is skipped, which is why the count is reported.
+    """
+    out = subprocess.run(["git", "-C", ROOT, "for-each-ref",
+                          "--format=%(refname:short)%00%(objecttype)%00%(taggername)%00%(taggeremail)",
+                          "refs/tags"], capture_output=True, text=True)
+    problems: List[str] = []
+    annotated = 0
+    for line in out.stdout.splitlines():
+        parts = line.split("\0")
+        if len(parts) != 4 or parts[1] != "tag":
+            continue
+        annotated += 1
+        name = parts[2].strip()
+        email = parts[3].strip().strip("<>")
+        problems += identity_problems(name, email, "tagger", parts[0])
+    return problems, annotated
+
+
 def main(argv=None) -> int:
     parser = argparse.ArgumentParser(description="fail when a commit is not his")
     parser.add_argument("--limit", type=int, default=None,
@@ -203,6 +226,11 @@ def main(argv=None) -> int:
               "--unshallow - and run again." % scope, file=sys.stderr)
         return 3
     problems = staged_identity() if args.staged_identity else check_history(args.limit)
+    tag_findings: List[str] = []
+    annotated = 0
+    if not args.staged_identity:
+        tag_findings, annotated = tag_problems()
+        problems += tag_findings
     if problems:
         for problem in problems:
             print("FAIL: %s" % problem, file=sys.stderr)
@@ -218,8 +246,10 @@ def main(argv=None) -> int:
                      if (cn.strip(), ce.strip().lower()) == MERGE_COMMITTER)
         tail = (", and %d of them carry GitHub's web-merge identity as committer"
                 % merges) if merges else ""
+        tags = ("%d annotated tag(s), each carrying the same identity" % annotated
+                if annotated else "no annotated tag to check (a lightweight tag has no tagger)")
         print("every one of the %d commits in this repository carries %s <%s> as author and as "
-              "committer%s" % (len(commits), NAME, EMAIL, tail))
+              "committer%s; %s" % (len(commits), NAME, EMAIL, tail, tags))
     return 0
 
 
