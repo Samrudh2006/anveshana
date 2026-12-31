@@ -39,7 +39,37 @@ def main() -> int:
             print("  - " + line)
         print("FAIL build.json disagrees with the tree; run scripts/write_build.py")
         return 1
-    print("ok    build.json matches all %d file(s) it describes" % len(actual["files"]))
+    # The commit is a label only if nothing checks it. A file cannot contain its own commit, but
+    # it can name one and the page that commit holds can be hashed: measured on 2026-12-31, this
+    # file named a commit an identity rewrite had erased, and every guard stayed green.
+    commit = str(claimed.get("commit") or "")
+    if not commit:
+        print("FAIL docs/build.json names no commit")
+        return 1
+    import subprocess
+    present = subprocess.run(["git", "-C", write_build.ROOT, "cat-file", "-e", commit + "^{commit}"],
+                             capture_output=True).returncode == 0
+    if not present:
+        shallow = subprocess.run(["git", "-C", write_build.ROOT, "rev-parse",
+                                  "--is-shallow-repository"], capture_output=True,
+                                 text=True).stdout.strip() == "true"
+        if shallow:
+            print("note: cannot verify the commit %s here: this clone is shallow" % commit[:7])
+        else:
+            print("FAIL docs/build.json names %s, which is not a commit in this repository"
+                  % commit[:7])
+            return 1
+    else:
+        import hashlib
+        shown = subprocess.run(["git", "-C", write_build.ROOT, "show", "%s:index.html" % commit],
+                               capture_output=True).stdout
+        if shown:
+            digest = hashlib.sha256(shown).hexdigest()
+            if claimed.get("files", {}).get("index.html") != digest:
+                print("FAIL docs/build.json's index.html hash is not the page at %s" % commit[:7])
+                return 1
+    print("ok    build.json matches all %d file(s) it describes, and names %s"
+          % (len(actual["files"]), commit[:7]))
     return 0
 
 
