@@ -425,6 +425,14 @@ def main(argv=None) -> int:
                 restore(work)
                 continue
             clean, out = run(work, guard, extra)
+            if clean != 0 and needs_network and (clean == 3 or "unverified" in out
+                                                 or "cannot decide" in out):
+                # The guard could not compare against the live site - a deploy race or no
+                # network. The case cannot start, and saying so is not a fault.
+                print("skip %s the live site did not answer, so the case cannot start" % guard)
+                skipped += 1
+                restore(work)
+                continue
             if clean != 0:
                 print("FAIL %s passes a clean tree with %d; the case cannot start\n%s"
                       % (guard, clean, out.strip()[:600]))
