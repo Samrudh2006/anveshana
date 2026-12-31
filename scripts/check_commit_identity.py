@@ -156,11 +156,15 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     if not args.staged_identity and shallow_clone():
-        print("REFUSED: this clone is shallow, so the last %d commits are not the history "
-              "this check reads. A shallow clone answers with the commits it has and reads "
-              "green while seeing one. Fetch the full history - actions/checkout with "
-              "fetch-depth: 0, or git fetch --unshallow - and run again." % args.limit,
-              file=sys.stderr)
+        # The scope is named, not formatted from a flag that may be absent: with no --limit the
+        # default is None, and "%d" on None crashed instead of refusing. Found in a fresh
+        # shallow clone on 2026-12-31 - CI's full checkout never takes this branch, so the crash
+        # was invisible where it was written.
+        scope = ("the last %d commits" % args.limit) if args.limit else "the commits in this clone"
+        print("REFUSED: this clone is shallow, so %s are not the history this check reads. A "
+              "shallow clone answers with the commits it has and reads green while seeing one. "
+              "Fetch the full history - actions/checkout with fetch-depth: 0, or git fetch "
+              "--unshallow - and run again." % scope, file=sys.stderr)
         return 3
     problems = staged_identity() if args.staged_identity else check_history(args.limit)
     if problems:
