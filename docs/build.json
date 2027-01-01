@@ -1,12 +1,26 @@
 {
  "_comment": "The build a served page is. sha256 of each file the page is made of, so a checker can fetch this and index.html and compare without access to the repository. Regenerate with scripts/write_build.py; scripts/check_build.py fails when this and the pages disagree.",
- "commit": "536ca07972badc3e87843426865c52812496460f",
+ "commit": "a6b4dbe1bcfe6ee3d8982d1a2394e209cb130070",
  "generated": "scripts/write_build.py",
  "files": {
   "index.html": "c07102b055c34de2c69914653e372458fd54c40a83b5e7d9816b1e0bad2cb5c4",
   "app.html": "d35b9549cf600261f48890c3d191cab208dc6f49bb31e289675a249a269ac4fe",
   "system.css": "9d178586b28c53637ba6ce1d36faccd476c948e7a5abe51716d0225b7bd9180d",
   "theme.css": "021131bc3429c10d9b674013a7538f77305ab26b937a61d10dcc29ff56ba1d7a",
-  "system.js": "3286c4c2902c7a41f6d0b658a676d8a0ce6f336b5a5783883cdeaa141f277a60"
+  "system.js": "3286c4c2902c7a41f6d0b658a676d8a0ce6f336b5a5783883cdeaa141f277a60",
+  "favicon.svg": "7e36153759ace5cc907762b445fcb6997887440027b1a4e439c719c72ff9c003",
+  "fonts/fonts.css": "2b6dd60d48e29cc4a273ce3f7f95933fe6fcaaa83388cb854542372d6fc5bc1f",
+  "art/console-phone.png": "82b4eb08ff5f865c41fa257007b08a0d08d210a16fec47e79d1cc510a85509c5",
+  "art/check-matrix.svg": "26cdd3f2dc0e86a99b727e4138db0681649236d99d2ab69eb47f8eff0d4c00b2",
+  "art/console-live.png": "8eb02ca372dcf991cfa31c78418778cfa1f0b0f57da75b7233205750dc3083f5",
+  "art/register-band.svg": "4f0f177ff665d557f7bc00b7fe85a03eb5d9364ba95c87a7a60789fbf4ee33c6",
+  "art/run-cost.svg": "fe851f79e35c444fd6eabf34d4a968331d2bf34a6533f90b56e42b0a0b858cb8",
+  "art/compare-bars.svg": "54838404284ac77fb941e2119bcce57787c6af5cda72d7722c024d2fd4ad7025",
+  "assets/mech.js": "49c85a72047b60e37372334b04d572d29f79eb5298aa4649c8fa5785024b782b",
+  "assets/fonts/fonts.css": "0a3ff921f404cd369a9d1238d85333274103f09b79ed874e33a3da6719831876",
+  "assets/style.css": "acd55db0865fe2c4ee39e16d7240741e1f56f7c1ead366b79e05a2e4cb934ad9",
+  "vendor/libphonenumber.min.js": "819f5a3a6e9fd22bbff8bfc0f9b6200e75942667d5f14748e033d81e586a3bf4",
+  "vendor/exifr.umd.js": "2bd05117781c12ddd965dee846de3b3f986b5ecb4c7f6a78f2d2ec1db7c65ae7",
+  "assets/app.js": "6fb86f7010c74b4f423d04c465aa497da57e371eea44dde1ccecd008190271af"
  }
 }

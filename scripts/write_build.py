@@ -19,6 +19,7 @@ because a file cannot contain its own commit.
 from __future__ import annotations
 
 import hashlib
+import re
 import json
 import os
 import subprocess
@@ -29,10 +30,37 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from bytes_match import content_hash  # noqa: E402
 OUT = os.path.join(ROOT, "docs", "build.json")
 
-# The files a served page is made of. art/ is left out on purpose: a drawing that
-# changes without the page changing is a picture fault, and the page guard for the
-# drawings already exists (scripts/render_landing_figures.py --check).
+# The pages a reader can land on. Everything they load is derived from them below rather than
+# listed by hand, because a hand list is what left art/ out: a drawing that changes without the page
+# changing is exactly the swap this record is supposed to catch, and the picture guard is about
+# whether a drawing is *right*, not whether it is the drawing that was recorded.
+PAGES = ["index.html", "app.html", "phone.html"]
 FILES = ["index.html", "app.html", "system.css", "theme.css", "system.js"]
+
+# A reference that leaves the site is not this repository's to record.
+LOCAL = re.compile(r'(?:src|href)="([^"]+)"')
+
+
+def referenced() -> list:
+    """Every local file the pages load, in a stable order, with the cache-buster stripped."""
+    found = []
+    for page in PAGES:
+        path = os.path.join(ROOT, page)
+        if not os.path.isfile(path):
+            continue
+        with open(path, encoding="utf-8") as fh:
+            for ref in LOCAL.findall(fh.read()):
+                ref = ref.split("?")[0].strip()
+                if not ref or ref.startswith(("http://", "https://", "data:", "mailto:", "#")):
+                    continue
+                ref = ref[2:] if ref.startswith("./") else ref
+                if ref in ("", "/"):
+                    ref = "index.html"
+                if ref.endswith("/"):
+                    ref = ref + "index.html"
+                if ref not in found:
+                    found.append(ref)
+    return found
 
 
 def digest(rel: str) -> str:
@@ -58,7 +86,8 @@ def build() -> dict:
                     "fails when this and the pages disagree.",
         "commit": commit(),
         "generated": "scripts/write_build.py",
-        "files": {rel: digest(rel) for rel in FILES if os.path.isfile(os.path.join(ROOT, rel))},
+        "files": {rel: digest(rel) for rel in (FILES + referenced())
+                  if os.path.isfile(os.path.join(ROOT, rel))},
     }
 
 
