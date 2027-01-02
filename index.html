@@ -31,7 +31,17 @@ nav a:hover{color:var(--ink)}
 
 /* 1. hero: asymmetric, oversized, panel held low on the right */
 .hero{padding:var(--sp-9) 0}
-.hero .grid{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:var(--sp-6);align-items:start}
+.hero .grid{display:grid;grid-template-columns:minmax(0,8fr) minmax(0,4fr);gap:0 var(--sp-6);align-items:start}
+/* The hero is two pieces of prose and one piece of proof. At desktop the proof
+   sits in the right column beside the prose. On a phone the column collapses and
+   the proof lands after the sample sheet, three screens down, so the ordering is
+   set explicitly: headline, lede and form, then what the run cost and the
+   screenshot, then the sample rows. Row gap stays 0 because every block carries
+   its own top margin; the split must not add air that the single column did not
+   have. */
+@media(min-width:901px){
+ .hero-lead{grid-area:1/1/2/2}.hero-evidence{grid-area:2/1/3/2}.hero .side{grid-area:1/2/3/3}
+}
 h1{font-family:var(--display);font-size:clamp(40px,5.4vw,72px);line-height:1.02;letter-spacing:-.03em;margin:0;max-width:17ch}
 h1 em{font-style:normal;color:var(--ink)}
 .sys-lede{max-width:52ch}
@@ -181,7 +191,10 @@ h1 em{font-style:normal;color:var(--ink)}
 .svc b{font-size:var(--fs-2)}
 footer{border-top:1px solid var(--line);padding:var(--sp-5) 0;font-family:var(--mono);font-size:var(--fs-1);color:var(--muted)}
 @media(max-width:900px){
- .hero .grid{grid-template-columns:1fr} .side{margin-top:var(--sp-6)}
+ .hero .grid{grid-template-columns:1fr}
+ .hero-lead,.hero-evidence,.hero .side{grid-area:auto}
+ .hero-lead{order:1} .hero .side{order:2} .hero-evidence{order:3}
+ .side{margin-top:var(--sp-6)}
  .figrow{grid-template-columns:1fr;gap:var(--sp-4)} .svc{grid-template-columns:repeat(2,1fr)}
  .rail{grid-template-columns:1fr} .rail:before{display:none} .rail li{padding-bottom:var(--sp-4)}
  .face{grid-template-columns:1fr} .face .col.us{border-left:0;padding-left:0;border-top:1px solid var(--line)}
@@ -263,7 +276,7 @@ section[id]{scroll-margin-top:84px}
 <a class="sys-skip" href="#main">Skip to content</a>
 <main id="main">
 <section class="hero"><div class="sys-wrap"><div class="grid">
-  <div>
+  <div class="hero-lead">
     <p class="sys-kicker">osint workspace &middot; six modules &middot; no&nbsp;key</p>
     <h1>One subject in. <em>Every public record</em> out, each with the URL it came from.</h1>
     <p class="sys-lede">Type a domain, an email, a phone number, an IP or a handle, or drop a file: a .txt or
@@ -277,6 +290,8 @@ section[id]{scroll-margin-top:84px}
       <input type="hidden" name="run" value="1">
       <button class="sys-btn" type="submit">Use now</button>
     </form>
+  </div>
+  <div class="hero-evidence">
     <div class="sheet" data-mo="hero-rows">
       <div class="row"><b>dns</b><span>A 93.184.216.34 &middot; AAAA 2606:2800:220:1:248:1893:25c8 &middot; NS a.iana-servers.net, b.iana-servers.net &mdash; 2/2 resolvers agree</span></div>
       <div class="row"><b>spf</b><span>v=spf1 -all &middot; lookups 1/10 (RFC 7208)</span></div>
