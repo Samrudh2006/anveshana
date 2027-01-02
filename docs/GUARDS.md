@@ -60,3 +60,5 @@ A fail case is only evidence if the guard could have failed:
 The "now" side must be the working tree and the "before" side the commit, so the movement is
 visible before it is committed; in CI the working tree is the commit and the number is the same.
 `scripts/check_suite_count.py` had this backwards on its first run and passed over its own case.
+
+FLEET-GATE-REFERENCE: docs/check-all-timings.md — the fleet reference for what a gate costs, what a green is worth, and the three outcomes (red, cannot-decide, green). Canonical copy: https://github.com/Samrudh2006/soc-suite/blob/main/docs/check-all-timings.md. This repository carries a pointer, not a copy.
