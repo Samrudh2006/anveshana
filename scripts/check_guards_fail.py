@@ -447,14 +447,29 @@ def main(argv=None) -> int:
     # the files the guards read for a figure: the records, the page, the drawings, the export.
     compared = ["results/figures.json", "ACCURACY.md", "FACTS.md", "COMPARISON.md",
                 "index.html", "app.html", "docs/interop/misp-events.jsonl"]
-    compared += sorted(os.path.relpath(p, work) for p in
-                       glob.glob(os.path.join(work, "art", "*.svg")))
-    carried = [rel for rel in compared
-               if os.path.exists(os.path.join(work, rel))
-               and sentinel in open(os.path.join(work, rel), encoding="utf-8",
-                                    errors="replace").read()]
-    print("%s carried by the sources the guards compare against (%d files)? %s"
-          % (sentinel, len(compared), ("yes: " + ", ".join(carried[:3])) if carried else "no"))
+    # The drawings come from the claims registry rather than a glob: a globbed list shrinks
+    # silently when a file is renamed, and the check would answer over fewer sources while
+    # still saying "no". docs/svg-claims.json is the list of every SVG the guards read.
+    try:
+        claims = json.load(open(os.path.join(work, "docs", "svg-claims.json"), encoding="utf-8"))
+        compared += sorted(k for k in claims if not k.startswith("_"))
+    except (OSError, ValueError):
+        compared += sorted(os.path.relpath(p, work) for p in
+                           glob.glob(os.path.join(work, "art", "*.svg")))
+    missing = [rel for rel in compared if not os.path.exists(os.path.join(work, rel))]
+    read = [rel for rel in compared if rel not in missing]
+    carried = [rel for rel in read
+               if sentinel in open(os.path.join(work, rel), encoding="utf-8",
+                                   errors="replace").read()]
+    print("%s carried by the sources the guards compare against (%d of %d files read)? %s"
+          % (sentinel, len(read), len(compared),
+             ("yes: " + ", ".join(carried[:3])) if carried else "no"))
+    if missing:
+        # A list that shrinks is a check that narrows silently: a renamed file would drop out
+        # of the comparison and the sentinel would still answer "no" over fewer sources.
+        print("FAIL %d source(s) the guards are supposed to compare do not exist: %s"
+              % (len(missing), ", ".join(missing[:5])))
+        failures += 1
     failures, skipped = 0, 0
     if carried:
         print("FAIL the fail cases plant %s and the tree already carries it, so those cases "
