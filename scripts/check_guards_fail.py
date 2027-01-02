@@ -324,6 +324,10 @@ CASES = [
      append("scripts/check_assets.py", "\nsys.exit" + "(2)\n"), False),
     ("scripts/check_commit_identity.py", [], "an annotated tag made by an agent identity",
      bad_tag(), False),
+    ("scripts/check_unverified_exit.py", [],
+     "a branch that prints an honest word and returns 0",
+     append("scripts/check_assets.py",
+            '\n\ndef _planted():\n    print("unverified: planted")\n    return 0\n'), False),
     ("scripts/check_stagger_net.py", [], "a second timer that forces every reveal",
      append("system.js", "\nsetTimeout(function () { finishAll(true); }, 450);\n"), False),
     ("scripts/check_stagger_net.py", [], "a header that states a delay the code does not use",
@@ -438,12 +442,19 @@ def main(argv=None) -> int:
     # hold almost anything (9999 turned out to be carried by one in another repository today).
     # Printed before any case runs, and a hit is a failure rather than a quiet caveat.
     sentinel = "777777777"
-    # Not itself: this file carries the sentinel in the cases it plants, and a check that
-    # reads its own payload as a fault is the mistake the no-raw-hex guard made once too.
-    carried = [p for p in git(work, "grep", "-l", "--fixed-strings", sentinel, "--", ".",
-                              ":(exclude)scripts/check_guards_fail.py").stdout.split() if p]
-    print("%s carried by the tree before any mutation? %s"
-          % (sentinel, ("yes: " + ", ".join(carried[:3])) if carried else "no"))
+    # The question is not whether the tree carries the sentinel - a CSS length or a byte count
+    # can be anything - but whether the SOURCE a guard compares against carries it. These are
+    # the files the guards read for a figure: the records, the page, the drawings, the export.
+    compared = ["results/figures.json", "ACCURACY.md", "FACTS.md", "COMPARISON.md",
+                "index.html", "app.html", "docs/interop/misp-events.jsonl"]
+    compared += sorted(os.path.relpath(p, work) for p in
+                       glob.glob(os.path.join(work, "art", "*.svg")))
+    carried = [rel for rel in compared
+               if os.path.exists(os.path.join(work, rel))
+               and sentinel in open(os.path.join(work, rel), encoding="utf-8",
+                                    errors="replace").read()]
+    print("%s carried by the sources the guards compare against (%d files)? %s"
+          % (sentinel, len(compared), ("yes: " + ", ".join(carried[:3])) if carried else "no"))
     failures, skipped = 0, 0
     if carried:
         print("FAIL the fail cases plant %s and the tree already carries it, so those cases "
