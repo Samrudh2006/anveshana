@@ -257,6 +257,28 @@ def bad_identity_commit():
     return mutate
 
 
+def index_stale_blob(path: str = "README.md"):
+    """Stage the empty blob for a file that has content: the fault this guard exists for.
+
+    Returns True only when the index really now names a different blob for the path, read back
+    from git rather than assumed.
+    """
+    def mutate(work: str) -> bool:
+        empty = subprocess.run(["git", "-C", work, "hash-object", "-t", "blob", "--stdin"],
+                               input=b"", capture_output=True, check=False)
+        sha = empty.stdout.decode().strip()
+        if not sha:
+            return False
+        staged = subprocess.run(["git", "-C", work, "update-index", "--cacheinfo",
+                                 "100644,%s,%s" % (sha, path)],
+                                capture_output=True, text=True)
+        if staged.returncode != 0:
+            return False
+        now = git(work, "ls-files", "-s", "--", path).stdout.split()
+        return bool(now) and now[1] == sha
+    return mutate
+
+
 # guard, extra arguments, the fault it must catch, the mutation, needs the network
 #
 # A number planted by a case is a value the records cannot hold - 777777777, not one more than
@@ -352,6 +374,14 @@ CASES = [
     ("scripts/check_worktree_matches_index.py", [],
      "a same-size edit git reports as clean that the blob does not hold",
      same_size_edit(), False),
+    # The index holding a blob that is not the bytes on disk. The guard skipped exactly this path
+    # until 2027-01-02, because git reports it as changed and the guard treated a reported path as
+    # visible and therefore not its business: 527 tracked files counted on a clean tree, 526 with
+    # the fault planted. Planted with hash-object and update-index, not `git add`: git add
+    # consults the stat cache per path and skips the file it believes is unchanged.
+    ("scripts/check_worktree_matches_index.py", [],
+     "an index blob that is not the bytes on disk",
+     index_stale_blob(), False),
 ]
 
 

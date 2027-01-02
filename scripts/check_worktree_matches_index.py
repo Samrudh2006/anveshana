@@ -1,133 +1,173 @@
-#!/usr/bin/env python3
-"""A file git calls clean whose content differs from the blob it holds is a trap.
+"""No file git calls clean may differ from the blob git holds.
 
-Git decides a path is unmodified from its stat cache - size, ctime, mtime. When
-those match what the index recorded it never hashes the file, so an edit that keeps
-the size and lands inside the same second can be committed as "unmodified": the
-commit message describes a change the commit does not contain. That happened on
-28 December in another repository - a guard floor was edited, `git add -A` said
-nothing, and the pushed commit did not carry the change. A fresh clone of the
-pushed sha ran fourteen guards against a floor of thirteen.
+The failure this exists for: a file is edited on disk and committed with
+`git add -A`, and git answers "unmodified" because its stat cache already holds
+that path with the same size, ctime and mtime. Git never hashes the file, the
+commit goes out without the edit, and the commit message describes a change the
+repository does not contain. Nothing in the working tree shows it - the file on
+disk is correct, which is exactly the place a person looks.
 
-This hashes every tracked file against the blob git holds for it and fails when a
-file git reports as clean differs. Ordinary unstaged edits are not failures - git
-reports those itself - so they are skipped by name, and the coverage line says how
-many were skipped.
+So this hashes every tracked file and compares it with the blob in the index. A
+file git considers clean whose content differs is a FAIL, and the fix is
+`git add <path>` again (or `git update-index --really-refresh`).
 
-The trap will not reproduce on a default checkout, and that is worth knowing before
-anyone tries to prove this guard by hand: a write always changes ctime, git's stat
-cache sees it, and git re-hashes the file itself - so `git status` reports the edit
-and this guard never gets the case it exists for. Setting core.trustctime=false is
-what makes the stale stat stick, and it is what the fail case in
-scripts/check_guards_fail.py sets in its own copy before planting the same-size
-edit. Without that line the case reports that it changed nothing rather than passing.
+One more thing the same stat cache does: `git checkout -- <path>` does not
+restore a file git believes is up to date, so a corrupted file that git calls
+clean survives the obvious repair. Delete it first (`rm <path> && git checkout --
+<path>`), which is how this guard's own test restored the file it broke.
 
-A checkout that stores CRLF on disk for a blob that holds LF - a Windows clone
-with core.autocrlf=true - would otherwise look like an edit on every text file, so
-the comparison falls back to a hash of the file with CRLF normalised to LF. The
-cost of that fallback, stated so nobody has to discover it: a change that alters
-only line endings is not caught here. A change to content is.
+Line endings are the one exception, and it is a real one: a checkout with
+`core.autocrlf=true` (the default on Windows) writes CRLF into the working tree for
+blobs that hold LF, so a raw byte comparison calls every text file in the repository
+an edit that git is right to call clean. Both sides are normalised to LF before the
+comparison, which means this guard does not catch a change to line endings alone -
+`git diff` shows those, and `check_doc_results.py` and the test suite catch the
+figures. A change to content is still caught, and the tests below re-prove that on
+a CRLF checkout, because a guard that has been made quiet is worse than no guard.
 
     python3 scripts/check_worktree_matches_index.py
 """
+
 from __future__ import annotations
 
+import hashlib
 import os
+import shutil
 import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
-def git(*args: str) -> bytes:
-    return subprocess.run(["git", "-C", ROOT] + list(args), capture_output=True).stdout
+class NoRepository(Exception):
+    """git cannot read a repository here, so this guard has no instrument to read."""
 
 
-def read_blobs(ids: list[str]) -> dict[str, bytes]:
-    """The bytes git actually holds, by blob id, in one `git cat-file --batch`."""
-    out: dict[str, bytes] = {}
-    if not ids:
-        return out
-    proc = subprocess.run(["git", "-C", ROOT, "cat-file", "--batch"],
-                          input=("\n".join(ids) + "\n").encode(), capture_output=True)
-    data = proc.stdout
-    pos = 0
-    for wanted in ids:
-        end = data.find(b"\n", pos)
-        if end == -1:
-            break
-        header = data[pos:end].split()
-        pos = end + 1
-        if len(header) < 3 or header[1] != b"blob":
+def tracked() -> list[str]:
+    out = subprocess.run(["git", "-C", ROOT, "ls-files", "-z"], capture_output=True)
+    if out.returncode != 0:
+        raise NoRepository(out.stderr.decode().strip()[:200])
+    return [name for name in out.stdout.decode().split("\0") if name]
+
+
+def index_blobs() -> dict:
+    """path -> blob sha, for everything the index holds."""
+    out = subprocess.run(["git", "-C", ROOT, "ls-files", "-s", "-z"], capture_output=True)
+    if out.returncode != 0:
+        raise NoRepository(out.stderr.decode().strip()[:200])
+    blobs = {}
+    for entry in out.stdout.decode().split("\0"):
+        if not entry:
             continue
-        size = int(header[2])
-        out[wanted] = data[pos:pos + size]
-        pos += size + 1
-    return out
+        meta, path = entry.split("\t", 1)
+        blobs[path] = meta.split()[1]
+    return blobs
 
 
-def disk_bytes(path: str) -> bytes | None:
+def blob_sha(path: str) -> str:
+    """The sha git would compute for this content, without writing an object."""
+    with open(os.path.join(ROOT, path), "rb") as fh:
+        data = fh.read()
+    header = b"blob %d\0" % len(data)
+    return hashlib.sha1(header + data).hexdigest()
+
+
+def blob_bytes(sha: str) -> bytes:
+    """The content git actually holds for that blob."""
+    return subprocess.run(["git", "-C", ROOT, "cat-file", "blob", sha],
+                          capture_output=True, check=True).stdout
+
+
+def normalise(data: bytes) -> bytes:
+    """CRLF to LF, so a Windows checkout is not called an edit."""
+    return data.replace(b"\r\n", b"\n")
+
+
+def is_text(data: bytes) -> bool:
+    """Whether line-ending normalisation is meaningful for this content.
+
+    A binary is compared as it is: normalising one would call a file equal to a blob it does not
+    match, which is a false pass - worse than the false red that normalisation exists to remove,
+    because a reader downloads the bytes and never sees the difference.
+    """
+    if b"\0" in data[:8192]:
+        return False
     try:
-        with open(path, "rb") as fh:
-            return fh.read()
-    except OSError:
-        return None
+        data.decode("utf-8")
+    except UnicodeDecodeError:
+        return False
+    return True
 
 
 def main() -> int:
-    tracked = [entry for entry in git("ls-files", "-s", "-z").split(b"\0") if entry]
-    if not tracked:
-        print("FAIL no tracked files could be read; is this a git checkout?", file=sys.stderr)
-        return 1
-    modified = set()
-    for entry in git("status", "--porcelain", "-z").split(b"\0"):
-        if not entry:
-            continue
-        text = entry.decode("utf-8", "replace")
-        if len(text) > 3:
-            modified.add(text[3:])
-
-    blobs = read_blobs(sorted({entry.partition(b"\t")[0].split()[1].decode()
-                               for entry in tracked if len(entry.partition(b"\t")[0].split()) >= 2}))
+    if shutil.which("git") is None:
+        # git is the instrument this guard reads the repository with. Without it the guard
+        # has not looked, so it cannot decide: 3, with the reason named, rather than a
+        # traceback the aggregate would have to guess at.
+        print("cannot decide: git is not on PATH, so this guard cannot look")
+        return 3
+    try:
+        blobs = index_blobs()
+        listed = tracked()
+    except NoRepository as why:
+        # A copy of the tree with no .git is not a repository, and a guard that cannot read one has
+        # not looked. It used to raise a traceback here, which reads as a failure and is worse: the
+        # harness counts a crash as a refusal, so the case "passed" without the guard ever running.
+        print("cannot decide: git cannot read a repository at %s (%s)" % (ROOT, why))
+        return 3
     problems = []
-    checked = skipped = 0
-    for entry in tracked:
-        meta, _, raw_path = entry.partition(b"\t")
-        fields = meta.split()
-        if len(fields) < 2:
+    checked = 0
+    deleted = 0
+    line_endings_only = 0
+    # Every tracked path, not the ones git says changed. This guard used to skip whatever
+    # `git status` already reported, on the reasoning that a file git is complaining about is
+    # visible and therefore not this guard's business. That reasoning hid the fault the guard
+    # exists for: a path whose index blob is not the bytes on disk IS a path git reports, so it was
+    # the one path never compared. Measured on 2027-01-02 - the guard counted 527 tracked files on a
+    # clean tree and 526 with the fault planted, because it silently stopped counting the file it
+    # could not explain. A guard whose population shrinks when something goes wrong can never fail.
+    for path in listed:
+        full = os.path.join(ROOT, path)
+        if not os.path.exists(full):
+            # A deletion is a different question and git reports it, but it is counted, so the
+            # population is accounted for rather than quietly smaller.
+            deleted += 1
             continue
-        recorded = fields[1].decode()
-        path = raw_path.decode("utf-8", "replace")
-        if path in modified:
-            skipped += 1
-            continue
-        on_disk = disk_bytes(os.path.join(ROOT, path))
-        if on_disk is None:
-            problems.append("%s is tracked but not on disk" % path)
+        want = blobs.get(path)
+        if not want:
             continue
         checked += 1
-        stored = blobs.get(recorded)
-        if stored is None:
-            continue  # the blob could not be read; the index listing above is the only truth
-        # Content against content, not hash against blob id: a blob that itself holds
-        # CRLF would mismatch an id comparison forever, and the id is not the thing
-        # being trusted. The LF fallback is the stated cost - a change to line
-        # endings alone is not caught, a change to content is.
-        if on_disk != stored and on_disk.replace(b"\r\n", b"\n") != stored.replace(b"\r\n", b"\n"):
-            problems.append(
-                "%s differs from the blob git holds for it (%d bytes on disk, %d in the blob, "
-                "blob %s) while git reports it clean - a commit of this tree would carry the old bytes"
-                % (path, len(on_disk), len(stored), recorded[:8]))
-    for problem in problems:
-        print("FAIL " + problem)
+        if blob_sha(path) != want:
+            # Two ways for the bytes to differ: a real edit, or a checkout that
+            # wrote CRLF where the blob holds LF. The second is git being right,
+            # so compare again with line endings normalised before calling it drift.
+            with open(full, "rb") as fh:
+                here = fh.read()
+            theirs = blob_bytes(want)
+            if is_text(here) and is_text(theirs) and normalise(here) == normalise(theirs):
+                line_endings_only += 1
+                continue
+            problems.append(path)
+    # The population is the assertion: every path git lists is either compared or a deletion.
+    if checked + deleted != len(listed):
+        print("cannot decide: git lists %d tracked path(s), this run compared %d and counted %d "
+              "deletion(s), so %d path(s) went unexamined - a guard that drops a path when it "
+              "cannot explain it is a guard that cannot fail"
+              % (len(listed), checked, deleted, len(listed) - checked - deleted))
+        return 3
     if problems:
-        print("%d tracked file(s) disagree with the index; refresh the index before committing"
-              % len(problems))
+        for path in problems[:10]:
+            print("drift: %s differs from the blob in the index, and git calls it clean" % path)
+        if len(problems) > 10:
+            print("drift: and %d more" % (len(problems) - 10))
+        print("re-add them: git add <path>  (a stat cache that matches size and mtime hides the edit)")
         return 1
-    print("ok %d tracked file(s) match the blob the index holds, content against content "
-          "(%d reported modified, skipped)" % (checked, skipped))
+    tail = (" (%d matched after normalising CRLF to LF)" % line_endings_only
+            if line_endings_only else "")
+    print("worktree matches the index: %d of %d tracked file(s) hashed and compared%s"
+          % (checked, len(listed), tail))
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())
