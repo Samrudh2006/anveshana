@@ -101,6 +101,14 @@ h1 em{font-style:normal;color:var(--ink)}
 .caveat{border-left-color:var(--line2)}
 .sys-prog{background:var(--ink)}
 .sys-claims td.proof a{color:var(--ink)}
+/* Four columns sized to what they hold: the proof column was taking 232 px to show a link
+   89 px wide while the reason column wrapped to three lines. Claim 30, status 14, reason 44,
+   proof 12 - the status pill is 126 px at its widest, so 14 per cent is the width that keeps
+   it on one line without the cell overflowing. */
+.sys-claims td:nth-child(1), .sys-claims th:nth-child(1){width:30%}
+.sys-claims td:nth-child(2), .sys-claims th:nth-child(2){width:14%}
+.sys-claims td:nth-child(3), .sys-claims th:nth-child(3){width:44%}
+.sys-claims td:nth-child(4), .sys-claims th:nth-child(4){width:12%}
 .sys-more summary:before{color:var(--muted)}
 .inset{max-width:720px;border:1px solid var(--line2);border-left:3px solid var(--accent);background:var(--card);padding:var(--sp-6);margin:var(--sp-5) auto 0}
 .inset ol{list-style:none;margin:0;padding:0}
