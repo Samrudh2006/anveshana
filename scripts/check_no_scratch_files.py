@@ -14,7 +14,8 @@ guard exists rather than a note in a checklist.
 The allow-list is deliberately short: .gitignore, .gitattributes, and anything under
 .github/. A new dotfile is a decision, so it goes in this list on purpose -
 .gitattributes is a project file, and it is the one that pins the checkout's bytes
-(scripts/check_checkout_bytes.py).
+(scripts/check_checkout_bytes.py); .nojekyll is the marker that tells GitHub Pages to
+publish the tree as it is instead of running Jekyll over it.
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ import subprocess
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-ALLOWED_FILES = {".gitignore", ".gitattributes"}
+ALLOWED_FILES = {".gitignore", ".gitattributes", ".nojekyll"}
 ALLOWED_DIRS = (".github/",)
 
 
