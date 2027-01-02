@@ -66,3 +66,24 @@ derived allow-list can never disagree with the table it is derived from, so it c
 never fail, so it is not a guard.
 
 Adding a second exclusion fails the run and names the constant to edit.
+
+## Four wrapped cells in the evidence table is the decision, not a defect
+
+The table's three columns were sized 30 / 34 / 36 per cent regardless of what they held, so
+the measure column carried 317 px of width for text that never exceeded 202 and six of nine
+rows wrapped for no reason. It is 22 / 40 / 38 now and four rows still wrap.
+
+Those four are the four longest strings in the table: the ten-item DNS record list, the
+app-size figure with its byte count and "both vendored libraries included", and two source
+citations. Their natural widths are roughly 430, 400, 380 and 350 px against a 1056 px table
+with 42 px of cell padding, so 216 px for the measure labels plus all four does not fit - one
+or two must wrap at any split.
+
+Measured on the served page at 1440: 26 / 28 / 46 wraps five, 21 / 42 / 37 wraps five,
+20 / 40 / 40 wraps four, 22 / 40 / 38 wraps four. Only the last two leave every measure label
+on one line, which was the fault worth fixing.
+
+The alternative was to shorten the two long citations ("plus the two oracles of 30 December"
+dropped) and reach two wraps. Rejected: a wrap in a source cell costs a reader one line, and a
+shortened citation costs them the ability to check the number. If a future pass wants two
+wraps, this is the trade it has to argue with.
