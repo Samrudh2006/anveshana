@@ -1,6 +1,6 @@
 {
  "_comment": "The build a served page is. sha256 of each file the page is made of, so a checker can fetch this and index.html and compare without access to the repository. Regenerate with scripts/write_build.py; scripts/check_build.py fails when this and the pages disagree.",
- "commit": "5bc9ccb654a26367e4a05fc350d5938fb7519bd7",
+ "commit": "35400e80030054cab2ea65d13db32bb51d4f72b6",
  "generated": "scripts/write_build.py",
  "files": {
   "index.html": "677c4ad086c6906a2499e4427f92120452e1b151dac2f577d9de53208cd71d72",
