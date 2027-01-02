@@ -1,13 +1,13 @@
 {
  "_comment": "The build a served page is. sha256 of each file the page is made of, so a checker can fetch this and index.html and compare without access to the repository. Regenerate with scripts/write_build.py; scripts/check_build.py fails when this and the pages disagree.",
- "commit": "7715b107b7cd7f18ef6b3d64fe9e2798e9d7e1d0",
+ "commit": "0cddf844cde1a6e6ad08467a07349f43738f995b",
  "generated": "scripts/write_build.py",
  "files": {
-  "index.html": "0c2d61689be2e179daa091f66532dae674b3877f5715b7f72ee0d580fcd7a895",
+  "index.html": "091a65f092ac87a5ebec4673249e7654c950caad1ebc3522e349f8b7cae4f6aa",
   "app.html": "d35b9549cf600261f48890c3d191cab208dc6f49bb31e289675a249a269ac4fe",
   "system.css": "9d178586b28c53637ba6ce1d36faccd476c948e7a5abe51716d0225b7bd9180d",
   "theme.css": "021131bc3429c10d9b674013a7538f77305ab26b937a61d10dcc29ff56ba1d7a",
-  "system.js": "3286c4c2902c7a41f6d0b658a676d8a0ce6f336b5a5783883cdeaa141f277a60",
+  "system.js": "6a92ffaf49bc183a8023e52db8541c9479db46cacfbc900bb6a661f5595dbc3c",
   "favicon.svg": "7e36153759ace5cc907762b445fcb6997887440027b1a4e439c719c72ff9c003",
   "fonts/fonts.css": "2b6dd60d48e29cc4a273ce3f7f95933fe6fcaaa83388cb854542372d6fc5bc1f",
   "art/console-phone.png": "82b4eb08ff5f865c41fa257007b08a0d08d210a16fec47e79d1cc510a85509c5",

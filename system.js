@@ -267,7 +267,13 @@
         for (var i = 0; i < pages; i++) {
           var b = document.createElement('button');
           b.type = 'button';
-          b.setAttribute('aria-label', 'position ' + (i + 1) + ' of ' + pages);
+          /* Both counts, because they differ and both are true: the cards are numbered
+             01 / 06 in the markup while there are four scroll positions for a three-wide
+             window. A screen reader hearing "2 of 4" beside a card reading "02 / 06" has
+             no way to know they agree, so the label says which cards a position shows. */
+          b.setAttribute('aria-label', 'position ' + (i + 1) + ' of ' + pages +
+                         ', showing cards ' + (i + 1) + ' to ' + Math.min(i + per, track.children.length) +
+                         ' of ' + track.children.length);
           b.addEventListener('click', (function (n) {
             return function () { go(n); hold(); };
           })(i));
