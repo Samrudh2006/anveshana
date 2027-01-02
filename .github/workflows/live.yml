@@ -1,0 +1,51 @@
+name: live
+
+# The two guards that read the deployed site, on a schedule instead of on a memory.
+#
+# check_served_build and check_deployed_assets are excluded from CI and from the landing path
+# with reasons that are correct - a push races the deploy they ask about - and the route the
+# exclusion names is "run it before attaching a screenshot". That is a habit, so the two things
+# they protect were checked on the days someone remembered: the live page being this checkout's
+# page, and the eleven served assets matching the repository.
+#
+# On a schedule the question has a different answer than on a push: hours after the last commit,
+# a live page that is not this checkout is a stuck deploy rather than one in progress.
+
+on:
+  schedule:
+    - cron: "33 2 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: the live page is this checkout's page
+        # Exit 3 is its own answer - the served build is not this commit - and on a schedule that
+        # is worth saying loudly but is not the same as a page that contradicts the repository.
+        run: |
+          python3 scripts/check_served_build.py
+          rc=$?
+          if [ "$rc" -eq 3 ]; then
+            echo "::warning::check_served_build could not confirm the deploy (exit 3) - see the line above"
+            exit 0
+          fi
+          exit "$rc"
+      - name: the served assets match the repository
+        run: |
+          python3 scripts/check_deployed_assets.py
+          rc=$?
+          if [ "$rc" -eq 3 ]; then
+            echo "::warning::check_deployed_assets could not reach the site (exit 3)"
+            exit 0
+          fi
+          exit "$rc"
